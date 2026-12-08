@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/*
+ * Paper tokens (Day 1 foundation; the full design system lands on Day 2).
+ * Paper: the slightly green tint of printed bill stock.
+ * Ink: ballpoint blue, used for all text.
+ * Stamp: reserved for money and deadlines, never decoration.
+ */
+@theme {
+  --color-paper: #edf0e8;
+  --color-sheet: #fafbf7;
+  --color-ink: #1e2a5a;
+  --color-ink-soft: #4a5378;
+  --color-rule: #c9cec2;
+  --color-perforation: #9aa096;
+  --color-stamp: #a8322b;
+
+  --font-serif: var(--font-literata), ui-serif, Georgia, serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-sheet);
+  }
+}
+
+/* Torn-off top edge of a bill stub: a row of punched holes. */
+@utility perforated {
+  --hole: 5px;
+  background-image: radial-gradient(
+    circle at var(--hole) 0,
+    var(--color-paper) var(--hole),
+    transparent calc(var(--hole) + 0.5px)
+  );
+  background-size: calc(var(--hole) * 3) calc(var(--hole) * 2);
+  background-repeat: repeat-x;
+  background-position: top left;
+}
