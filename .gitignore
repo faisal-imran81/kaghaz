@@ -48,3 +48,9 @@ next-env.d.ts
 
 # playwright mcp
 .playwright-mcp
+
+# tests
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
