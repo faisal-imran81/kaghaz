@@ -3,8 +3,8 @@
 Kaghaz reads Pakistani utility bills and university notices and turns them into due
 dates, amounts and tasks, and shows where on the page each one was found.
 
-This is a 15-day portfolio build. So far: the project foundation (Day 1) and the design
-system (Day 2). Deployment happens at the end of the build.
+This is a 15-day portfolio build. So far: the project foundation (Day 1), the design
+system (Day 2) and automated checks on every push (Day 3). Deployment happens at the end of the build.
 
 ## Stack
 
@@ -15,7 +15,7 @@ system (Day 2). Deployment happens at the end of the build.
 
 ## Getting started
 
-Requires Node.js 20.9 or newer (see `.nvmrc`).
+Requires Node.js 24.15 or newer (`.nvmrc` pins it); the test tools need it.
 
 ```bash
 npm install
@@ -27,17 +27,40 @@ Open http://localhost:3000.
 
 ## Scripts
 
-| Script                 | What it does                               |
-| ---------------------- | ------------------------------------------ |
-| `npm run dev`          | Start the dev server                       |
-| `npm run build`        | Production build                           |
-| `npm run start`        | Serve the production build                 |
-| `npm run lint`         | Run ESLint                                 |
-| `npm run lint:fix`     | Run ESLint and fix what it can             |
-| `npm run typecheck`    | Generate route types and run `tsc`         |
-| `npm run format`       | Format every file with Prettier            |
-| `npm run format:check` | Check formatting without writing           |
-| `npm run check`        | Lint, typecheck and format check in one go |
+| Script                 | What it does                                            |
+| ---------------------- | ------------------------------------------------------- |
+| `npm run dev`          | Start the dev server                                    |
+| `npm run build`        | Production build                                        |
+| `npm run start`        | Serve the production build                              |
+| `npm run lint`         | Run ESLint                                              |
+| `npm run lint:fix`     | Run ESLint and fix what it can                          |
+| `npm run typecheck`    | Generate route types and run `tsc`                      |
+| `npm run format`       | Format every file with Prettier                         |
+| `npm run format:check` | Check formatting without writing                        |
+| `npm run test`         | Run the unit tests once                                 |
+| `npm run test:watch`   | Run the unit tests on every save                        |
+| `npm run test:e2e`     | Run the browser tests (starts the dev server if needed) |
+| `npm run check`        | Lint, typecheck, format check and unit tests            |
+
+## Testing
+
+- **Unit tests** use Vitest and Testing Library. They sit next to the code they test
+  as `*.test.ts(x)`. They run in the UTC+14 time zone on purpose, so any date that
+  drifts away from Pakistan time fails.
+- **Browser tests** use Playwright in `e2e/`, on a desktop and a mobile screen. They
+  check each page, the 404 page, sideways scrolling, keyboard focus and WCAG 2.2 AA
+  with axe.
+
+The first time, install the browser with `npx playwright install chromium`.
+
+## Continuous integration
+
+Every push to `main` and every pull request runs `.github/workflows/ci.yml` on
+GitHub Actions in two parallel jobs:
+
+1. Lint, typecheck, format check, unit tests and a production build.
+2. A production build tested end to end with Playwright. If it fails, the HTML report
+   is uploaded to the run for seven days.
 
 ## Project structure
 
@@ -49,6 +72,8 @@ src/
   components/     Larger, Kaghaz-specific pieces
   config/         Site-wide settings (name, URLs)
   lib/            Helpers: class merging, rupee and date formatting
+e2e/              Playwright browser tests
+.github/          CI workflow
 ```
 
 ## Design system
