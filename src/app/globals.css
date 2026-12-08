@@ -1,34 +1,125 @@
 @import "tailwindcss";
 
 /*
- * Paper tokens (Day 1 foundation; the full design system lands on Day 2).
- * Paper: the slightly green tint of printed bill stock.
- * Ink: ballpoint blue, used for all text.
- * Stamp: reserved for money and deadlines, never decoration.
+ * Kaghaz design tokens.
+ *
+ * The page is printed bill stock: a faintly green paper with ballpoint-blue ink.
+ * Colour carries meaning, never decoration:
+ *   ink      all text and primary actions
+ *   stamp    money, deadlines and errors: things you must act on
+ *   verified a value we found on the page and can point to
+ *   review   a value that needs your check before it counts
+ *   unknown  "pata nahi": we could not find it, so we say so
+ *
+ * Every text colour meets WCAG AA (4.5:1) on both paper and sheet.
+ * See /design for the living reference.
  */
 @theme {
+  /* Surfaces */
   --color-paper: #edf0e8;
   --color-sheet: #fafbf7;
-  --color-ink: #1e2a5a;
-  --color-ink-soft: #4a5378;
-  --color-rule: #c9cec2;
-  --color-perforation: #9aa096;
-  --color-stamp: #a8322b;
+  --color-sunk: #e3e7dd;
 
+  /* Ink */
+  --color-ink: #1e2a5a;
+  --color-ink-hover: #2c3a75;
+  --color-ink-soft: #4a5378;
+  --color-ink-faint: #61677f;
+
+  /* Lines */
+  --color-rule: #c9cec2;
+  --color-rule-strong: #7c8378;
+  --color-perforation: #9aa096;
+
+  /* Meaning */
+  --color-stamp: #a8322b;
+  --color-stamp-hover: #8f2a24;
+  --color-stamp-wash: #f6e3df;
+  --color-verified: #2b6644;
+  --color-verified-wash: #deede2;
+  --color-review: #7a5300;
+  --color-review-wash: #f5ead0;
+  --color-unknown: #545a66;
+  --color-unknown-wash: #e6e8e3;
+
+  /* Type families */
   --font-serif: var(--font-literata), ui-serif, Georgia, serif;
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), serif;
+
+  /*
+   * Type scale: a 1.25 ratio on a 16px base, rounded to whole pixels.
+   * Serif for headings and reading; sans for interface and data.
+   */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.375rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.75rem;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 2rem;
+  --text-h2: 1.875rem;
+  --text-h2--line-height: 2.375rem;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 2.875rem;
+  --text-display: 3.25rem;
+  --text-display--line-height: 3.625rem;
+
+  /* Nastaliq stacks letters diagonally and needs twice the usual line height. */
+  --leading-nastaliq: 2;
+
+  /* Radii: small things are sharper, surfaces are softer. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* A sheet lifted a few millimetres off the desk. */
+  --shadow-sheet: 0 1px 0 var(--color-rule), 0 12px 24px -16px rgb(30 42 90 / 0.35);
+  --shadow-sheet-raised:
+    0 1px 0 var(--color-rule), 0 18px 32px -18px rgb(30 42 90 / 0.45);
+
+  /* Motion: short and plain. Only used in answer to something the user did. */
+  --ease-paper: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-quick: 120ms;
+  --duration-base: 200ms;
+
+  /* Layout */
+  --container-reading: 68ch;
+  --container-page: 72rem;
 }
 
 @layer base {
   html {
     background-color: var(--color-paper);
     color: var(--color-ink);
+    color-scheme: light;
   }
 
   body {
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   :focus-visible {
@@ -39,6 +130,17 @@
   ::selection {
     background-color: var(--color-ink);
     color: var(--color-sheet);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -53,4 +155,9 @@
   background-size: calc(var(--hole) * 3) calc(var(--hole) * 2);
   background-repeat: repeat-x;
   background-position: top left;
+}
+
+/* Numbers line up in columns, like a printed bill. */
+@utility figures {
+  font-variant-numeric: tabular-nums lining-nums;
 }
