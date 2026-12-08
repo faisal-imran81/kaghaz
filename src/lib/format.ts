@@ -39,11 +39,12 @@ export function formatRupees(amount: number): string {
  * YYYY-MM-DD is pinned to noon in Karachi, so it is the same day everywhere.
  */
 export function parseDate(date: DateInput): Date | null {
-  const parsed =
-    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? new Date(`${date}T12:00:00+05:00`)
-      : new Date(date);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  const isCalendarDay = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const parsed = isCalendarDay ? new Date(`${date}T12:00:00+05:00`) : new Date(date);
+  if (Number.isNaN(parsed.getTime())) return null;
+  // JavaScript rolls 30 February over to 2 March. A bill never means that.
+  if (isCalendarDay && toIsoDate(parsed) !== date) return null;
+  return parsed;
 }
 
 /** "24 December 2026", in Pakistan time. */
