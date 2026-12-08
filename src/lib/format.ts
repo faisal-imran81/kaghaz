@@ -1,0 +1,62 @@
+const KARACHI = "Asia/Karachi";
+
+const rupees = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 });
+
+const longDate = new Intl.DateTimeFormat("en-PK", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: KARACHI,
+});
+
+const shortDate = new Intl.DateTimeFormat("en-PK", {
+  day: "numeric",
+  month: "short",
+  timeZone: KARACHI,
+});
+
+const isoDate = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: KARACHI,
+});
+
+/**
+ * A calendar day as YYYY-MM-DD, or a Date that is already a real instant.
+ * Pass due dates as strings: a bare Date built at local midnight can belong
+ * to the day before in Pakistan.
+ */
+export type DateInput = string | Date;
+
+/** 8450 becomes "Rs 8,450". Bills are printed in whole rupees. */
+export function formatRupees(amount: number): string {
+  return `Rs ${rupees.format(Math.round(amount))}`;
+}
+
+/**
+ * Turns input into a Date, or null when it cannot be read.
+ * YYYY-MM-DD is pinned to noon in Karachi, so it is the same day everywhere.
+ */
+export function parseDate(date: DateInput): Date | null {
+  const parsed =
+    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T12:00:00+05:00`)
+      : new Date(date);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** "24 December 2026", in Pakistan time. */
+export function formatLongDate(date: Date): string {
+  return longDate.format(date);
+}
+
+/** "24 Dec", for tight spaces like lists and timelines. */
+export function formatShortDate(date: Date): string {
+  return shortDate.format(date);
+}
+
+/** The YYYY-MM-DD form for a <time dateTime> attribute, in Pakistan time. */
+export function toIsoDate(date: Date): string {
+  return isoDate.format(date);
+}
