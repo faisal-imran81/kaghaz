@@ -3,8 +3,8 @@
 Kaghaz reads Pakistani utility bills and university notices and turns them into due
 dates, amounts and tasks, and shows where on the page each one was found.
 
-This is a 15-day portfolio build. Day 1 sets up the foundation: Next.js, TypeScript,
-Tailwind, linting, formatting and deployment.
+This is a 15-day portfolio build. So far: the project foundation (Day 1) and the design
+system (Day 2). Deployment happens at the end of the build.
 
 ## Stack
 
@@ -43,10 +43,25 @@ Open http://localhost:3000.
 
 ```
 src/
-  app/          Routes, layout, global styles and paper tokens
-  components/   UI components
-  config/       Site-wide settings (name, URLs)
+  app/            Routes, layout, global styles and design tokens
+  app/design/     Living reference for the design system
+  components/ui/  Reusable components: buttons, fields, stamps, notices, sheets
+  components/     Larger, Kaghaz-specific pieces
+  config/         Site-wide settings (name, URLs)
+  lib/            Helpers: class merging, rupee and date formatting
 ```
+
+## Design system
+
+Run the app and open `/design` to see every token and component.
+
+- **Paper and ink.** A faintly green paper background, ballpoint-blue text.
+- **Colour means something.** Red for money due, deadlines and errors; green for values
+  found on the page; amber for values you should check; dashed grey for "not found".
+- **Type.** Literata for headings, Public Sans for the interface and figures, Noto
+  Nastaliq Urdu for the name. A 1.25 scale on a 16px base.
+- **Accessible by default.** Every text colour passes WCAG AA, focus is always visible,
+  and motion is turned off for people who ask for reduced motion.
 
 ## Environment variables
 
@@ -55,20 +70,20 @@ ignored by git except the example.
 
 ## Roadmap
 
-| Day | Work                                              |
-| --- | ------------------------------------------------- |
-| 1   | Repo, Next.js, TypeScript, Tailwind, lint, deploy |
-| 2   | Design system                                     |
-| 3   | CI, Vitest, Playwright                            |
-| 4   | Supabase auth, schema, row level security         |
-| 5   | Upload and private storage                        |
-| 6   | Text extraction from PDFs and images              |
-| 7   | AI extraction with a strict schema                |
-| 8   | Source verification and an "unknown" state        |
-| 9   | Review screen with highlighting                   |
-| 10  | Tasks, timeline, Roman Urdu explanations          |
-| 11  | Landing page and animation                        |
-| 12  | Loading, empty and error states, accessibility    |
-| 13  | Accuracy test on 20 to 30 sample documents        |
-| 14  | Security review, analytics, user testing          |
-| 15  | Fixes, demo video, final README                   |
+| Day | Work                                           |
+| --- | ---------------------------------------------- |
+| 1   | Repo, Next.js, TypeScript, Tailwind, lint      |
+| 2   | Design system                                  |
+| 3   | CI, Vitest, Playwright                         |
+| 4   | Supabase auth, schema, row level security      |
+| 5   | Upload and private storage                     |
+| 6   | Text extraction from PDFs and images           |
+| 7   | AI extraction with a strict schema             |
+| 8   | Source verification and an "unknown" state     |
+| 9   | Review screen with highlighting                |
+| 10  | Tasks, timeline, Roman Urdu explanations       |
+| 11  | Landing page and animation                     |
+| 12  | Loading, empty and error states, accessibility |
+| 13  | Accuracy test on 20 to 30 sample documents     |
+| 14  | Security review, analytics, user testing       |
+| 15  | Fixes, demo video, final README                |
