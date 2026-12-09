@@ -67,7 +67,7 @@ jobs:
 
       # Only what the app uses today: Postgres, Auth, the REST API and its gateway.
       - name: Start local Supabase
-        run: npx supabase start -x studio,imgproxy,storage-api,postgres-meta,mailpit,supavisor,realtime,edge-runtime,logflare,vector
+        run: npx supabase start -x studio,imgproxy,postgres-meta,mailpit,supavisor,realtime,edge-runtime,logflare,vector
 
       - name: Row level security tests
         run: npx supabase test db

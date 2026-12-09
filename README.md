@@ -63,15 +63,34 @@ more rules live in the database:
 - A value can never be marked `verified` without the text it was read from, and a value
   that was not found is stored as `unknown` with no guess.
 
-`supabase/tests/database/rls.test.sql` proves this with 25 pgTAP checks, and a browser
+`supabase/tests/database/rls.test.sql` proves this with 26 pgTAP checks, and a browser
 test signs in as two people to confirm one never sees the other's documents.
+
+### Uploaded files
+
+Files go to a private Storage bucket called `documents`, at
+`<user id>/<document id>/original.<ext>`. The bucket itself accepts only PDF, JPG, PNG
+and WebP up to 10 MB, and its policies let a user touch only their own folder. The app
+checks the same limits three times:
+
+1. In the browser, before upload, by size and by the file's first bytes, so a text
+   file renamed to `.pdf` is refused.
+2. In Storage, by the bucket's type and size limits.
+3. On the server, which reads the stored file's first bytes again before saving the
+   document row, and deletes the file if anything is off.
+
+Files are never public. Opening one goes through `/documents/<id>/file`, which checks
+the row under row level security and redirects to a link that expires after 60
+seconds. `supabase/tests/database/storage.test.sql` covers the bucket and its
+policies, and browser tests confirm one person cannot upload into, open or delete
+another person's files.
 
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
 | `npm run db:start` | Start local Supabase                          |
 | `npm run db:stop`  | Stop it                                       |
 | `npm run db:reset` | Rebuild the local database from migrations    |
-| `npm run db:test`  | Run the row level security tests              |
+| `npm run db:test`  | Run the row level security and storage tests  |
 | `npm run db:types` | Regenerate TypeScript types from the database |
 
 ### Hosted project settings
@@ -89,8 +108,9 @@ settings do not, so set these once in the dashboard:
   as `*.test.ts(x)`. They run in the UTC+14 time zone on purpose, so any date that
   drifts away from Pakistan time fails.
 - **Browser tests** use Playwright in `e2e/`, on a desktop and a mobile screen. They
-  check each page, the 404 page, sideways scrolling, keyboard focus and WCAG 2.2 AA
-  with axe.
+  check each page, the 404 page, sideways scrolling, keyboard focus, uploads and the
+  files they refuse, and WCAG 2.2 AA with axe. Test files are built in memory in
+  `e2e/support/files.ts`, so no real bill is kept in the repo.
 
 The first time, install the browser with `npx playwright install chromium`.
 
