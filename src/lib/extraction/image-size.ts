@@ -5,7 +5,7 @@
  * size (a "decompression bomb"), so the size is checked before any decoding.
  */
 
-import type { AcceptedType } from "@/lib/files";
+import type { AcceptedType } from "@/lib/documents/files";
 
 export type ImageSize = { width: number; height: number };
 

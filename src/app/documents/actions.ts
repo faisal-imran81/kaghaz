@@ -11,7 +11,7 @@ import {
   SNIFF_BYTES,
   sniffType,
   type AcceptedType,
-} from "@/lib/files";
+} from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/server";
 import { createTokenClient } from "@/lib/supabase/token-client";
 import type { Database } from "@/lib/supabase/database.types";

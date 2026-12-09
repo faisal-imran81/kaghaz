@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readText } from "@/lib/extraction/read";
 import { ReadError, type ReadErrorReason } from "@/lib/extraction/types";
-import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/files";
+import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/documents/files";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { STALE_READ_MS } from "./labels";
 import { DOCUMENTS_BUCKET } from "./storage-path";

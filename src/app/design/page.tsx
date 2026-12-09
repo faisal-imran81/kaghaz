@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Amount } from "@/components/ui/amount";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { DocumentSlip, slipExamples } from "@/components/document-slip";
+import { DocumentSlip, slipExamples } from "@/components/documents/document-slip";
 import { DueDate } from "@/components/ui/due-date";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

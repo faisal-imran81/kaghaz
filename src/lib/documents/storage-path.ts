@@ -1,4 +1,4 @@
-import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/files";
+import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/documents/files";
 
 export const DOCUMENTS_BUCKET = "documents";
 

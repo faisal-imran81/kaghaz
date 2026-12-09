@@ -1,4 +1,4 @@
-import { DocumentSlip, slipExamples } from "@/components/document-slip";
+import { DocumentSlip, slipExamples } from "@/components/documents/document-slip";
 import { ButtonLink } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { siteConfig } from "@/config/site";

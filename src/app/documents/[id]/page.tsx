@@ -20,7 +20,7 @@ import { parseLines } from "@/lib/documents/lines";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
 import { MAX_PAGES } from "@/lib/extraction/read";
-import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/files";
+import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/server";
 import { readAgain } from "../actions";
 

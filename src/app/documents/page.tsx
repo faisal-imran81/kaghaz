@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Sheet } from "@/components/ui/sheet";
 import { TextLink } from "@/components/ui/text-link";
-import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/files";
+import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/files";
 import { formatShortDate, parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { kindLabels, statusLabels } from "@/lib/documents/labels";

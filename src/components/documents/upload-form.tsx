@@ -16,7 +16,7 @@ import {
   formatBytes,
   titleFromFilename,
   type AcceptedType,
-} from "@/lib/files";
+} from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/client";
 
 type Kind = SaveDocumentInput["kind"];

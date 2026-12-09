@@ -1,5 +1,5 @@
 import { getDocumentProxy, extractTextItems, renderPageAsImage } from "unpdf";
-import type { AcceptedType } from "@/lib/files";
+import type { AcceptedType } from "@/lib/documents/files";
 import { readImageSize } from "./image-size";
 import { linesFromPdfItems, pageText, type PdfView } from "./layout";
 import { MAX_IMAGE_PIXELS, Ocr } from "./ocr";
