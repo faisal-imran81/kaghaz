@@ -1,0 +1,85 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { authErrorMessage } from "@/lib/auth/messages";
+import { safeNextPath } from "@/lib/auth/redirect";
+import { createClient } from "@/lib/supabase/server";
+import { siteConfig } from "@/config/site";
+
+export type AuthFormState = {
+  error?: string;
+  /** Shown after sign-up when the account still needs its email confirmed. */
+  notice?: string;
+  email?: string;
+};
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function readCredentials(formData: FormData) {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  return { email, password };
+}
+
+export async function signIn(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const { email, password } = readCredentials(formData);
+  if (!EMAIL.test(email)) return { error: "Enter your email address.", email };
+  if (!password) return { error: "Enter your password.", email };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    return {
+      error: authErrorMessage(error.code, "Could not sign you in. Try again."),
+      email,
+    };
+  }
+
+  redirect(safeNextPath(formData.get("next")));
+}
+
+export async function signUp(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const { email, password } = readCredentials(formData);
+  if (!EMAIL.test(email)) return { error: "Enter a valid email address.", email };
+  if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
+    return { error: authErrorMessage("weak_password", ""), email };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${siteConfig.url}/auth/confirm` },
+  });
+  if (error) {
+    return {
+      error: authErrorMessage(error.code, "Could not create your account. Try again."),
+      email,
+    };
+  }
+
+  // With email confirmation on, there is no session until the link is opened.
+  if (!data.session) {
+    return {
+      notice: `We sent a confirmation link to ${email}. Open it to finish creating your account.`,
+      email,
+    };
+  }
+
+  redirect(safeNextPath(formData.get("next")));
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  // Only this browser. Signing out on a laptop should not sign out the phone.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/login");
+}
