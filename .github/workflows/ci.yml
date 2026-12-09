@@ -52,9 +52,9 @@ jobs:
         run: npm run build
 
   e2e:
-    name: End-to-end tests
+    name: Database and end-to-end tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -64,6 +64,27 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Only what the app uses today: Postgres, Auth, the REST API and its gateway.
+      - name: Start local Supabase
+        run: npx supabase start -x studio,imgproxy,storage-api,postgres-meta,mailpit,supavisor,realtime,edge-runtime,logflare,vector
+
+      - name: Row level security tests
+        run: npx supabase test db
+
+      - name: Check generated database types are up to date
+        run: |
+          npx supabase gen types typescript > /tmp/database.types.ts
+          npx prettier --stdin-filepath src/lib/supabase/database.types.ts < /tmp/database.types.ts > /tmp/database.types.formatted.ts
+          diff -u src/lib/supabase/database.types.ts /tmp/database.types.formatted.ts
+
+      # Local keys only: this Supabase lives and dies inside the CI runner.
+      - name: Point the app at local Supabase
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000" >> "$GITHUB_ENV"
 
       - name: Find Playwright version
         id: playwright
