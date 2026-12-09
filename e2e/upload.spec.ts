@@ -1,7 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support/auth";
-import { oversizedPdf, pdf, png, textPretendingToBePdf, wordFile } from "./support/files";
+import {
+  oversizedPdf,
+  pdf,
+  photo,
+  textPretendingToBePdf,
+  wordFile,
+} from "./support/files";
 import { createUser } from "./support/supabase";
+
+const DOCUMENT_URL = /\/documents\/[0-9a-f-]{36}$/;
 
 test.describe("uploading through the app", () => {
   test.beforeEach(async ({ page }) => {
@@ -19,9 +27,9 @@ test.describe("uploading through the app", () => {
     await expect(page.getByLabel("Name")).toHaveValue("LESCO bill Nov");
     await page.getByRole("button", { name: "Upload document" }).click();
 
-    await expect(page).toHaveURL("/documents");
-    await expect(page.getByText("LESCO bill Nov", { exact: true })).toBeVisible();
-    const link = page.getByRole("link", { name: /^Open file \(PDF/ });
+    await expect(page).toHaveURL(DOCUMENT_URL);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("LESCO bill Nov");
+    const link = page.getByRole("main").getByRole("link", { name: /^Open file \(PDF/ });
     await expect(link).toBeVisible();
 
     // The app hands out a short-lived private link that serves the real file.
@@ -38,14 +46,17 @@ test.describe("uploading through the app", () => {
     await page.getByLabel("Choose a bill or notice").setInputFiles({
       name: "challan.png",
       mimeType: "image/png",
-      buffer: png(),
+      buffer: photo(["FEE CHALLAN SPRING 2027", "LAST DATE 15 JAN 2027"]),
     });
     await page.getByLabel("Name").fill("Fee challan, spring");
     await page.getByLabel(/University notice/).check();
     await page.getByRole("button", { name: "Upload document" }).click();
 
-    await expect(page).toHaveURL("/documents");
-    await expect(page.getByText("Fee challan, spring", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(DOCUMENT_URL);
+    await page.getByRole("link", { name: "Your documents" }).click();
+    await expect(
+      page.getByRole("link", { name: "Fee challan, spring", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("list", { name: "Documents" }).getByText("University notice"),
     ).toBeVisible();
