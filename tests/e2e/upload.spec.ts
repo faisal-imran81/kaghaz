@@ -6,7 +6,7 @@ import {
   photo,
   textPretendingToBePdf,
   wordFile,
-} from "./support/files";
+} from "../fixtures/files";
 import { createUser } from "./support/supabase";
 
 const DOCUMENT_URL = /\/documents\/[0-9a-f-]{36}$/;

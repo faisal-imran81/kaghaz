@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./support/auth";
-import { blankPhoto, pdf, textPretendingToBePdf } from "./support/files";
+import { blankPhoto, pdf, textPretendingToBePdf } from "../fixtures/files";
 import { createUser } from "./support/supabase";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

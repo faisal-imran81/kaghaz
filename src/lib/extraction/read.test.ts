@@ -10,7 +10,7 @@ import {
   photo,
   scannedPdf,
   sidewaysPhoto,
-} from "../../../e2e/support/files";
+} from "../../../tests/fixtures/files";
 import { MAX_PAGE_CHARACTERS, MAX_PAGES, readText, withinLimits } from "./read";
 import { ReadError } from "./types";
 

@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,

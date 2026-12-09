@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "../../src/lib/supabase/database.types";
+import type { Database } from "../../../src/lib/supabase/database.types";
 
 const PASSWORD = "kaghaz-test-1";
 

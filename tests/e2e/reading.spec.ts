@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./support/auth";
-import { BILL_LINES, blankPhoto, pdf, scannedPdf, sidewaysPhoto } from "./support/files";
+import {
+  BILL_LINES,
+  blankPhoto,
+  pdf,
+  scannedPdf,
+  sidewaysPhoto,
+} from "../fixtures/files";
 import { createUser } from "./support/supabase";
 
 type Upload = { name: string; mimeType: string; buffer: Buffer };

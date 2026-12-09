@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support/auth";
-import { oversizedPdf, pdf, textPretendingToBePdf } from "./support/files";
+import { oversizedPdf, pdf, textPretendingToBePdf } from "../fixtures/files";
 import { createUser } from "./support/supabase";
 
 // These go straight to the Storage API, skipping the app, the way an attacker would.
