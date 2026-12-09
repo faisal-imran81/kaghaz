@@ -27,9 +27,10 @@ export async function createUser(name: string) {
   const email = uniqueEmail(name);
   const supabase = client();
   const { data, error } = await supabase.auth.signUp({ email, password: PASSWORD });
-  if (error || !data.session)
+  if (error || !data.session || !data.user) {
     throw new Error(`Could not create ${email}: ${error?.message}`);
-  return { email, password: PASSWORD, supabase };
+  }
+  return { id: data.user.id, email, password: PASSWORD, supabase };
 }
 
 /** Adds a document as the given user, going through row level security. */

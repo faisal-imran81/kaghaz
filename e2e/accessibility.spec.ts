@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./support/auth";
+import { textPretendingToBePdf } from "./support/files";
 import { createUser } from "./support/supabase";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -37,11 +39,25 @@ test("sign-in errors have no WCAG A or AA violations", async ({ page }) => {
 });
 
 test("documents page has no WCAG A or AA violations", async ({ page }) => {
-  const user = await createUser("axe");
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page, await createUser("axe"));
   await expect(page.getByRole("heading", { name: "No documents yet" })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
+
+test("upload page, with a refused file, has no WCAG A or AA violations", async ({
+  page,
+}) => {
+  await signIn(page, await createUser("axe-upload"));
+  await page.goto("/documents/new");
+  expect(await violations(page)).toEqual([]);
+
+  await page.getByLabel("Choose a bill or notice").setInputFiles({
+    name: "bill.pdf",
+    mimeType: "application/pdf",
+    buffer: textPretendingToBePdf(),
+  });
+  await expect(
+    page.getByRole("alert").filter({ hasText: "something else" }),
+  ).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
