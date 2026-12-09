@@ -1,4 +1,5 @@
 import { DocumentSlip, slipExamples } from "@/components/document-slip";
+import { ButtonLink } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { siteConfig } from "@/config/site";
 
@@ -21,6 +22,15 @@ export default function Home() {
           Upload a utility bill or a university notice. Kaghaz finds the due date, the
           amount and what you need to do, and shows where on the page it found each one.
         </p>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <ButtonLink href="/signup" size="lg">
+            Create an account
+          </ButtonLink>
+          <ButtonLink href="/login" size="lg" variant="quiet">
+            Sign in
+          </ButtonLink>
+        </div>
 
         <p className="mt-10 border-t border-rule pt-5 text-small">
           Being built in the open over 15 days.{" "}
