@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Sheet } from "@/components/ui/sheet";
+import { TextLink } from "@/components/ui/text-link";
+import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/files";
 import { formatShortDate, parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
@@ -35,7 +38,10 @@ export default function DocumentsPage() {
       </Suspense>
       <main>
         <Container className="py-10 sm:py-14">
-          <h1 className="text-h1">Your documents</h1>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="text-h1">Your documents</h1>
+            <ButtonLink href="/documents/new">Upload a document</ButtonLink>
+          </div>
           <Suspense
             fallback={<p className="mt-8 text-ink-soft">Loading your documents</p>}
           >
@@ -57,7 +63,7 @@ async function DocumentList() {
   // Row level security returns only this user's rows; no filter needed here.
   const { data: documents, error } = await supabase
     .from("documents")
-    .select("id, title, kind, status, created_at")
+    .select("id, title, kind, status, created_at, mime_type, size_bytes")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -76,6 +82,9 @@ async function DocumentList() {
           When you upload a bill or a notice, it shows up here with its due date and
           amount.
         </p>
+        <ButtonLink href="/documents/new" variant="secondary" className="mt-5">
+          Upload your first document
+        </ButtonLink>
       </Sheet>
     );
   }
@@ -91,10 +100,25 @@ async function DocumentList() {
                 <p className="font-serif text-lead">{doc.title}</p>
                 <p className="text-small text-ink-soft">{kindLabels[doc.kind]}</p>
               </div>
-              <p className="text-small text-ink-soft">
-                {statusLabels[doc.status]}
-                {added ? `, added ${formatShortDate(added)}` : null}
-              </p>
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
+                <p>
+                  {statusLabels[doc.status]}
+                  {added ? `, added ${formatShortDate(added)}` : null}
+                </p>
+                {doc.mime_type && doc.size_bytes ? (
+                  <TextLink
+                    href={`/documents/${doc.id}/file`}
+                    prefetch={false}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Open file (
+                    {ACCEPTED_TYPES[doc.mime_type as AcceptedType]?.label ?? "file"},{" "}
+                    {formatBytes(doc.size_bytes)})
+                    <span className="sr-only">, {doc.title}, opens in a new tab</span>
+                  </TextLink>
+                ) : null}
+              </div>
             </Sheet>
           </li>
         );
