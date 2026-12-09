@@ -4,7 +4,8 @@ Kaghaz reads Pakistani utility bills and university notices and turns them into 
 dates, amounts and tasks, and shows where on the page each one was found.
 
 This is a 15-day portfolio build. So far: the project foundation (Day 1), the design
-system (Day 2) and automated checks on every push (Day 3). Deployment happens at the end of the build.
+system (Day 2), automated checks on every push (Day 3), and accounts with private
+data enforced by the database (Day 4). Deployment happens at the end of the build.
 
 ## Stack
 
@@ -12,14 +13,17 @@ system (Day 2) and automated checks on every push (Day 3). Deployment happens at
 - TypeScript in strict mode
 - Tailwind CSS 4
 - ESLint (Next.js config) and Prettier (with the Tailwind class sorter)
+- Supabase: Postgres, Auth and row level security, via `@supabase/ssr`
 
 ## Getting started
 
-Requires Node.js 24.15 or newer (`.nvmrc` pins it); the test tools need it.
+Requires Node.js 24.15 or newer (`.nvmrc` pins it) and Docker for local Supabase.
 
 ```bash
 npm install
+npm run db:start          # local Postgres and Auth in Docker; prints the keys
 cp .env.example .env.local
+# paste API_URL and the publishable key from `npx supabase status` into .env.local
 npm run dev
 ```
 
@@ -42,6 +46,43 @@ Open http://localhost:3000.
 | `npm run test:e2e`     | Run the browser tests (starts the dev server if needed) |
 | `npm run check`        | Lint, typecheck, format check and unit tests            |
 
+## Database and accounts
+
+The schema lives in `supabase/migrations/`. Three tables, all owned by one user per row:
+
+- `documents`: a bill or notice the user uploaded
+- `extracted_fields`: one value found on a document, with its status
+  (`verified`, `review` or `unknown`) and the text it came from
+- `tasks`: something to do, usually by a date on a document
+
+**Privacy is enforced by Postgres, not by the app.** Row level security lets a signed-in
+user read and change only their own rows, and gives signed-out visitors nothing. Two
+more rules live in the database:
+
+- A value or task can only point at a document owned by the same user.
+- A value can never be marked `verified` without the text it was read from, and a value
+  that was not found is stored as `unknown` with no guess.
+
+`supabase/tests/database/rls.test.sql` proves this with 25 pgTAP checks, and a browser
+test signs in as two people to confirm one never sees the other's documents.
+
+| Script             | What it does                                  |
+| ------------------ | --------------------------------------------- |
+| `npm run db:start` | Start local Supabase                          |
+| `npm run db:stop`  | Stop it                                       |
+| `npm run db:reset` | Rebuild the local database from migrations    |
+| `npm run db:test`  | Run the row level security tests              |
+| `npm run db:types` | Regenerate TypeScript types from the database |
+
+### Hosted project settings
+
+Migrations reach the hosted project through the Supabase GitHub integration. Auth
+settings do not, so set these once in the dashboard:
+
+- **Authentication > URL Configuration:** site URL and the redirect URL
+  `<site>/auth/confirm`
+- **Authentication > Providers > Email:** minimum password length 8, letters and digits
+
 ## Testing
 
 - **Unit tests** use Vitest and Testing Library. They sit next to the code they test
@@ -59,8 +100,9 @@ Every push to `main` and every pull request runs `.github/workflows/ci.yml` on
 GitHub Actions in two parallel jobs:
 
 1. Lint, typecheck, format check, unit tests and a production build.
-2. A production build tested end to end with Playwright. If it fails, the HTML report
-   is uploaded to the run for seven days.
+2. Local Supabase in Docker, the row level security tests, a check that the generated
+   database types match the schema, then a production build tested end to end with
+   Playwright. If it fails, the HTML report is uploaded to the run for seven days.
 
 ## Project structure
 
@@ -72,6 +114,9 @@ src/
   components/     Larger, Kaghaz-specific pieces
   config/         Site-wide settings (name, URLs)
   lib/            Helpers: class merging, rupee and date formatting
+  lib/supabase/   Supabase clients, session proxy and generated types
+  proxy.ts        Refreshes the session and guards private pages
+supabase/         Config, migrations and database tests
 e2e/              Playwright browser tests
 .github/          CI workflow
 ```
