@@ -34,6 +34,9 @@ export type Database = {
           created_at: string;
           id: string;
           kind: Database["public"]["Enums"]["document_kind"];
+          mime_type: string | null;
+          original_filename: string | null;
+          size_bytes: number | null;
           status: Database["public"]["Enums"]["document_status"];
           storage_path: string | null;
           title: string;
@@ -45,6 +48,9 @@ export type Database = {
           created_at?: string;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
+          mime_type?: string | null;
+          original_filename?: string | null;
+          size_bytes?: number | null;
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title: string;
@@ -55,6 +61,9 @@ export type Database = {
           created_at?: string;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
+          mime_type?: string | null;
+          original_filename?: string | null;
+          size_bytes?: number | null;
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title?: string;
