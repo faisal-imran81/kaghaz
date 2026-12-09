@@ -1,0 +1,118 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { readText } from "@/lib/extraction/read";
+import { ReadError, type ReadErrorReason } from "@/lib/extraction/types";
+import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/files";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { STALE_READ_MS } from "./labels";
+import { DOCUMENTS_BUCKET } from "./storage-path";
+
+type Client = SupabaseClient<Database>;
+
+/**
+ * Marks a document as being read, unless a read is already running. Doing it
+ * as one conditional update means two clicks can never start two reads.
+ * The new `read_started_at` is the read's ticket: an older read still running
+ * can no longer save over it.
+ */
+export async function claimForReading(supabase: Client, documentId: string) {
+  const now = Date.now();
+  const staleBefore = new Date(now - STALE_READ_MS).toISOString();
+  const { data } = await supabase
+    .from("documents")
+    .update({
+      status: "reading",
+      read_error: null,
+      read_started_at: new Date(now).toISOString(),
+    })
+    .eq("id", documentId)
+    .or(
+      `status.in.(uploaded,failed),and(status.eq.reading,read_started_at.lt.${staleBefore}),and(status.eq.reading,read_started_at.is.null)`,
+    )
+    .select("id");
+  return (data?.length ?? 0) > 0;
+}
+
+/**
+ * Reads the text of a document already marked `reading`, then saves the pages
+ * and marks it `text_ready` in one step, or marks it `failed` with a reason.
+ * Never throws: it runs after the response, where nobody would see an error.
+ */
+export async function readDocument(supabase: Client, documentId: string) {
+  try {
+    const { data: document } = await supabase
+      .from("documents")
+      .select("status, storage_path, mime_type, read_started_at")
+      .eq("id", documentId)
+      .maybeSingle();
+    if (document?.status !== "reading" || !document.read_started_at) return;
+    const ticket = document.read_started_at;
+
+    try {
+      const type = document.mime_type;
+      if (!document.storage_path || !type || !Object.hasOwn(ACCEPTED_TYPES, type)) {
+        throw new ReadError("unreadable", "The document has no usable file");
+      }
+
+      const { data: file, error: downloadError } = await supabase.storage
+        .from(DOCUMENTS_BUCKET)
+        .download(document.storage_path);
+      if (downloadError || !file) throw downloadError ?? new Error("No file");
+
+      const result = await readText(
+        new Uint8Array(await file.arrayBuffer()),
+        type as AcceptedType,
+      );
+
+      // Pages and status are saved together, and only if this read still holds the ticket.
+      const { error } = await supabase.rpc("save_document_text", {
+        target_document: documentId,
+        ticket,
+        total_pages: result.pageCount,
+        pages: result.pages.map((page) => ({
+          page_number: page.pageNumber,
+          method: page.method,
+          text: page.text,
+          confidence: page.confidence,
+          lines: page.lines,
+        })) as unknown as Json,
+      });
+      if (error) throw error;
+    } catch (error) {
+      if (!(error instanceof ReadError)) {
+        console.error(`Reading document ${documentId} failed`, error);
+      }
+      await markFailed(
+        supabase,
+        documentId,
+        ticket,
+        error instanceof ReadError ? error.reason : "unreadable",
+      );
+    }
+  } catch (error) {
+    console.error(`Could not record the result for document ${documentId}`, error);
+  }
+}
+
+/** Records a failure, unless a newer read has taken the document over. */
+export async function markFailed(
+  supabase: Client,
+  documentId: string,
+  ticket: string | null,
+  reason: ReadErrorReason,
+) {
+  let query = supabase
+    .from("documents")
+    .update({ status: "failed", read_error: reason })
+    .eq("id", documentId)
+    .eq("status", "reading");
+  query = ticket ? query.eq("read_started_at", ticket) : query;
+  const { error } = await query;
+  if (error) throw error;
+}
+
+/** True when a read has been "in progress" too long to still be running. */
+export function isStaleRead(readStartedAt: string | null) {
+  if (!readStartedAt) return true;
+  return Date.now() - new Date(readStartedAt).getTime() > STALE_READ_MS;
+}

@@ -114,7 +114,7 @@ export function UploadForm() {
         return;
       }
 
-      // On success this navigates to the documents list.
+      // On success this navigates to the new document's page.
       const result = await saveDocument({
         documentId,
         type: chosen.type,

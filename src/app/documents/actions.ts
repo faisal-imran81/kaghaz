@@ -1,6 +1,9 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { claimForReading, markFailed, readDocument } from "@/lib/documents/read-document";
 import { DOCUMENTS_BUCKET, isUuid, storagePath } from "@/lib/documents/storage-path";
 import {
   ACCEPTED_TYPES,
@@ -10,6 +13,7 @@ import {
   type AcceptedType,
 } from "@/lib/files";
 import { createClient } from "@/lib/supabase/server";
+import { createTokenClient } from "@/lib/supabase/token-client";
 import type { Database } from "@/lib/supabase/database.types";
 
 type DocumentKind = Database["public"]["Enums"]["document_kind"];
@@ -105,13 +109,56 @@ export async function saveDocument(
     original_filename: input.originalFilename.slice(0, 255) || null,
     mime_type: input.type,
     size_bytes: info.size,
+    // Saved and queued in one step, so the page shows "Reading" straight away.
+    status: "reading",
+    read_started_at: new Date().toISOString(),
   });
   if (error) {
     // 23505: this document is already saved (a repeated call). Its file is in
-    // use, so keep it and go to the list as the first call would have.
-    if (error.code === "23505") redirect("/documents");
+    // use, so keep it and go to it as the first call would have.
+    if (error.code === "23505") redirect(`/documents/${input.documentId}`);
     return discard(TRY_AGAIN);
   }
 
-  redirect("/documents");
+  await readInBackground(supabase, input.documentId);
+  redirect(`/documents/${input.documentId}`);
+}
+
+/** Reads a document again after a failure, or after a read that never finished. */
+export async function readAgain(documentId: string) {
+  if (typeof documentId !== "string" || !isUuid(documentId)) return;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return;
+  if (await claimForReading(supabase, documentId)) {
+    await readInBackground(supabase, documentId);
+  }
+  refresh();
+}
+
+/** Long enough for five scanned pages of OCR, with room to spare. */
+const TOKEN_MUST_LAST_MS = 5 * 60 * 1000;
+
+/**
+ * Reading takes a few seconds (OCR more), so it runs after the response has
+ * gone, with the user's own access token under row level security. Cookies
+ * cannot be written by then, so the token is refreshed now, while they can,
+ * if it would not outlast the read.
+ */
+async function readInBackground(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  documentId: string,
+) {
+  let { data } = await supabase.auth.getSession();
+  const expiresAt = (data.session?.expires_at ?? 0) * 1000;
+  if (expiresAt - Date.now() < TOKEN_MUST_LAST_MS) {
+    ({ data } = await supabase.auth.refreshSession());
+  }
+
+  const accessToken = data.session?.access_token;
+  if (!accessToken) {
+    await markFailed(supabase, documentId, null, "unreadable").catch(() => {});
+    return;
+  }
+  after(() => readDocument(createTokenClient(accessToken), documentId));
 }
