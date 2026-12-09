@@ -13,7 +13,8 @@ data enforced by the database (Day 4). Deployment happens at the end of the buil
 - TypeScript in strict mode
 - Tailwind CSS 4
 - ESLint (Next.js config) and Prettier (with the Tailwind class sorter)
-- Supabase: Postgres, Auth and row level security, via `@supabase/ssr`
+- Supabase: Postgres, Auth, Storage and row level security, via `@supabase/ssr`
+- unpdf (PDF.js) for text inside PDFs, and Tesseract.js for OCR on photos and scans
 
 ## Getting started
 
@@ -48,9 +49,10 @@ Open http://localhost:3000.
 
 ## Database and accounts
 
-The schema lives in `supabase/migrations/`. Three tables, all owned by one user per row:
+The schema lives in `supabase/migrations/`. Four tables, all owned by one user per row:
 
 - `documents`: a bill or notice the user uploaded
+- `document_pages`: the text read from each page, line by line
 - `extracted_fields`: one value found on a document, with its status
   (`verified`, `review` or `unknown`) and the text it came from
 - `tasks`: something to do, usually by a date on a document
@@ -85,12 +87,36 @@ seconds. `supabase/tests/database/storage.test.sql` covers the bucket and its
 policies, and browser tests confirm one person cannot upload into, open or delete
 another person's files.
 
+### Reading the text
+
+After an upload, the server reads the file's text in the background (with Next.js
+`after`) while the document page shows "Reading" and refreshes itself.
+
+- **PDFs that carry text**, such as bills downloaded from a utility's website, give
+  their text exactly. Runs of text are put back into reading order, line by line.
+- **Photos and scanned pages** go through OCR with Tesseract.js. The English data
+  ships inside the `@tesseract.js-data/eng` package, so nothing is downloaded at run
+  time and no API key is needed. Photos are turned upright from their EXIF, put on
+  white and scaled to a size OCR reads well first. Lines OCR was unsure about are
+  marked "Check this".
+- Each page is stored in `document_pages` with its lines and where each line sits on
+  the page, so later steps can point at the exact place a value came from.
+- Only the first 5 pages are read. A photo whose header claims more than 50 million
+  pixels is refused before it is decoded, so a small file cannot exhaust memory.
+- When nothing can be read, the document is marked failed with a reason (`no_text`,
+  `too_large` or `unreadable`) and the page says what to do, with a button to try
+  again. A read that never finishes can be restarted after five minutes.
+
+The background read uses the user's own access token and never refreshes it, so row
+level security applies to it exactly as to the user. `supabase/tests/database/pages.test.sql`
+checks that the text stays private and cannot be edited, only replaced.
+
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
 | `npm run db:start` | Start local Supabase                          |
 | `npm run db:stop`  | Stop it                                       |
 | `npm run db:reset` | Rebuild the local database from migrations    |
-| `npm run db:test`  | Run the row level security and storage tests  |
+| `npm run db:test`  | Run the database privacy and integrity tests  |
 | `npm run db:types` | Regenerate TypeScript types from the database |
 
 ### Hosted project settings
@@ -109,7 +135,8 @@ settings do not, so set these once in the dashboard:
   drifts away from Pakistan time fails.
 - **Browser tests** use Playwright in `e2e/`, on a desktop and a mobile screen. They
   check each page, the 404 page, sideways scrolling, keyboard focus, uploads and the
-  files they refuse, and WCAG 2.2 AA with axe. Test files are built in memory in
+  files they refuse, reading text from PDFs, scans and sideways photos, and WCAG 2.2
+  AA with axe. Test files are built in memory in
   `e2e/support/files.ts`, so no real bill is kept in the repo.
 
 The first time, install the browser with `npx playwright install chromium`.
