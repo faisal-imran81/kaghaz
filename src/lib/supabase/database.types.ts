@@ -29,6 +29,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      document_pages: {
+        Row: {
+          confidence: number | null;
+          created_at: string;
+          document_id: string;
+          lines: NonNullable<Json>;
+          method: Database["public"]["Enums"]["text_method"];
+          page_number: number;
+          text: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          confidence?: number | null;
+          created_at?: string;
+          document_id: string;
+          lines?: NonNullable<Json>;
+          method: Database["public"]["Enums"]["text_method"];
+          page_number: number;
+          text: string;
+          user_id?: string;
+        };
+        Update: {
+          confidence?: number | null;
+          created_at?: string;
+          document_id?: string;
+          lines?: NonNullable<Json>;
+          method?: Database["public"]["Enums"]["text_method"];
+          page_number?: number;
+          text?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "document_pages_document_id_user_id_fkey";
+            columns: ["document_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
       documents: {
         Row: {
           created_at: string;
@@ -36,6 +78,9 @@ export type Database = {
           kind: Database["public"]["Enums"]["document_kind"];
           mime_type: string | null;
           original_filename: string | null;
+          page_count: number | null;
+          read_error: string | null;
+          read_started_at: string | null;
           size_bytes: number | null;
           status: Database["public"]["Enums"]["document_status"];
           storage_path: string | null;
@@ -50,6 +95,9 @@ export type Database = {
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
           original_filename?: string | null;
+          page_count?: number | null;
+          read_error?: string | null;
+          read_started_at?: string | null;
           size_bytes?: number | null;
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
@@ -63,6 +111,9 @@ export type Database = {
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
           original_filename?: string | null;
+          page_count?: number | null;
+          read_error?: string | null;
+          read_started_at?: string | null;
           size_bytes?: number | null;
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
@@ -170,12 +221,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      save_document_text: {
+        Args: {
+          pages: Json;
+          target_document: string;
+          ticket: string;
+          total_pages: number;
+        };
+        Returns: boolean;
+      };
     };
     Enums: {
       document_kind: "utility_bill" | "university_notice" | "other";
-      document_status: "uploaded" | "reading" | "needs_review" | "confirmed" | "failed";
+      document_status:
+        "uploaded" | "reading" | "text_ready" | "needs_review" | "confirmed" | "failed";
       field_status: "verified" | "review" | "unknown";
+      text_method: "text_layer" | "ocr";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -293,8 +354,16 @@ export const Constants = {
   public: {
     Enums: {
       document_kind: ["utility_bill", "university_notice", "other"],
-      document_status: ["uploaded", "reading", "needs_review", "confirmed", "failed"],
+      document_status: [
+        "uploaded",
+        "reading",
+        "text_ready",
+        "needs_review",
+        "confirmed",
+        "failed",
+      ],
       field_status: ["verified", "review", "unknown"],
+      text_method: ["text_layer", "ocr"],
     },
   },
 } as const;
