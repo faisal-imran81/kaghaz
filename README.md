@@ -133,11 +133,11 @@ settings do not, so set these once in the dashboard:
 - **Unit tests** use Vitest and Testing Library. They sit next to the code they test
   as `*.test.ts(x)`. They run in the UTC+14 time zone on purpose, so any date that
   drifts away from Pakistan time fails.
-- **Browser tests** use Playwright in `e2e/`, on a desktop and a mobile screen. They
+- **Browser tests** use Playwright in `tests/e2e/`, on a desktop and a mobile screen. They
   check each page, the 404 page, sideways scrolling, keyboard focus, uploads and the
   files they refuse, reading text from PDFs, scans and sideways photos, and WCAG 2.2
   AA with axe. Test files are built in memory in
-  `e2e/support/files.ts`, so no real bill is kept in the repo.
+  `tests/fixtures/files.ts`, so no real bill is kept in the repo.
 
 The first time, install the browser with `npx playwright install chromium`.
 
@@ -155,17 +155,33 @@ GitHub Actions in two parallel jobs:
 
 ```
 src/
-  app/            Routes, layout, global styles and design tokens
-  app/design/     Living reference for the design system
-  components/ui/  Reusable components: buttons, fields, stamps, notices, sheets
-  components/     Larger, Kaghaz-specific pieces
-  config/         Site-wide settings (name, URLs)
-  lib/            Helpers: class merging, rupee and date formatting
-  lib/supabase/   Supabase clients, session proxy and generated types
-  proxy.ts        Refreshes the session and guards private pages
-supabase/         Config, migrations and database tests
-e2e/              Playwright browser tests
-.github/          CI workflow
+  app/                    Routes (pages, server actions, route handlers) and global styles
+    (auth)/               Sign in and sign up
+    auth/confirm/         Email link landing
+    documents/            Document list, upload, document page and file links
+    design/               Living reference for the design system
+  components/
+    ui/                   Reusable pieces: buttons, fields, stamps, notices, sheets
+    app/                  App chrome: the signed-in header
+    auth/                 The sign-in and sign-up form
+    documents/            Upload form, document slip, reading status
+  lib/
+    documents/            Upload rules, storage paths, reading a document, labels
+    extraction/           Reading text from PDFs and images (PDF text, OCR, layout)
+    supabase/             Supabase clients, session proxy and generated types
+    auth/                 Safe redirects and sign-in messages
+    cn.ts, format.ts      Class merging; rupee and date formatting
+  config/                 Site-wide settings (name, URLs)
+  types/                  Type declarations for packages that ship none
+  proxy.ts                Refreshes the session and guards private pages
+supabase/
+  migrations/             Database schema, one file per change
+  tests/database/         pgTAP tests for privacy and integrity
+tests/
+  e2e/                    Playwright browser tests, with sign-in and Supabase helpers
+  fixtures/               Bills, scans and photos built in memory for tests
+  setup.ts                Vitest setup
+.github/workflows/        CI
 ```
 
 ## Design system
