@@ -9,26 +9,9 @@ import { TextLink } from "@/components/ui/text-link";
 import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/files";
 import { formatShortDate, parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import type { Database } from "@/lib/supabase/database.types";
+import { kindLabels, statusLabels } from "@/lib/documents/labels";
 
 export const metadata: Metadata = { title: "Your documents" };
-
-type DocumentKind = Database["public"]["Enums"]["document_kind"];
-type DocumentStatus = Database["public"]["Enums"]["document_status"];
-
-const kindLabels: Record<DocumentKind, string> = {
-  utility_bill: "Utility bill",
-  university_notice: "University notice",
-  other: "Document",
-};
-
-const statusLabels: Record<DocumentStatus, string> = {
-  uploaded: "Uploaded",
-  reading: "Reading",
-  needs_review: "Needs your check",
-  confirmed: "Confirmed",
-  failed: "Could not be read",
-};
 
 export default function DocumentsPage() {
   return (
@@ -97,7 +80,14 @@ async function DocumentList() {
           <li key={doc.id}>
             <Sheet className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <div>
-                <p className="font-serif text-lead">{doc.title}</p>
+                <p className="font-serif text-lead">
+                  <TextLink
+                    href={`/documents/${doc.id}`}
+                    className="no-underline hover:underline"
+                  >
+                    {doc.title}
+                  </TextLink>
+                </p>
                 <p className="text-small text-ink-soft">{kindLabels[doc.kind]}</p>
               </div>
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">

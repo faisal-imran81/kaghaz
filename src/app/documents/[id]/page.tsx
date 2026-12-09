@@ -1,0 +1,232 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { ReadAgainButton } from "@/components/documents/read-again-button";
+import { RefreshWhileReading } from "@/components/documents/refresh-while-reading";
+import { Container } from "@/components/ui/container";
+import { Notice } from "@/components/ui/notice";
+import { Sheet } from "@/components/ui/sheet";
+import { StatusStamp } from "@/components/ui/status-stamp";
+import { TextLink } from "@/components/ui/text-link";
+import { cn } from "@/lib/cn";
+import {
+  adviceFor,
+  kindLabels,
+  statusLabels,
+  UNSURE_BELOW,
+} from "@/lib/documents/labels";
+import { parseLines } from "@/lib/documents/lines";
+import { isStaleRead } from "@/lib/documents/read-document";
+import { isUuid } from "@/lib/documents/storage-path";
+import { MAX_PAGES } from "@/lib/extraction/read";
+import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/files";
+import { createClient } from "@/lib/supabase/server";
+import { readAgain } from "../actions";
+
+export const metadata: Metadata = { title: "Document" };
+
+export default function DocumentPage({ params }: PageProps<"/documents/[id]">) {
+  return (
+    <>
+      <Suspense fallback={<AppHeaderFallback />}>
+        <AppHeader />
+      </Suspense>
+      <main>
+        <Container className="py-10 sm:py-14">
+          <p className="text-small">
+            <TextLink href="/documents">Your documents</TextLink>
+          </p>
+          <Suspense fallback={<p className="mt-3 text-ink-soft">Loading the document</p>}>
+            <DocumentDetail params={params} />
+          </Suspense>
+        </Container>
+      </main>
+    </>
+  );
+}
+
+async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect(`/login?next=/documents/${id}`);
+
+  // Row level security: someone else's document simply is not found.
+  const { data: document } = await supabase
+    .from("documents")
+    .select(
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (!document) notFound();
+
+  const { data: pages } =
+    document.status === "reading" || document.status === "uploaded"
+      ? { data: [] }
+      : await supabase
+          .from("document_pages")
+          .select("page_number, method, text, confidence, lines")
+          .eq("document_id", id)
+          .order("page_number");
+
+  const isReading =
+    document.status === "reading" && !isStaleRead(document.read_started_at);
+  const fileLabel = document.mime_type
+    ? (ACCEPTED_TYPES[document.mime_type as AcceptedType]?.label ?? "File")
+    : null;
+  const readAgainForId = readAgain.bind(null, document.id);
+
+  return (
+    <>
+      <h1 className="mt-3 text-h1">{document.title}</h1>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-soft">
+        <span>{kindLabels[document.kind]}</span>
+        <span>{statusLabels[document.status]}</span>
+        {fileLabel && document.size_bytes ? (
+          <TextLink
+            href={`/documents/${document.id}/file`}
+            prefetch={false}
+            target="_blank"
+            rel="noopener"
+          >
+            Open file ({fileLabel}, {formatBytes(document.size_bytes)})
+            <span className="sr-only">, opens in a new tab</span>
+          </TextLink>
+        ) : null}
+      </p>
+
+      {/* One live region that stays put, so the change from reading to read is announced. */}
+      <div role="status" className="mt-8 max-w-reading empty:hidden">
+        {isReading ? (
+          <Notice title="Reading the text">
+            A PDF takes a few seconds. A photo or a scan can take up to a minute.
+          </Notice>
+        ) : document.status === "text_ready" ? (
+          <p className="text-ink-soft">
+            {document.page_count && document.page_count > MAX_PAGES
+              ? `Read the first ${MAX_PAGES} of ${document.page_count} pages.`
+              : null}
+          </p>
+        ) : null}
+      </div>
+      {isReading ? <RefreshWhileReading /> : null}
+
+      {document.status === "failed" ? (
+        <Notice
+          tone="error"
+          title={adviceFor(document.read_error).title}
+          className="max-w-reading"
+        >
+          <p>{adviceFor(document.read_error).advice}</p>
+          <form action={readAgainForId} className="mt-3">
+            <ReadAgainButton>Try reading it again</ReadAgainButton>
+          </form>
+        </Notice>
+      ) : null}
+
+      {(document.status === "reading" && !isReading) || document.status === "uploaded" ? (
+        <Notice
+          tone="warning"
+          title={document.status === "uploaded" ? "Not read yet" : "Reading stopped"}
+          className="max-w-reading"
+        >
+          <p>
+            {document.status === "uploaded"
+              ? "This file was uploaded before Kaghaz could read text."
+              : "Reading did not finish."}
+          </p>
+          <form action={readAgainForId} className="mt-3">
+            <ReadAgainButton>Read it now</ReadAgainButton>
+          </form>
+        </Notice>
+      ) : null}
+
+      {pages && pages.length > 0 ? <ReadText pages={pages} /> : null}
+    </>
+  );
+}
+
+type PageRow = {
+  page_number: number;
+  method: "text_layer" | "ocr";
+  text: string;
+  confidence: number | null;
+  lines: Parameters<typeof parseLines>[0];
+};
+
+function ReadText({ pages }: { pages: PageRow[] }) {
+  const usedOcr = pages.some((page) => page.method === "ocr");
+  const hasUnsureLines = pages.some((page) =>
+    parseLines(page.lines).some(
+      (line) => line.confidence !== undefined && line.confidence < UNSURE_BELOW,
+    ),
+  );
+
+  return (
+    <section aria-labelledby="read-text" className="mt-4 max-w-reading">
+      <h2 id="read-text" className="text-h3">
+        What Kaghaz read
+      </h2>
+      <p className="mt-2 text-ink-soft">
+        {usedOcr
+          ? "Read from the picture of the page, so a letter or digit may be off."
+          : "Taken from the text inside the PDF, exactly as written."}
+      </p>
+      {hasUnsureLines ? (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-small text-ink-soft">
+          <StatusStamp status="review">Check this</StatusStamp>
+          marks lines that were hard to read.
+        </p>
+      ) : null}
+
+      <ol className="mt-6 grid gap-6" aria-label="Pages">
+        {pages.map((page) => (
+          <li key={page.page_number}>
+            <Sheet as="article" aria-label={`Page ${page.page_number}`}>
+              {pages.length > 1 ? (
+                <h3 className="mb-3 text-small font-semibold text-ink-soft">
+                  Page {page.page_number}
+                </h3>
+              ) : null}
+              <PageLines page={page} />
+            </Sheet>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PageLines({ page }: { page: PageRow }) {
+  const lines = parseLines(page.lines);
+  if (lines.length === 0) {
+    return <p className="text-ink-soft">No writing found on this page.</p>;
+  }
+  return (
+    <div className="grid gap-1 font-sans figures">
+      {lines.map((line, index) => {
+        const unsure = line.confidence !== undefined && line.confidence < UNSURE_BELOW;
+        return (
+          <p
+            key={index}
+            className={cn(
+              "flex flex-wrap items-baseline gap-x-3 break-words",
+              unsure && "-mx-2 rounded-xs bg-review-wash px-2",
+            )}
+          >
+            <span>{line.text}</span>
+            {unsure ? (
+              <StatusStamp status="review" className="py-0">
+                Check this
+              </StatusStamp>
+            ) : null}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
