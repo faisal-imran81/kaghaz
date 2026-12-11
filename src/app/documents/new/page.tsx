@@ -8,6 +8,10 @@ import { TextLink } from "@/components/ui/text-link";
 
 export const metadata: Metadata = { title: "Upload a document" };
 
+// Server actions on this page read the upload and ask the AI after the response
+// (with after()), which runs inside this limit.
+export const maxDuration = 300;
+
 export default function NewDocumentPage() {
   return (
     <>
