@@ -74,6 +74,9 @@ export type Database = {
       documents: {
         Row: {
           created_at: string;
+          detected_type: string | null;
+          fields_error: string | null;
+          fields_started_at: string | null;
           id: string;
           kind: Database["public"]["Enums"]["document_kind"];
           mime_type: string | null;
@@ -91,6 +94,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          detected_type?: string | null;
+          fields_error?: string | null;
+          fields_started_at?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
@@ -107,6 +113,9 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          detected_type?: string | null;
+          fields_error?: string | null;
+          fields_started_at?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
@@ -221,6 +230,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      save_document_fields: {
+        Args: {
+          document_type: string;
+          fields: Json;
+          target_document: string;
+          ticket: string;
+        };
+        Returns: boolean;
+      };
       save_document_text: {
         Args: {
           pages: Json;
@@ -228,7 +246,7 @@ export type Database = {
           ticket: string;
           total_pages: number;
         };
-        Returns: boolean;
+        Returns: string;
       };
     };
     Enums: {
