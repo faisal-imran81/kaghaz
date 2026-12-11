@@ -32,20 +32,20 @@ Open http://localhost:3000.
 
 ## Scripts
 
-| Script                 | What it does                                            |
-| ---------------------- | ------------------------------------------------------- |
-| `npm run dev`          | Start the dev server                                    |
-| `npm run build`        | Production build                                        |
-| `npm run start`        | Serve the production build                              |
-| `npm run lint`         | Run ESLint                                              |
-| `npm run lint:fix`     | Run ESLint and fix what it can                          |
-| `npm run typecheck`    | Generate route types and run `tsc`                      |
-| `npm run format`       | Format every file with Prettier                         |
-| `npm run format:check` | Check formatting without writing                        |
-| `npm run test`         | Run the unit tests once                                 |
-| `npm run test:watch`   | Run the unit tests on every save                        |
-| `npm run test:e2e`     | Run the browser tests (starts the dev server if needed) |
-| `npm run check`        | Lint, typecheck, format check and unit tests            |
+| Script                 | What it does                                        |
+| ---------------------- | --------------------------------------------------- |
+| `npm run dev`          | Start the dev server                                |
+| `npm run build`        | Production build                                    |
+| `npm run start`        | Serve the production build                          |
+| `npm run lint`         | Run ESLint                                          |
+| `npm run lint:fix`     | Run ESLint and fix what it can                      |
+| `npm run typecheck`    | Generate route types and run `tsc`                  |
+| `npm run format`       | Format every file with Prettier                     |
+| `npm run format:check` | Check formatting without writing                    |
+| `npm run test`         | Run the unit tests once                             |
+| `npm run test:watch`   | Run the unit tests on every save                    |
+| `npm run test:e2e`     | Build, start on port 3100 and run the browser tests |
+| `npm run check`        | Lint, typecheck, format check and unit tests        |
 
 ## Database and accounts
 
@@ -111,6 +111,30 @@ The background read uses the user's own access token and never refreshes it, so 
 level security applies to it exactly as to the user. `supabase/tests/database/pages.test.sql`
 checks that the text stays private and cannot be edited, only replaced.
 
+### Finding the values
+
+Once the text is saved, the same background job sends it to `openai/gpt-oss-120b` on
+Groq to find six values: the amount due, the due date, the amount after the due date, who
+issued it, the reference number and the period it covers. It also names the document
+type, such as an electricity bill or an exam notice.
+
+- **Strict schema.** The Zod schema goes to Groq as a strict JSON schema, so the model
+  can only answer in that shape, and the server checks it again with Zod. So
+  every field is either found, with its value, page, line and the exact line it came
+  from, or not found with everything empty.
+- **No guessing.** The prompt tells the model to leave a value out rather than infer it,
+  and treats the document's text as data, never as instructions.
+- **Checked again on the server.** `src/lib/fields/normalize.ts` keeps a value only if
+  its line exists on that page, the amount is whole rupees and the date is a real
+  date. Anything else is stored as `unknown`. The source text saved is the line
+  Kaghaz read, never the model's copy of it.
+- Found values are stored as `review` ("Check this") until the user confirms them.
+- If Groq cannot be reached, declines, or answers outside the schema, the page says
+  so and offers "Look for the values again". The text is kept either way.
+
+`supabase/tests/database/fields.test.sql` checks that values can only be saved for a
+document whose text is ready, by the job that holds the current ticket.
+
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
 | `npm run db:start` | Start local Supabase                          |
@@ -138,6 +162,9 @@ settings do not, so set these once in the dashboard:
   files they refuse, reading text from PDFs, scans and sideways photos, and WCAG 2.2
   AA with axe. Test files are built in memory in
   `tests/fixtures/files.ts`, so no real bill is kept in the repo.
+- They run against a production build on port 3100, next to a small fake Groq API
+  (`tests/e2e/support/fake-groq.mts`) on port 4599. It answers in the same schema
+  from the test bills, so the tests need no key and spend nothing.
 
 The first time, install the browser with `npx playwright install chromium`.
 
@@ -167,6 +194,7 @@ src/
     documents/            Upload form, document slip, reading status
   lib/
     documents/            Upload rules, storage paths, reading a document, labels
+    fields/               The values schema, the prompt, the Groq call and its checks
     extraction/           Reading text from PDFs and images (PDF text, OCR, layout)
     supabase/             Supabase clients, session proxy and generated types
     auth/                 Safe redirects and sign-in messages
@@ -178,7 +206,7 @@ supabase/
   migrations/             Database schema, one file per change
   tests/database/         pgTAP tests for privacy and integrity
 tests/
-  e2e/                    Playwright browser tests, with sign-in and Supabase helpers
+  e2e/                    Playwright browser tests, with sign-in, Supabase and fake Groq helpers
   fixtures/               Bills, scans and photos built in memory for tests
   setup.ts                Vitest setup
 .github/workflows/        CI
@@ -200,6 +228,9 @@ Run the app and open `/design` to see every token and component.
 
 Copy `.env.example` to `.env.local`. Never commit real values; `.env*` files are
 ignored by git except the example.
+
+`GROQ_API_KEY` is read only on the server. Create one at console.groq.com, put it in
+`.env.local` for local work, and in the project settings on Vercel.
 
 ## Roadmap
 
