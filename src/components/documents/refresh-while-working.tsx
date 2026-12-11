@@ -11,10 +11,10 @@ const GIVE_UP_AFTER_MS = STALE_READ_MS + 10_000;
 
 /**
  * Reloads the page's server data every two seconds while a document is being
- * read, so the text appears on its own. Stops once the read counts as stale,
- * when the page offers to read the document again.
+ * read or searched for values, so the results appear on their own. Stops once
+ * the work counts as stale, when the page offers to try again.
  */
-export function RefreshWhileReading() {
+export function RefreshWhileWorking() {
   const router = useRouter();
 
   useEffect(() => {
