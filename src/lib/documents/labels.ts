@@ -50,3 +50,39 @@ export const UNSURE_BELOW = 70;
 
 /** A read still "in progress" after this long has died with its server; allow another try. */
 export const STALE_READ_MS = 5 * 60 * 1000;
+
+export const documentTypeLabels: Record<string, string> = {
+  electricity_bill: "Electricity bill",
+  gas_bill: "Gas bill",
+  water_bill: "Water bill",
+  phone_internet_bill: "Phone or internet bill",
+  fee_challan: "Fee challan",
+  date_sheet: "Date sheet",
+  admission_notice: "Admission notice",
+  scholarship_notice: "Scholarship notice",
+  other: "Other document",
+};
+
+type FieldsError = "ai_unavailable" | "invalid_output" | "not_saved";
+
+/** Why the search for values stopped, and what the person can do. */
+const fieldsErrorAdvice: Record<FieldsError, { title: string; advice: string }> = {
+  ai_unavailable: {
+    title: "Could not look for the amount and dates",
+    advice: "The service that reads values did not answer. Try again in a minute.",
+  },
+  invalid_output: {
+    title: "The answer came back incomplete",
+    advice: "Try again. If it happens twice, the text below may be too unclear to use.",
+  },
+  not_saved: {
+    title: "Could not save what was found",
+    advice: "Kaghaz found values but could not store them. Try again in a minute.",
+  },
+};
+
+export function fieldsAdviceFor(fieldsError: string | null) {
+  return fieldsError && Object.hasOwn(fieldsErrorAdvice, fieldsError)
+    ? fieldsErrorAdvice[fieldsError as FieldsError]
+    : fieldsErrorAdvice.ai_unavailable;
+}
