@@ -5,6 +5,7 @@ import { ReadError, type ReadErrorReason } from "@/lib/extraction/types";
 import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/documents/files";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { STALE_READ_MS } from "./labels";
+import { findFields } from "./find-fields";
 import { DOCUMENTS_BUCKET } from "./storage-path";
 
 type Client = SupabaseClient<Database>;
@@ -36,6 +37,7 @@ export async function claimForReading(supabase: Client, documentId: string) {
 /**
  * Reads the text of a document already marked `reading`, then saves the pages
  * and marks it `text_ready` in one step, or marks it `failed` with a reason.
+ * Once the text is saved, it goes straight on to find the document's values.
  * Never throws: it runs after the response, where nobody would see an error.
  */
 export async function readDocument(supabase: Client, documentId: string) {
@@ -64,8 +66,9 @@ export async function readDocument(supabase: Client, documentId: string) {
         type as AcceptedType,
       );
 
-      // Pages and status are saved together, and only if this read still holds the ticket.
-      const { error } = await supabase.rpc("save_document_text", {
+      // Pages and status are saved together, and only if this read still holds the
+      // ticket. Saving hands back the ticket for the search for values that follows.
+      const { data: fieldsTicket, error } = await supabase.rpc("save_document_text", {
         target_document: documentId,
         ticket,
         total_pages: result.pageCount,
@@ -78,6 +81,7 @@ export async function readDocument(supabase: Client, documentId: string) {
         })) as unknown as Json,
       });
       if (error) throw error;
+      if (fieldsTicket) await findFields(supabase, documentId, fieldsTicket);
     } catch (error) {
       if (!(error instanceof ReadError)) {
         console.error(`Reading document ${documentId} failed`, error);
