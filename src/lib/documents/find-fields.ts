@@ -1,0 +1,86 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { FindError, findWithAi, type FindErrorReason } from "@/lib/fields/find-with-ai";
+import { toFieldRows } from "@/lib/fields/normalize";
+import type { PageLines } from "@/lib/fields/prompt";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { STALE_READ_MS } from "./labels";
+import { parseLines } from "./lines";
+
+type Client = SupabaseClient<Database>;
+
+/** Why a search stopped: the AI's own reasons, or the values could not be saved. */
+export type FieldsError = FindErrorReason | "not_saved";
+
+/**
+ * Starts a new search for values on a document whose text is read, unless one
+ * is already running. Returns the new search's ticket, or null.
+ */
+export async function claimForFinding(supabase: Client, documentId: string) {
+  const now = Date.now();
+  const ticket = new Date(now).toISOString();
+  const staleBefore = new Date(now - STALE_READ_MS).toISOString();
+  const { data } = await supabase
+    .from("documents")
+    .update({ fields_started_at: ticket, fields_error: null })
+    .eq("id", documentId)
+    .eq("status", "text_ready")
+    .or(
+      `fields_error.not.is.null,fields_started_at.is.null,fields_started_at.lt.${staleBefore}`,
+    )
+    .select("fields_started_at");
+  return data?.[0]?.fields_started_at ?? null;
+}
+
+/**
+ * Asks the AI for the document's values and saves them with the document's new
+ * status in one step, or records why it could not. Never throws.
+ */
+export async function findFields(supabase: Client, documentId: string, ticket: string) {
+  try {
+    try {
+      const { data: rows, error } = await supabase
+        .from("document_pages")
+        .select("page_number, lines")
+        .eq("document_id", documentId)
+        .order("page_number");
+      if (error) throw error;
+
+      const pages: PageLines[] = rows.map((row) => ({
+        pageNumber: row.page_number,
+        lines: parseLines(row.lines).map((line) => line.text),
+      }));
+      const extraction = await findWithAi(pages);
+
+      const { error: saveError } = await supabase.rpc("save_document_fields", {
+        target_document: documentId,
+        ticket,
+        document_type: extraction.document_type,
+        fields: toFieldRows(extraction, pages) as unknown as Json,
+      });
+      if (saveError) throw saveError;
+    } catch (error) {
+      console.error(`Finding values on document ${documentId} failed`, error);
+      const reason: FieldsError = error instanceof FindError ? error.reason : "not_saved";
+      await markFindFailed(supabase, documentId, ticket, reason);
+    }
+  } catch (error) {
+    console.error(`Could not record the result for document ${documentId}`, error);
+  }
+}
+
+/** Records why a search stopped, if it is still the current one. */
+export async function markFindFailed(
+  supabase: Client,
+  documentId: string,
+  ticket: string,
+  reason: FieldsError,
+) {
+  const { error } = await supabase
+    .from("documents")
+    .update({ fields_error: reason })
+    .eq("id", documentId)
+    .eq("status", "text_ready")
+    .eq("fields_started_at", ticket);
+  if (error) throw error;
+}
