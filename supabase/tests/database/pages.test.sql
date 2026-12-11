@@ -95,7 +95,7 @@ select is(
     'b1000000-0000-4000-8000-000000000001', '2026-12-10 08:00:00+00', 1,
     '[{"page_number": 1, "method": "ocr", "text": "OLD READ", "confidence": 50}]'
   ),
-  false,
+  null,
   'A read that was overtaken cannot save its result'
 );
 
@@ -104,23 +104,23 @@ select is(
     'a1000000-0000-4000-8000-000000000001', '2026-12-10 09:00:00+00', 1,
     '[{"page_number": 1, "method": "ocr", "text": "planted", "confidence": 50}]'
   ),
-  false,
+  null,
   'B cannot save text into A''s document'
 );
 
-select is(
+select isnt(
   public.save_document_text(
     'b1000000-0000-4000-8000-000000000001', '2026-12-10 09:00:00+00', 3,
     '[{"page_number": 1, "method": "text_layer", "text": "FEE 45,000 DUE 15 JAN", "confidence": null}]'
   ),
-  true,
-  'The current read saves its pages'
+  null,
+  'The current read saves its pages and gets a ticket to look for values'
 );
 
 select results_eq(
-  $$select d.status::text, d.page_count, p.text
+  $$select d.status::text, d.page_count, p.text, d.fields_started_at is not null
     from public.documents d join public.document_pages p on p.document_id = d.id$$,
-  $$values ('text_ready', 3, 'FEE 45,000 DUE 15 JAN')$$,
+  $$values ('text_ready', 3, 'FEE 45,000 DUE 15 JAN', true)$$,
   'Saving replaces the pages and marks the document read, in one step'
 );
 
