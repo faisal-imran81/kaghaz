@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { claimForFinding, findFields, markFindFailed } from "@/lib/documents/find-fields";
 import { claimForReading, markFailed, readDocument } from "@/lib/documents/read-document";
 import { DOCUMENTS_BUCKET, isUuid, storagePath } from "@/lib/documents/storage-path";
 import {
@@ -136,8 +137,24 @@ export async function readAgain(documentId: string) {
   refresh();
 }
 
-/** Long enough for five scanned pages of OCR, with room to spare. */
-const TOKEN_MUST_LAST_MS = 5 * 60 * 1000;
+/** Asks the AI again for a document's values, after a failure or a search that stalled. */
+export async function findFieldsAgain(documentId: string) {
+  if (typeof documentId !== "string" || !isUuid(documentId)) return;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return;
+  const ticket = await claimForFinding(supabase, documentId);
+  if (ticket) {
+    const started = await inBackground(supabase, (client) =>
+      findFields(client, documentId, ticket),
+    );
+    if (!started) await markFindFailed(supabase, documentId, ticket, "ai_unavailable");
+  }
+  refresh();
+}
+
+/** Long enough for five scanned pages of OCR and the AI's answer, with room to spare. */
+const TOKEN_MUST_LAST_MS = 10 * 60 * 1000;
 
 /**
  * Reading takes a few seconds (OCR more), so it runs after the response has
@@ -149,6 +166,21 @@ async function readInBackground(
   supabase: Awaited<ReturnType<typeof createClient>>,
   documentId: string,
 ) {
+  const started = await inBackground(supabase, (client) =>
+    readDocument(client, documentId),
+  );
+  if (!started)
+    await markFailed(supabase, documentId, null, "unreadable").catch(() => {});
+}
+
+/**
+ * Runs work after the response, as the user, with a token that will outlast it.
+ * Returns false when there is no session to act with.
+ */
+async function inBackground(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  work: (client: ReturnType<typeof createTokenClient>) => Promise<void>,
+) {
   let { data } = await supabase.auth.getSession();
   const expiresAt = (data.session?.expires_at ?? 0) * 1000;
   if (expiresAt - Date.now() < TOKEN_MUST_LAST_MS) {
@@ -156,9 +188,7 @@ async function readInBackground(
   }
 
   const accessToken = data.session?.access_token;
-  if (!accessToken) {
-    await markFailed(supabase, documentId, null, "unreadable").catch(() => {});
-    return;
-  }
-  after(() => readDocument(createTokenClient(accessToken), documentId));
+  if (!accessToken) return false;
+  after(() => work(createTokenClient(accessToken)));
+  return true;
 }
