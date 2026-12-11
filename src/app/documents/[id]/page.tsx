@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
-import { RefreshWhileReading } from "@/components/documents/refresh-while-reading";
+import { FoundValues, type FoundField } from "@/components/documents/found-values";
+import { RefreshWhileWorking } from "@/components/documents/refresh-while-working";
 import { Container } from "@/components/ui/container";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
@@ -12,6 +13,8 @@ import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import {
   adviceFor,
+  documentTypeLabels,
+  fieldsAdviceFor,
   kindLabels,
   statusLabels,
   UNSURE_BELOW,
@@ -20,11 +23,16 @@ import { parseLines } from "@/lib/documents/lines";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
 import { MAX_PAGES } from "@/lib/extraction/read";
+import { FIELD_KEYS } from "@/lib/fields/schema";
 import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/server";
-import { readAgain } from "../actions";
+import { findFieldsAgain, readAgain } from "../actions";
 
 export const metadata: Metadata = { title: "Document" };
+
+// Server actions on this page read the upload and ask the AI after the response
+// (with after()), which runs inside this limit.
+export const maxDuration = 300;
 
 export default function DocumentPage({ params }: PageProps<"/documents/[id]">) {
   return (
@@ -58,7 +66,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at",
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error",
     )
     .eq("id", id)
     .maybeSingle();
@@ -73,12 +81,26 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
           .eq("document_id", id)
           .order("page_number");
 
+  const hasFields = document.status === "needs_review" || document.status === "confirmed";
+  const { data: fields } = hasFields
+    ? await supabase
+        .from("extracted_fields")
+        .select("key, label, value, status, source_page, source_text")
+        .eq("document_id", id)
+    : { data: [] };
+
   const isReading =
     document.status === "reading" && !isStaleRead(document.read_started_at);
+  const isFinding =
+    document.status === "text_ready" &&
+    !document.fields_error &&
+    !isStaleRead(document.fields_started_at);
+  const findingStopped = document.status === "text_ready" && !isFinding;
   const fileLabel = document.mime_type
     ? (ACCEPTED_TYPES[document.mime_type as AcceptedType]?.label ?? "File")
     : null;
   const readAgainForId = readAgain.bind(null, document.id);
+  const findAgainForId = findFieldsAgain.bind(null, document.id);
 
   return (
     <>
@@ -105,15 +127,44 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
           <Notice title="Reading the text">
             A PDF takes a few seconds. A photo or a scan can take up to a minute.
           </Notice>
-        ) : document.status === "text_ready" ? (
-          <p className="text-ink-soft">
-            {document.page_count && document.page_count > MAX_PAGES
-              ? `Read the first ${MAX_PAGES} of ${document.page_count} pages.`
-              : null}
-          </p>
+        ) : isFinding ? (
+          <Notice title="Finding the amount and dates">
+            The text is read. Picking out the values takes a few more seconds.
+          </Notice>
         ) : null}
       </div>
-      {isReading ? <RefreshWhileReading /> : null}
+      {isReading || isFinding ? (
+        // A new stage gets its own five minutes before the page stops refreshing.
+        <RefreshWhileWorking key={isReading ? "reading" : "finding"} />
+      ) : null}
+
+      {findingStopped ? (
+        <Notice
+          tone="warning"
+          title={fieldsAdviceFor(document.fields_error).title}
+          className="max-w-reading"
+        >
+          <p>
+            {document.fields_error
+              ? fieldsAdviceFor(document.fields_error).advice
+              : "Looking for the values did not finish."}
+          </p>
+          <form action={findAgainForId} className="mt-3">
+            <ReadAgainButton>Look for the values again</ReadAgainButton>
+          </form>
+        </Notice>
+      ) : null}
+
+      {fields && fields.length > 0 ? (
+        <FoundValues
+          fields={orderFields(fields)}
+          typeLabel={
+            document.detected_type
+              ? (documentTypeLabels[document.detected_type] ?? null)
+              : null
+          }
+        />
+      ) : null}
 
       {document.status === "failed" ? (
         <Notice
@@ -145,7 +196,16 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
         </Notice>
       ) : null}
 
-      {pages && pages.length > 0 ? <ReadText pages={pages} /> : null}
+      {pages && pages.length > 0 ? (
+        <ReadText
+          pages={pages}
+          note={
+            document.page_count && document.page_count > MAX_PAGES
+              ? `Read the first ${MAX_PAGES} of ${document.page_count} pages.`
+              : null
+          }
+        />
+      ) : null}
     </>
   );
 }
@@ -158,7 +218,16 @@ type PageRow = {
   lines: Parameters<typeof parseLines>[0];
 };
 
-function ReadText({ pages }: { pages: PageRow[] }) {
+/** In the schema's order; a key it does not list goes last. */
+function orderFields(fields: FoundField[]) {
+  const rank = (key: string) => {
+    const index = (FIELD_KEYS as string[]).indexOf(key);
+    return index === -1 ? FIELD_KEYS.length : index;
+  };
+  return fields.toSorted((a, b) => rank(a.key) - rank(b.key));
+}
+
+function ReadText({ pages, note }: { pages: PageRow[]; note: string | null }) {
   const usedOcr = pages.some((page) => page.method === "ocr");
   const hasUnsureLines = pages.some((page) =>
     parseLines(page.lines).some(
@@ -167,7 +236,7 @@ function ReadText({ pages }: { pages: PageRow[] }) {
   );
 
   return (
-    <section aria-labelledby="read-text" className="mt-4 max-w-reading">
+    <section aria-labelledby="read-text" className="mt-10 max-w-reading">
       <h2 id="read-text" className="text-h3">
         What Kaghaz read
       </h2>
@@ -175,6 +244,7 @@ function ReadText({ pages }: { pages: PageRow[] }) {
         {usedOcr
           ? "Read from the picture of the page, so a letter or digit may be off."
           : "Taken from the text inside the PDF, exactly as written."}
+        {note ? ` ${note}` : null}
       </p>
       {hasUnsureLines ? (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-small text-ink-soft">
