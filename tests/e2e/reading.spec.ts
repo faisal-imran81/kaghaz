@@ -36,7 +36,7 @@ test.describe("reading the text of an upload", () => {
     });
     await expect(page.getByText("Taken from the text inside the PDF")).toBeVisible();
     await expect(readText(page)).toHaveText(BILL_LINES.join(""));
-    await expect(page.getByRole("main").getByText("Text read")).toBeVisible();
+    await expect(page.getByRole("main").getByText("Needs your check")).toBeVisible();
   });
 
   test("a sideways phone photo is turned upright and read with OCR", async ({ page }) => {
