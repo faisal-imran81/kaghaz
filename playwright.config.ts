@@ -4,7 +4,10 @@ import { existsSync } from "node:fs";
 // Locally, Supabase settings live in .env.local. CI sets them in the workflow.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const PORT = Number(process.env.PORT ?? 3000);
+// Its own port, so a dev server on 3000 (which may talk to the real Groq
+// API) is never reused by mistake.
+const PORT = Number(process.env.PORT ?? 3100);
+const FAKE_GROQ_PORT = 4599;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -22,11 +25,25 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    // CI tests the production build; locally the dev server is quicker.
-    command: isCI ? `npm run start -- -p ${PORT}` : `npm run dev -- -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "node tests/e2e/support/fake-groq.mts",
+      url: `http://127.0.0.1:${FAKE_GROQ_PORT}/health`,
+      reuseExistingServer: !isCI,
+    },
+    {
+      // Tests run against a production build. CI builds it in an earlier step.
+      command: isCI
+        ? `npm run start -- -p ${PORT}`
+        : `npm run build && npm run start -- -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+      // Point the app at the fake Groq API. These win over .env.local.
+      env: {
+        GROQ_BASE_URL: `http://127.0.0.1:${FAKE_GROQ_PORT}`,
+        GROQ_API_KEY: "test-key-for-the-fake-api",
+      },
+    },
+  ],
 });
