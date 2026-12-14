@@ -61,3 +61,15 @@ export function formatShortDate(date: Date): string {
 export function toIsoDate(date: Date): string {
   return isoDate.format(date);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whole calendar days from today to a date, in Pakistan time: 0 is today,
+ * 1 tomorrow, -1 yesterday. The hour of day never changes the answer.
+ */
+export function daysUntil(date: Date, today: Date = new Date()): number {
+  const todayNoon = parseDate(toIsoDate(today))!;
+  const dateNoon = parseDate(toIsoDate(date))!;
+  return Math.round((dateNoon.getTime() - todayNoon.getTime()) / DAY_MS);
+}

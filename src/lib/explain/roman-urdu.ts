@@ -1,4 +1,4 @@
-import { formatLongDate, formatRupees, parseDate } from "@/lib/format";
+import { daysUntil, formatLongDate, formatRupees, parseDate } from "@/lib/format";
 
 /**
  * A plain explanation of a document in Roman Urdu, built only from the values
@@ -28,16 +28,6 @@ const TYPES: Record<string, { name: string; kind: Kind }> = {
   scholarship_notice: { name: "scholarship ka notice", kind: "apply" },
   date_sheet: { name: "imtihaan ki date sheet", kind: "exams" },
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Whole days from today to the date, in Pakistan time. */
-function daysUntil(date: Date, today: Date) {
-  const noon = parseDate(
-    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(today),
-  )!;
-  return Math.round((date.getTime() - noon.getTime()) / DAY_MS);
-}
 
 /** "10 din baqi hain", "Aaj aakhri din hai", "3 din pehle guzar chuki hai". */
 function timeLeft(days: number, kind: Kind) {

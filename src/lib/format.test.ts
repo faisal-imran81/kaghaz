@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  daysUntil,
   formatLongDate,
   formatRupees,
   formatShortDate,
@@ -66,5 +67,20 @@ describe("date formatting", () => {
   it("reads an exact instant in Karachi time", () => {
     // 20:30 UTC is already the next morning in Karachi.
     expect(toIsoDate(new Date("2026-12-24T20:30:00Z"))).toBe("2026-12-25");
+  });
+});
+
+describe("daysUntil", () => {
+  const due = parseDate("2026-12-24")!;
+
+  it("counts calendar days in Pakistan time", () => {
+    expect(daysUntil(due, new Date("2026-12-14T10:00:00+05:00"))).toBe(10);
+    expect(daysUntil(due, new Date("2026-12-24T23:59:00+05:00"))).toBe(0);
+    expect(daysUntil(due, new Date("2026-12-27T01:00:00+05:00"))).toBe(-3);
+  });
+
+  it("uses the Pakistan day even when UTC has not reached it", () => {
+    // 00:30 on the 24th in Karachi is still the 23rd in UTC.
+    expect(daysUntil(due, new Date("2026-12-23T19:30:00Z"))).toBe(0);
   });
 });
