@@ -12,10 +12,22 @@ alter table public.tasks
     check (source in ('document', 'person')),
   -- Whole rupees to pay, for tasks made from a bill or a challan.
   add column amount integer check (amount is null or amount between 1 and 999999999),
-  add constraint person_tasks_stand_alone
-    check (source = 'document' or (document_id is null and amount is null)),
+  -- A document's task points at its document; a person's task stands alone.
+  add constraint task_source_matches_document
+    check (
+      (source = 'document' and document_id is not null)
+      or (source = 'person' and document_id is null and amount is null)
+    ),
   add constraint due_on_is_plausible
     check (due_on is null or due_on between date '2000-01-01' and date '2100-12-31');
+
+-- A document's task goes with its document. (Day 4 kept the task and forgot
+-- the document, which would leave a task nobody could explain or remove.)
+alter table public.tasks
+  drop constraint tasks_document_id_user_id_fkey,
+  add constraint tasks_document_id_user_id_fkey
+    foreign key (document_id, user_id)
+    references public.documents (id, user_id) on delete cascade;
 
 -- One task per document, so checking it again updates the task instead of
 -- adding another.

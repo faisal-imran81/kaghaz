@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ayesha@test.pk'),
@@ -138,6 +138,16 @@ select throws_ok(
 select lives_ok(
   $$delete from public.tasks where title = 'Renew the CNIC'$$,
   'The person can remove a task'
+);
+
+select lives_ok(
+  $$delete from public.documents where id = 'a1000000-0000-4000-8000-000000000001'$$,
+  'The person deletes the electricity bill'
+);
+
+select is_empty(
+  $$select 1 from public.tasks where source = 'document'$$,
+  'Its task goes with it, instead of staying behind with nothing to explain it'
 );
 
 -- ---------------------------------------------------------------------------
