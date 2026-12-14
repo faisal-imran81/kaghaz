@@ -86,3 +86,22 @@ export function fieldsAdviceFor(fieldsError: string | null) {
     ? fieldsErrorAdvice[fieldsError as FieldsError]
     : fieldsErrorAdvice.ai_unavailable;
 }
+
+/**
+ * Why a value is to be checked, or why it is missing, in the words shown
+ * under it. Values found on the page need no explanation.
+ */
+const checkReasons: Record<string, string> = {
+  not_in_line: "Written differently on that line. Compare it with your copy.",
+  several_amounts: "That line has more than one amount. Make sure this is the right one.",
+  unclear_line: "That line was hard to read in the photo.",
+  after_due_below_due: "Lower than the amount due, which is unusual for a late payment.",
+  date_far_off: "More than a year away from today. Check the year on your copy.",
+  not_on_page: "Not written on this document.",
+  unreadable_value: "Something was there, but not a clear amount or date.",
+  no_source_line: "Kaghaz could not point to the line it came from, so it is not shown.",
+};
+
+export function checkReasonText(reason: string | null) {
+  return reason && Object.hasOwn(checkReasons, reason) ? checkReasons[reason]! : null;
+}
