@@ -60,7 +60,7 @@ async function Timeline() {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, title, due_on, amount, done_at, source, document_id, created_at, documents(title)",
+      "id, title, due_on, amount, done_at, source, document_id, created_at, documents(title, status)",
     );
 
   if (error) {
@@ -71,7 +71,17 @@ async function Timeline() {
     );
   }
 
-  if (data.length === 0) {
+  // A document whose answers are being changed again waits off the timeline,
+  // so it never shows values the person is no longer sure of.
+  const tasks: TimelineTask[] = data
+    .filter((task) => task.documents === null || task.documents.status === "confirmed")
+    .map(({ documents, ...task }) => ({
+      ...task,
+      source: task.source as TimelineTask["source"],
+      documentTitle: documents?.title ?? null,
+    }));
+
+  if (tasks.length === 0) {
     return (
       <Sheet className="mt-8">
         <h2 className="text-h4">Nothing to do yet</h2>
@@ -86,11 +96,6 @@ async function Timeline() {
     );
   }
 
-  const tasks: TimelineTask[] = data.map(({ documents, ...task }) => ({
-    ...task,
-    source: task.source as TimelineTask["source"],
-    documentTitle: documents?.title ?? null,
-  }));
   return (
     <div className="mt-8">
       <TaskTimeline groups={groupTasks(tasks)} />
