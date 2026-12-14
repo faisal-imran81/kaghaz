@@ -140,7 +140,7 @@ without asking the model again. Each value ends in one of three states:
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `verified`, "Found on page" | Kaghaz can see the value written on its line: the same amount (`Rs. 3,796/-` is 3796), the same date (`18-DEC-26` is 2026-12-18), the same text                                             |
 | `review`, "Check this"      | The line says something else, the line holds more than one amount, OCR was unsure of the line, the late amount is below the amount due, or the due date is more than a year away from today |
-| `unknown`, "Pata nahi"      | Not on the document, not a clear amount or date, or pointing at a line that does not exist. Nothing is guessed in its place                                                                 |
+| `unknown`, "Unknown"        | Not on the document, not a clear amount or date, or pointing at a line that does not exist. Nothing is guessed in its place                                                                 |
 
 Every value to check or not found keeps its reason in `extracted_fields.check_reason`,
 and the page says it in plain words under the value. When the amount or the due
@@ -189,22 +189,22 @@ person confirmed them. Kaghaz never makes a task from values nobody has checked.
 - **The timeline.** `/timeline` sorts open tasks into late, today, the next 7 days,
   later and no date, counted in Pakistan time, with the last ten done at the bottom.
 
-### Roman Urdu explanations
+### Plain explanations
 
-Under the values, **In simple words** explains the document in Roman Urdu:
+Under the values, **In simple words** explains the document in a few sentences:
 
-> Yeh bijli ka bill hai, LESCO ki taraf se. 24 December 2026 tak Rs 8,450 jama karwain.
-> Is mein 10 din baqi hain. Us ke baad Rs 9,295 dene honge, yaani Rs 845 zyada.
+> This is an electricity bill from LESCO. Pay Rs 8,450 by 24 December 2026. 10 days
+> are left. After that it is Rs 9,295, which is Rs 845 more.
 
-It is built from the values alone (`src/lib/explain/roman-urdu.ts`), not by the AI, so
+It is built from the values alone (`src/lib/explain/plain-words.ts`), not by the AI, so
 it can only say what the values say, and it says plainly when the amount or date is
 missing.
 
-**Also on this document** holds up to three short notes the AI writes in Roman Urdu
-about anything else on the page, such as where to pay or what happens if two bills go
-unpaid. Each note names its line and is shown with that line's text. Kaghaz drops a
-note whose line does not exist, whose amounts or dates are not on that line, or that is
-not written in Latin letters (`src/lib/fields/notes.ts`).
+**Also on this document** holds up to three short notes the AI writes about anything
+else on the page, such as where to pay or what happens if two bills go unpaid. Each
+note names its line and is shown with that line's text. Kaghaz drops a note whose line
+does not exist, whose amounts or dates are not on that line, or that is not written in
+Latin letters (`src/lib/fields/notes.ts`).
 
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
@@ -269,7 +269,7 @@ src/
   lib/
     documents/            Upload rules, storage paths, reading a document, labels
     fields/               The values schema, the prompt, the Groq call and its checks
-    explain/              The Roman Urdu explanation of a document
+    explain/              The plain explanation of a document
     tasks/                Sorting tasks into the timeline's groups
     extraction/           Reading text from PDFs and images (PDF text, OCR, layout)
     supabase/             Supabase clients, session proxy and generated types
@@ -321,7 +321,7 @@ ignored by git except the example.
 | 7   | AI extraction with a strict schema             |
 | 8   | Source verification and an "unknown" state     |
 | 9   | Review screen with highlighting                |
-| 10  | Tasks, timeline, Roman Urdu explanations       |
+| 10  | Tasks, timeline, plain explanations            |
 | 11  | Landing page and animation                     |
 | 12  | Loading, empty and error states, accessibility |
 | 13  | Accuracy test on 20 to 30 sample documents     |
