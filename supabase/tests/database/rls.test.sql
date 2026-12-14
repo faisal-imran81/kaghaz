@@ -80,9 +80,11 @@ select is_empty(
   'A cannot delete B''s document'
 );
 
-select is_empty(
-  $$update public.extracted_fields set value = '1' where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' returning 1$$,
-  'A cannot change B''s values'
+select throws_ok(
+  $$update public.extracted_fields set person_choice = 'kept', confirmed_at = now()
+    where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'$$,
+  '42501', null,
+  'Nobody changes values directly, let alone B''s'
 );
 
 select is_empty(
@@ -105,8 +107,8 @@ select throws_ok(
 select throws_ok(
   $$insert into public.extracted_fields (document_id, key, label, value, status)
     values ('b1000000-0000-4000-8000-000000000001', 'late_fee', 'Late fee', '500', 'review')$$,
-  '23503', null,
-  'A cannot attach a value to B''s document'
+  '42501', null,
+  'A cannot attach a value to B''s document, or add one directly at all'
 );
 
 select throws_ok(
@@ -129,8 +131,10 @@ select results_eq(
 );
 
 -- ---------------------------------------------------------------------------
--- The data rules hold for everyone
+-- The data rules hold for everyone, even writes the app's functions make
 -- ---------------------------------------------------------------------------
+
+reset role;
 
 select throws_ok(
   $$insert into public.extracted_fields (document_id, key, label, value, status)
@@ -151,6 +155,8 @@ select lives_ok(
     values ('a1000000-0000-4000-8000-000000000001', 'late_fee', 'Late fee', 'unknown')$$,
   'A value that was not found is saved as unknown'
 );
+
+set local role authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Signed in as B: their data survived A's attempts
