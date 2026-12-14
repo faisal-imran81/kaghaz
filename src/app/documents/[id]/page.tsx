@@ -3,7 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
+import { DocumentNotes, parseNotes } from "@/components/documents/document-notes";
+import { DocumentTask } from "@/components/documents/document-task";
 import { FoundValues, type FoundField } from "@/components/documents/found-values";
+import { InSimpleWords } from "@/components/documents/in-simple-words";
 import { RefreshWhileWorking } from "@/components/documents/refresh-while-working";
 import { Container } from "@/components/ui/container";
 import { Notice } from "@/components/ui/notice";
@@ -66,7 +69,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error",
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes",
     )
     .eq("id", id)
     .maybeSingle();
@@ -90,6 +93,16 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
         )
         .eq("document_id", id)
     : { data: [] };
+
+  const { data: task } =
+    document.status === "confirmed"
+      ? await supabase
+          .from("tasks")
+          .select("title, due_on, amount, done_at")
+          .eq("document_id", id)
+          .eq("source", "document")
+          .maybeSingle()
+      : { data: null };
 
   const isReading =
     document.status === "reading" && !isStaleRead(document.read_started_at);
@@ -157,17 +170,27 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
         </Notice>
       ) : null}
 
+      {task ? <DocumentTask task={task} /> : null}
+
       {fields && fields.length > 0 ? (
-        <FoundValues
-          fields={orderFields(fields as FoundField[])}
-          reviewHref={`/documents/${document.id}/review`}
-          confirmed={document.status === "confirmed"}
-          typeLabel={
-            document.detected_type
-              ? (documentTypeLabels[document.detected_type] ?? null)
-              : null
-          }
-        />
+        <>
+          <FoundValues
+            fields={orderFields(fields as FoundField[])}
+            reviewHref={`/documents/${document.id}/review`}
+            confirmed={document.status === "confirmed"}
+            typeLabel={
+              document.detected_type
+                ? (documentTypeLabels[document.detected_type] ?? null)
+                : null
+            }
+          />
+          <InSimpleWords
+            fields={fields as FoundField[]}
+            documentType={document.detected_type}
+            confirmed={document.status === "confirmed"}
+          />
+          <DocumentNotes notes={parseNotes(document.notes)} />
+        </>
       ) : null}
 
       {document.status === "failed" ? (
