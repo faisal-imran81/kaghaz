@@ -1,8 +1,8 @@
-import { explainInRomanUrdu } from "@/lib/explain/roman-urdu";
+import { explainDocument } from "@/lib/explain/plain-words";
 import { finalValue, type FoundField } from "./found-values";
 
 /**
- * The document in a few plain sentences of Roman Urdu, made from the values
+ * The document in a few plain sentences, made from the values
  * above as the person left them. Nothing here comes from the AI.
  */
 export function InSimpleWords({
@@ -18,7 +18,7 @@ export function InSimpleWords({
     const field = fields.find((f) => f.key === key);
     return field ? finalValue(field) : null;
   };
-  const sentences = explainInRomanUrdu({
+  const sentences = explainDocument({
     documentType,
     amountDue: value("amount_due"),
     dueDate: value("due_date"),
@@ -32,9 +32,7 @@ export function InSimpleWords({
       <h2 id="in-simple-words" className="text-h3">
         In simple words
       </h2>
-      <p lang="ur-Latn" className="mt-3 font-serif text-lead">
-        {sentences.join(" ")}
-      </p>
+      <p className="mt-3 font-serif text-lead">{sentences.join(" ")}</p>
       <p className="mt-3 text-caption text-ink-soft">
         {confirmed
           ? "Written from the values you checked, not by the AI."
