@@ -34,8 +34,18 @@ export function toFractions(
   ];
 }
 
+/**
+ * One line of text, ready to store: control characters and broken Unicode
+ * removed, runs of space collapsed. Some utility PDFs, FESCO's among them,
+ * carry NUL characters in their text, which Postgres refuses to store.
+ */
 export function cleanText(text: string) {
-  return text.replace(/\s+/g, " ").trim();
+  return text
+    .toWellFormed()
+    .replace(/\uFFFD/g, " ")
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 type Row = { baseline: number; height: number; items: PdfTextItem[] };
