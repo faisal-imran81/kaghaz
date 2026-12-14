@@ -214,6 +214,22 @@ Latin letters (`src/lib/fields/notes.ts`).
 | `npm run db:test`  | Run the database privacy and integrity tests  |
 | `npm run db:types` | Regenerate TypeScript types from the database |
 
+### The landing page
+
+The home page tells the story of one bill. When it opens, a fee challan, a date sheet
+and an electricity bill land on the desk, and a marker strokes the due date and the
+amount. That entrance is plain CSS, so it plays before any JavaScript loads.
+
+**How Kaghaz reads a bill** is scroll-driven, with GSAP and ScrollTrigger
+(`src/components/landing/reading-story.tsx`). The section pins while you scroll and the
+scroll position plays the story, so scrolling back plays it backwards: the bill is
+framed and scanned, each value is marked, flies to its row on a slip and gets its
+stamp, then the due date becomes a task with the bill explained in plain words.
+
+The stage is laid out in its finished state and the animation starts from there, so
+people who ask for reduced motion, short screens and browsers without JavaScript see
+the whole picture at once, with no pinning.
+
 ### Hosted project settings
 
 Migrations reach the hosted project through the Supabase GitHub integration. Auth
@@ -259,6 +275,7 @@ src/
     documents/            Document list, upload, document page and file links
     timeline/             Tasks by due date, and adding your own
     design/               Living reference for the design system
+    page.tsx              The landing page
   components/
     ui/                   Reusable pieces: buttons, fields, stamps, notices, sheets
     app/                  App chrome: the signed-in header
@@ -266,6 +283,7 @@ src/
     documents/            Upload form, document slip, reading status, found values
       review/             The review screen: page picture with marks, one row per value
     tasks/                The timeline, task buttons and the add-a-task form
+    landing/              The landing page: paper stack, reading story, sections
   lib/
     documents/            Upload rules, storage paths, reading a document, labels
     fields/               The values schema, the prompt, the Groq call and its checks
@@ -296,9 +314,12 @@ Run the app and open `/design` to see every token and component.
 - **Colour means something.** Red for money due, deadlines and errors; green for values
   found on the page; amber for values you should check; dashed grey for "not found".
 - **Type.** Literata for headings, Public Sans for the interface and figures, Noto
-  Nastaliq Urdu for the name. A 1.25 scale on a 16px base.
+  Nastaliq Urdu for the name, IBM Plex Mono for the print on pictures of bills. A 1.25
+  scale on a 16px base.
 - **Accessible by default.** Every text colour passes WCAG AA, focus is always visible,
   and motion is turned off for people who ask for reduced motion.
+- **Motion answers people.** Inside the app, motion only follows something you did.
+  The landing page is the one exception, and it still stops for reduced motion.
 
 ## Environment variables
 
