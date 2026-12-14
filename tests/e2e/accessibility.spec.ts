@@ -79,3 +79,18 @@ test("a read document and a failed one have no WCAG A or AA violations", async (
     expect(await violations(page)).toEqual([]);
   }
 });
+
+test("found values, with one to check and one missing, have no WCAG A or AA violations", async ({
+  page,
+}) => {
+  await signIn(page, await createUser("axe-found"));
+  await page.goto("/documents/new");
+  await page.getByLabel("Choose a bill or notice").setInputFiles({
+    name: "bill.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf(["AMOUNT PAYABLE Rs 8,450", "PAYABLE AFTER DUE DATE 845"]),
+  });
+  await page.getByRole("button", { name: "Upload document" }).click();
+  await expect(page.getByText("No due date found")).toBeVisible({ timeout: 30_000 });
+  expect(await violations(page)).toEqual([]);
+});
