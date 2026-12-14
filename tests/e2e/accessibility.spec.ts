@@ -154,3 +154,12 @@ test("the timeline, empty and with tasks, has no WCAG A or AA violations", async
   await expect(page.getByRole("region", { name: /Done/ })).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
+
+test("a document that is not there has no WCAG A or AA violations", async ({ page }) => {
+  await signIn(page, await createUser("a11y-missing"));
+  await page.goto("/documents/00000000-0000-4000-8000-000000000000");
+  await expect(
+    page.getByRole("heading", { name: "This document is not in your account" }),
+  ).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
