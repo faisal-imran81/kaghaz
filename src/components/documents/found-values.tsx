@@ -70,7 +70,7 @@ function summary(fields: FoundField[]) {
 }
 
 /** The value to rely on, as text: the person's answer when they gave one, else what was found. */
-function finalValue(field: FoundField) {
+export function finalValue(field: FoundField) {
   if (field.person_choice === "removed") return null;
   if (field.person_choice === "changed") return field.person_value ?? null;
   return field.value;
