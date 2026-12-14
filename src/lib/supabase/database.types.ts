@@ -83,6 +83,7 @@ export type Database = {
           id: string;
           kind: Database["public"]["Enums"]["document_kind"];
           mime_type: string | null;
+          notes: NonNullable<Json>;
           original_filename: string | null;
           page_count: number | null;
           read_error: string | null;
@@ -103,6 +104,7 @@ export type Database = {
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
+          notes?: NonNullable<Json>;
           original_filename?: string | null;
           page_count?: number | null;
           read_error?: string | null;
@@ -122,6 +124,7 @@ export type Database = {
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
           mime_type?: string | null;
+          notes?: NonNullable<Json>;
           original_filename?: string | null;
           page_count?: number | null;
           read_error?: string | null;
@@ -203,32 +206,38 @@ export type Database = {
       };
       tasks: {
         Row: {
+          amount: number | null;
           created_at: string;
           document_id: string | null;
           done_at: string | null;
           due_on: string | null;
           id: string;
+          source: string;
           title: string;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          amount?: number | null;
           created_at?: string;
           document_id?: string | null;
           done_at?: string | null;
           due_on?: string | null;
           id?: string;
+          source?: string;
           title: string;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
+          amount?: number | null;
           created_at?: string;
           document_id?: string | null;
           done_at?: string | null;
           due_on?: string | null;
           id?: string;
+          source?: string;
           title?: string;
           updated_at?: string;
           user_id?: string;
@@ -252,10 +261,15 @@ export type Database = {
         Args: { choice: string; new_value?: string; target_field: string };
         Returns: Database["public"]["Enums"]["document_status"];
       };
+      final_value: {
+        Args: { field_key: string; target_document: string };
+        Returns: string;
+      };
       save_document_fields: {
         Args: {
           document_type: string;
           fields: Json;
+          notes?: Json;
           target_document: string;
           ticket: string;
         };
@@ -268,6 +282,11 @@ export type Database = {
           ticket: string;
           total_pages: number;
         };
+        Returns: string;
+      };
+      sync_document_task: { Args: { target_document: string }; Returns: undefined };
+      task_title: {
+        Args: { document_title: string; document_type: string };
         Returns: string;
       };
     };
