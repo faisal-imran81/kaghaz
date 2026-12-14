@@ -186,7 +186,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Notes: what else the document says, in Roman Urdu, each tied to its line
+-- Notes: what else the document says, each tied to its line
 -- ---------------------------------------------------------------------------
 
 alter table public.documents
@@ -195,7 +195,7 @@ alter table public.documents
     check (jsonb_typeof(notes) = 'array' and jsonb_array_length(notes) <= 3);
 
 comment on column public.documents.notes is
-  'Up to three points in Roman Urdu, each with the page and line it came from.';
+  'Up to three short points, each with the page and line it came from.';
 
 -- save_document_fields gains the notes. The old four-argument version goes, so
 -- there is one way to save values.

@@ -63,19 +63,21 @@ test.describe("tasks and the timeline", () => {
     await signIn(page, await createUser("planner"));
   });
 
-  test("explains the bill in Roman Urdu, with notes from its lines", async ({ page }) => {
+  test("explains the bill in plain words, with notes from its lines", async ({
+    page,
+  }) => {
     await uploadBill(page);
 
     const simple = page.getByRole("region", { name: "In simple words" });
-    await expect(simple).toContainText("Yeh bijli ka bill hai.");
-    await expect(simple).toContainText("Rs 8,450 jama karwain.");
-    await expect(simple).toContainText("Is mein 5 din baqi hain.");
+    await expect(simple).toContainText("This is an electricity bill.");
+    await expect(simple).toContainText("Pay Rs 8,450 by");
+    await expect(simple).toContainText("5 days are left.");
     await expect(simple).toContainText(
-      "Us ke baad Rs 9,295 dene honge, yaani Rs 845 zyada.",
+      "After that it is Rs 9,295, which is Rs 845 more.",
     );
 
     const notes = page.getByRole("region", { name: "Also on this document" });
-    await expect(notes).toContainText("Bill kisi bhi bank mein jama ho sakta hai.");
+    await expect(notes).toContainText("You can pay this bill at any bank.");
     await expect(notes).toContainText("From page 1, line 5: PAY AT ANY BANK BRANCH");
     // The fake AI also sent a note with an amount that is not on its line.
     await expect(notes).not.toContainText("99999");

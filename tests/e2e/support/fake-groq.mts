@@ -77,7 +77,7 @@ function answer(lines: Line[]) {
       if (/BANK/i.test(l.text))
         return [
           {
-            text: "Bill kisi bhi bank mein jama ho sakta hai.",
+            text: "You can pay this bill at any bank.",
             page: l.page,
             line: l.line,
           },
@@ -85,7 +85,7 @@ function answer(lines: Line[]) {
       if (/SURCHARGE/i.test(l.text))
         return [
           {
-            text: "Late hone par Rs 99999 zyada dene honge.",
+            text: "Paying late costs Rs 99999 more.",
             page: l.page,
             line: l.line,
           },

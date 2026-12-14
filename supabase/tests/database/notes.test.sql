@@ -19,7 +19,7 @@ set local request.jwt.claims = '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", 
 select is(
   public.save_document_fields(
     'a1000000-0000-4000-8000-000000000001', '2026-12-11 09:00:00+00', 'gas_bill', '[]',
-    '[{"text": "Bill kisi bhi bank mein jama ho sakta hai.", "page": 1, "line": 9,
+    '[{"text": "You can pay this bill at any bank.", "page": 1, "line": 9,
        "quote": "Payable at all bank branches"}]'
   ),
   true,
@@ -29,7 +29,7 @@ select is(
 select results_eq(
   $$select notes -> 0 ->> 'text' from public.documents
     where id = 'a1000000-0000-4000-8000-000000000001'$$,
-  $$values ('Bill kisi bhi bank mein jama ho sakta hai.')$$,
+  $$values ('You can pay this bill at any bank.')$$,
   'The note is stored on the document'
 );
 
