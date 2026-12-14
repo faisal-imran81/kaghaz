@@ -7,6 +7,9 @@
  * shape the real API returns. A document containing "FAKE AI DOWN" gets an
  * authentication error instead, to test the app's failure path.
  *
+ * Notes: a line about a bank gets a true note. A line about a surcharge gets
+ * one with an amount that is not on the line, which the app must drop.
+ *
  * Run directly with Node, which strips the types: node tests/e2e/support/fake-groq.mts
  */
 import { createServer } from "node:http";
@@ -70,6 +73,25 @@ function answer(lines: Line[]) {
         : null;
     }),
     amount_after_due_date: find(lines, /PAYABLE AFTER DUE DATE\D*([\d,]+)/i, digits),
+    notes: lines.flatMap((l) => {
+      if (/BANK/i.test(l.text))
+        return [
+          {
+            text: "Bill kisi bhi bank mein jama ho sakta hai.",
+            page: l.page,
+            line: l.line,
+          },
+        ];
+      if (/SURCHARGE/i.test(l.text))
+        return [
+          {
+            text: "Late hone par Rs 99999 zyada dene honge.",
+            page: l.page,
+            line: l.line,
+          },
+        ];
+      return [];
+    }),
   };
 }
 
