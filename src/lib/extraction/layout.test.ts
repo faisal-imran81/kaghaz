@@ -68,4 +68,10 @@ describe("cleanText", () => {
   it("collapses runs of spaces, tabs and line breaks", () => {
     expect(cleanText("  Rs\t 8,450 \n ")).toBe("Rs 8,450");
   });
+
+  it("removes characters Postgres cannot store, such as NUL", () => {
+    expect(cleanText("AMOUNT\u0000PAYABLE\u0000 8,450")).toBe("AMOUNT PAYABLE 8,450");
+    expect(cleanText("FESCO\u0007 \u001B BILL")).toBe("FESCO BILL");
+    expect(cleanText("Rs \uD800 845")).toBe("Rs 845");
+  });
 });
