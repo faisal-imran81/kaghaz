@@ -41,6 +41,10 @@
   --color-review-wash: #f5ead0;
   --color-unknown: #545a66;
   --color-unknown-wash: #e6e8e3;
+  /* Highlighter ink for marking a line on a picture of the page. Laid on with
+     multiply, so the print underneath stays readable, as with a real marker. */
+  --color-marker-verified: #a9dcb6;
+  --color-marker-review: #f7d77e;
 
   /* Type families */
   --font-serif: var(--font-literata), ui-serif, Georgia, serif;
