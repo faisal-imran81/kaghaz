@@ -35,6 +35,7 @@ export type FieldRow = {
   status: "verified" | "review" | "unknown";
   check_reason: CheckReason | null;
   source_page: number | null;
+  source_line: number | null;
   source_text: string | null;
 };
 const MAX_AMOUNT = 100_000_000; // Rs 10 crore: well past any bill or fee
@@ -68,6 +69,18 @@ function isoDate(value: string) {
   return date ? toIsoDate(date) : null;
 }
 
+/**
+ * A value the person typed from their paper copy, in the same format Kaghaz
+ * stores found values in, or null when it does not fit that field.
+ */
+export function cleanPersonValue(key: FieldKey, raw: string) {
+  // Paisa typed by the person are not dropped silently: bills are whole rupees.
+  if ((key === "amount_due" || key === "amount_after_due_date") && /\.\d/.test(raw)) {
+    return null;
+  }
+  return formats[key](raw);
+}
+
 const unknown = (key: FieldKey, reason: CheckReason): FieldRow => ({
   key,
   label: FIELDS[key].label,
@@ -75,6 +88,7 @@ const unknown = (key: FieldKey, reason: CheckReason): FieldRow => ({
   status: "unknown",
   check_reason: reason,
   source_page: null,
+  source_line: null,
   source_text: null,
 });
 
@@ -132,6 +146,7 @@ function checkField(key: FieldKey, found: FoundValue, pages: SourcePage[]): Fiel
     check_reason: reason,
     // The line as it really is on the page, not the model's copy of it.
     source_page: found.page,
+    source_line: found.line,
     source_text: line.text.slice(0, MAX_SOURCE_TEXT),
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toFieldRows, type SourcePage } from "./normalize";
+import { cleanPersonValue, toFieldRows, type SourcePage } from "./normalize";
 import { documentMessage } from "./prompt";
 import { extractionJsonSchema, FIELD_KEYS, type Extraction } from "./schema";
 
@@ -52,6 +52,7 @@ describe("toFieldRows", () => {
       status: "verified",
       check_reason: null,
       source_page: 1,
+      source_line: 4,
       source_text: "PAYABLE WITHIN DUE DATE 8,450",
     });
     expect(row(rows, "due_date").value).toBe("2026-12-24");
@@ -191,6 +192,23 @@ describe("toFieldRows", () => {
   it("tidies amounts written with commas", () => {
     const rows = check({ amount_due: at(4, "8,450") });
     expect(row(rows, "amount_due")).toMatchObject({ value: "8450", status: "verified" });
+  });
+});
+
+describe("cleanPersonValue", () => {
+  it.each([
+    ["amount_due", "8,450", "8450"],
+    ["amount_due", " 3796.50 ", null],
+    ["amount_due", "Rs 8450", null],
+    ["amount_due", "0", null],
+    ["due_date", "2026-12-18", "2026-12-18"],
+    ["due_date", "2026-02-30", null],
+    ["due_date", "18 Dec", null],
+    ["reference_number", "  07 11234   5678901 ", "07 11234 5678901"],
+    ["issuer", "   ", null],
+    ["issuer", "x".repeat(201), null],
+  ] as const)("reads %s %j as %j", (key, raw, expected) => {
+    expect(cleanPersonValue(key, raw)).toBe(expected);
   });
 });
 
