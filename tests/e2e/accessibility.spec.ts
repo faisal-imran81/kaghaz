@@ -94,3 +94,33 @@ test("found values, with one to check and one missing, have no WCAG A or AA viol
   await expect(page.getByText("No due date found")).toBeVisible({ timeout: 30_000 });
   expect(await violations(page)).toEqual([]);
 });
+
+test("the review screen, with an answer and an error showing, has no WCAG A or AA violations", async ({
+  page,
+}) => {
+  await signIn(page, await createUser("axe-review"));
+  await page.goto("/documents/new");
+  await page.getByLabel("Choose a bill or notice").setInputFiles({
+    name: "bill.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf(["AMOUNT PAYABLE Rs 8,450", "PAYABLE AFTER DUE DATE 845"]),
+  });
+  await page.getByRole("button", { name: "Upload document" }).click();
+  await page.getByRole("link", { name: "Check the values" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("img", { name: /Page 1 of your document/ })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  const amount = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "Amount", exact: true }) });
+  await amount.getByRole("button", { name: "Yes, it is right" }).click();
+  await expect(amount).toContainText("You said this is right.");
+  const late = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Amount after due date", exact: true }),
+  });
+  await late.getByRole("button", { name: "Change" }).click();
+  await late.getByLabel("What your copy says").fill("about nine thousand");
+  await late.getByRole("button", { name: "Save" }).click();
+  await expect(late.getByRole("alert")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
