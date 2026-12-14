@@ -22,9 +22,9 @@ insert into public.extracted_fields (document_id, user_id, key, label, value, st
   ('a1000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'amount_due', 'Amount', '8450', 'verified', 'PAYABLE WITHIN DUE DATE 8,450'),
   ('b1000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'amount_due', 'Tuition fee', '92500', 'verified', 'TOTAL PAYABLE 92,500');
 
-insert into public.tasks (user_id, document_id, title, due_on) values
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a1000000-0000-4000-8000-000000000001', 'Pay electricity bill', '2026-12-24'),
-  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b1000000-0000-4000-8000-000000000001', 'Pay spring fee', '2027-01-15');
+insert into public.tasks (user_id, document_id, source, title, due_on) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a1000000-0000-4000-8000-000000000001', 'document', 'Pay electricity bill', '2026-12-24'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b1000000-0000-4000-8000-000000000001', 'document', 'Pay spring fee', '2027-01-15');
 
 -- ---------------------------------------------------------------------------
 -- RLS is switched on everywhere
@@ -113,8 +113,8 @@ select throws_ok(
 
 select throws_ok(
   $$insert into public.tasks (document_id, title) values ('b1000000-0000-4000-8000-000000000001', 'Sneaky task')$$,
-  '23503', null,
-  'A cannot link a task to B''s document'
+  '42501', null,
+  'A cannot link a task to B''s document, or to any document directly'
 );
 
 select results_eq(
