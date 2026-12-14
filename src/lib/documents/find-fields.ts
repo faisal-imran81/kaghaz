@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FindError, findWithAi, type FindErrorReason } from "@/lib/fields/find-with-ai";
 import { toFieldRows, type SourcePage } from "@/lib/fields/normalize";
+import { checkNotes } from "@/lib/fields/notes";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { STALE_READ_MS } from "./labels";
 import { parseLines } from "./lines";
@@ -64,6 +65,7 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
         ticket,
         document_type: extraction.document_type,
         fields: toFieldRows(extraction, pages) as unknown as Json,
+        notes: checkNotes(extraction.notes, pages) as unknown as Json,
       });
       if (saveError) throw saveError;
     } catch (error) {
