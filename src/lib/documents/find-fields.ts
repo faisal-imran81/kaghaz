@@ -1,8 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FindError, findWithAi, type FindErrorReason } from "@/lib/fields/find-with-ai";
-import { toFieldRows } from "@/lib/fields/normalize";
-import type { PageLines } from "@/lib/fields/prompt";
+import { toFieldRows, type SourcePage } from "@/lib/fields/normalize";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { STALE_READ_MS } from "./labels";
 import { parseLines } from "./lines";
@@ -33,8 +32,9 @@ export async function claimForFinding(supabase: Client, documentId: string) {
 }
 
 /**
- * Asks the AI for the document's values and saves them with the document's new
- * status in one step, or records why it could not. Never throws.
+ * Asks the model for the document's values, checks each against its line,
+ * and saves them with the document's new status in one step, or records why
+ * it could not. Never throws.
  */
 export async function findFields(supabase: Client, documentId: string, ticket: string) {
   try {
@@ -46,11 +46,18 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
         .order("page_number");
       if (error) throw error;
 
-      const pages: PageLines[] = rows.map((row) => ({
+      const pages: SourcePage[] = rows.map((row) => ({
         pageNumber: row.page_number,
-        lines: parseLines(row.lines).map((line) => line.text),
+        lines: parseLines(row.lines).map(({ text, confidence }) =>
+          confidence === undefined ? { text } : { text, confidence },
+        ),
       }));
-      const extraction = await findWithAi(pages);
+      const extraction = await findWithAi(
+        pages.map((page) => ({
+          pageNumber: page.pageNumber,
+          lines: page.lines.map((line) => line.text),
+        })),
+      );
 
       const { error: saveError } = await supabase.rpc("save_document_fields", {
         target_document: documentId,
