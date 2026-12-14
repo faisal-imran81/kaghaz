@@ -33,22 +33,24 @@ export function TaskButtons({
             type="submit"
             name="change"
             value="undo"
+            aria-label={`Not done yet: ${title}`}
             variant="quiet"
             size="sm"
             isLoading={pending}
           >
-            Not done yet<span className="sr-only">: {title}</span>
+            Not done yet
           </Button>
         ) : (
           <Button
             type="submit"
             name="change"
             value="done"
+            aria-label={`Mark as done: ${title}`}
             variant="secondary"
             size="sm"
             isLoading={pending}
           >
-            Mark as done<span className="sr-only">: {title}</span>
+            Mark as done
           </Button>
         )}
         {removable ? (
@@ -56,11 +58,12 @@ export function TaskButtons({
             type="submit"
             name="change"
             value="remove"
+            aria-label={`Remove: ${title}`}
             variant="quiet"
             size="sm"
             disabled={pending}
           >
-            Remove<span className="sr-only">: {title}</span>
+            Remove
           </Button>
         ) : null}
       </div>
