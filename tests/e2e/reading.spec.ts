@@ -88,7 +88,7 @@ test.describe("reading the text of an upload", () => {
     // that the stranger sees the not-found page and none of the text.
     await other.goto(url);
     await expect(
-      other.getByRole("heading", { name: "This page does not exist." }),
+      other.getByRole("heading", { name: "This document is not in your account" }),
     ).toBeVisible();
     await expect(other.getByText("AMOUNT PAYABLE")).toHaveCount(0);
     await other.close();

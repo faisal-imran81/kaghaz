@@ -131,7 +131,7 @@ test.describe("checking the values against the page", () => {
     await signIn(other, await createUser("stranger"));
     await other.goto(reviewUrl);
     await expect(
-      other.getByRole("heading", { name: "This page does not exist." }),
+      other.getByRole("heading", { name: "This document is not in your account" }),
     ).toBeVisible();
     await other.close();
   });
