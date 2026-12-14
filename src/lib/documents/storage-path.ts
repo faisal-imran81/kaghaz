@@ -12,3 +12,17 @@ export function isUuid(value: unknown): value is string {
 export function storagePath(userId: string, documentId: string, type: AcceptedType) {
   return `${userId}/${documentId}/original.${ACCEPTED_TYPES[type].extension}`;
 }
+
+/**
+ * A picture of one page, made when the document is read. Each read gets its
+ * own folder, named after its ticket, so a slower older read can never
+ * overwrite the pictures of a newer one.
+ */
+export function pageImagePath(
+  userId: string,
+  documentId: string,
+  readTicket: string,
+  pageNumber: number,
+) {
+  return `${userId}/${documentId}/pages/${new Date(readTicket).getTime()}/${pageNumber}.jpg`;
+}
