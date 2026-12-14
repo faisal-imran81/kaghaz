@@ -85,7 +85,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: fields } = hasFields
     ? await supabase
         .from("extracted_fields")
-        .select("key, label, value, status, source_page, source_text")
+        .select("key, label, value, status, check_reason, source_page, source_text")
         .eq("document_id", id)
     : { data: [] };
 
