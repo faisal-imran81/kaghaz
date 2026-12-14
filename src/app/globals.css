@@ -9,7 +9,7 @@
  *   stamp    money, deadlines and errors: things you must act on
  *   verified a value we found on the page and can point to
  *   review   a value that needs your check before it counts
- *   unknown  "pata nahi": we could not find it, so we say so
+ *   unknown  we could not find it, so we say so
  *
  * Every text colour meets WCAG AA (4.5:1) on both paper and sheet.
  * See /design for the living reference.

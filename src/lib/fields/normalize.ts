@@ -107,7 +107,7 @@ const MAX_SOURCE_TEXT = 2000;
  * without checking:
  *
  * - A value in the wrong format, or one pointing at a line that does not
- *   exist, is not found ("pata nahi"). Nothing is guessed in its place.
+ *   exist, is not found ("unknown"). Nothing is guessed in its place.
  * - A value Kaghaz can see written on its line is found on the page, unless
  *   OCR was unsure of that line.
  * - Anything else, and values that do not make sense together, wait for the
