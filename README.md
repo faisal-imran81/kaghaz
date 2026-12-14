@@ -174,6 +174,38 @@ page. On a phone the picture is zoomed in so the small print is readable.
   database also checks that a typed amount is whole rupees and a typed date is a date
   (`supabase/tests/database/review.test.sql`).
 
+### Tasks and the timeline
+
+Once every value on a document is checked, `decide_field` makes one task for it in the
+same transaction: "Pay the electricity bill", with the amount and due date as the
+person confirmed them. Kaghaz never makes a task from values nobody has checked.
+
+- **One task per document.** Checking it again updates the same task and keeps it
+  ticked off if it was. While the person changes their answers, the task stays off the
+  timeline. Deleting the document deletes its task.
+- **Tasks typed by hand.** People can add their own with a title and a date. The
+  database lets them write only those two columns and `done_at`, so a typed task can
+  never pass for one made from a document (`supabase/tests/database/tasks.test.sql`).
+- **The timeline.** `/timeline` sorts open tasks into late, today, the next 7 days,
+  later and no date, counted in Pakistan time, with the last ten done at the bottom.
+
+### Roman Urdu explanations
+
+Under the values, **In simple words** explains the document in Roman Urdu:
+
+> Yeh bijli ka bill hai, LESCO ki taraf se. 24 December 2026 tak Rs 8,450 jama karwain.
+> Is mein 10 din baqi hain. Us ke baad Rs 9,295 dene honge, yaani Rs 845 zyada.
+
+It is built from the values alone (`src/lib/explain/roman-urdu.ts`), not by the AI, so
+it can only say what the values say, and it says plainly when the amount or date is
+missing.
+
+**Also on this document** holds up to three short notes the AI writes in Roman Urdu
+about anything else on the page, such as where to pay or what happens if two bills go
+unpaid. Each note names its line and is shown with that line's text. Kaghaz drops a
+note whose line does not exist, whose amounts or dates are not on that line, or that is
+not written in Latin letters (`src/lib/fields/notes.ts`).
+
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
 | `npm run db:start` | Start local Supabase                          |
@@ -225,6 +257,7 @@ src/
     (auth)/               Sign in and sign up
     auth/confirm/         Email link landing
     documents/            Document list, upload, document page and file links
+    timeline/             Tasks by due date, and adding your own
     design/               Living reference for the design system
   components/
     ui/                   Reusable pieces: buttons, fields, stamps, notices, sheets
@@ -232,9 +265,12 @@ src/
     auth/                 The sign-in and sign-up form
     documents/            Upload form, document slip, reading status, found values
       review/             The review screen: page picture with marks, one row per value
+    tasks/                The timeline, task buttons and the add-a-task form
   lib/
     documents/            Upload rules, storage paths, reading a document, labels
     fields/               The values schema, the prompt, the Groq call and its checks
+    explain/              The Roman Urdu explanation of a document
+    tasks/                Sorting tasks into the timeline's groups
     extraction/           Reading text from PDFs and images (PDF text, OCR, layout)
     supabase/             Supabase clients, session proxy and generated types
     auth/                 Safe redirects and sign-in messages
