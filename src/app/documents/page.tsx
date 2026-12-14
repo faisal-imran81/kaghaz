@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { LoadError } from "@/components/app/load-error";
+import { DocumentListLoading } from "@/components/app/page-loading";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Sheet } from "@/components/ui/sheet";
@@ -19,15 +21,13 @@ export default function DocumentsPage() {
       <Suspense fallback={<AppHeaderFallback />}>
         <AppHeader current="documents" />
       </Suspense>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="py-10 sm:py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="text-h1">Your documents</h1>
             <ButtonLink href="/documents/new">Upload a document</ButtonLink>
           </div>
-          <Suspense
-            fallback={<p className="mt-8 text-ink-soft">Loading your documents</p>}
-          >
+          <Suspense fallback={<DocumentListLoading />}>
             <DocumentList />
           </Suspense>
         </Container>
@@ -50,11 +50,7 @@ async function DocumentList() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return (
-      <p role="alert" className="mt-8 text-stamp">
-        Your documents could not be loaded. Refresh the page to try again.
-      </p>
-    );
+    return <LoadError title="Your documents could not be loaded" className="mt-8" />;
   }
 
   if (documents.length === 0) {

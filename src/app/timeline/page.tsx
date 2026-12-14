@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { LoadError } from "@/components/app/load-error";
+import { TimelineLoading } from "@/components/app/page-loading";
 import { AddTaskForm } from "@/components/tasks/add-task-form";
 import { TaskTimeline, type TimelineTask } from "@/components/tasks/task-timeline";
 import { ButtonLink } from "@/components/ui/button";
@@ -18,7 +20,7 @@ export default function TimelinePage() {
       <Suspense fallback={<AppHeaderFallback />}>
         <AppHeader current="timeline" />
       </Suspense>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="py-10 sm:py-14">
           <div className="max-w-reading">
             <h1 className="text-h1">Coming up</h1>
@@ -26,7 +28,7 @@ export default function TimelinePage() {
               What to pay and when, from the bills and notices you checked, with anything
               you add yourself.
             </p>
-            <Suspense fallback={<p className="mt-8 text-ink-soft">Loading your tasks</p>}>
+            <Suspense fallback={<TimelineLoading />}>
               <Timeline />
             </Suspense>
 
@@ -64,11 +66,7 @@ async function Timeline() {
     );
 
   if (error) {
-    return (
-      <p role="alert" className="mt-8 text-stamp">
-        Your tasks could not be loaded. Refresh the page to try again.
-      </p>
-    );
+    return <LoadError title="Your tasks could not be loaded" className="mt-8" />;
   }
 
   // A document whose answers are being changed again waits off the timeline,
