@@ -34,6 +34,7 @@ export type Database = {
           confidence: number | null;
           created_at: string;
           document_id: string;
+          image_path: string | null;
           lines: NonNullable<Json>;
           method: Database["public"]["Enums"]["text_method"];
           page_number: number;
@@ -45,6 +46,7 @@ export type Database = {
           confidence?: number | null;
           created_at?: string;
           document_id: string;
+          image_path?: string | null;
           lines?: NonNullable<Json>;
           method: Database["public"]["Enums"]["text_method"];
           page_number: number;
@@ -55,6 +57,7 @@ export type Database = {
           confidence?: number | null;
           created_at?: string;
           document_id?: string;
+          image_path?: string | null;
           lines?: NonNullable<Json>;
           method?: Database["public"]["Enums"]["text_method"];
           page_number?: number;
@@ -135,11 +138,15 @@ export type Database = {
       extracted_fields: {
         Row: {
           check_reason: string | null;
+          confirmed_at: string | null;
           created_at: string;
           document_id: string;
           id: string;
           key: string;
           label: string;
+          person_choice: string | null;
+          person_value: string | null;
+          source_line: number | null;
           source_page: number | null;
           source_text: string | null;
           status: Database["public"]["Enums"]["field_status"];
@@ -150,11 +157,15 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           check_reason?: string | null;
+          confirmed_at?: string | null;
           created_at?: string;
           document_id: string;
           id?: string;
           key: string;
           label: string;
+          person_choice?: string | null;
+          person_value?: string | null;
+          source_line?: number | null;
           source_page?: number | null;
           source_text?: string | null;
           status?: Database["public"]["Enums"]["field_status"];
@@ -164,11 +175,15 @@ export type Database = {
         };
         Update: {
           check_reason?: string | null;
+          confirmed_at?: string | null;
           created_at?: string;
           document_id?: string;
           id?: string;
           key?: string;
           label?: string;
+          person_choice?: string | null;
+          person_value?: string | null;
+          source_line?: number | null;
           source_page?: number | null;
           source_text?: string | null;
           status?: Database["public"]["Enums"]["field_status"];
@@ -233,6 +248,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      decide_field: {
+        Args: { choice: string; new_value?: string; target_field: string };
+        Returns: Database["public"]["Enums"]["document_status"];
+      };
       save_document_fields: {
         Args: {
           document_type: string;
