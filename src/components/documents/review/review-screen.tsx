@@ -109,10 +109,15 @@ export function ReviewScreen({
 
         {allChecked ? (
           <Notice tone="success" title="All values checked" className="mt-4">
-            <p>Kaghaz will use the values as you confirmed them.</p>
-            <ButtonLink href={`/documents/${documentId}`} size="sm" className="mt-3">
-              Back to the document
-            </ButtonLink>
+            <p>Kaghaz put it on your timeline with the values as you confirmed them.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <ButtonLink href={`/documents/${documentId}`} size="sm">
+                Back to the document
+              </ButtonLink>
+              <ButtonLink href="/timeline" size="sm" variant="secondary">
+                See your timeline
+              </ButtonLink>
+            </div>
           </Notice>
         ) : null}
 
