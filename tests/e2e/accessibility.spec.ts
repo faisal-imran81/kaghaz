@@ -7,6 +7,16 @@ import { createUser } from "./support/supabase";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function violations(page: Page) {
+  // Text that is still fading in fails contrast for a moment, so let the
+  // one-off entrance animations finish first. Endless ones, like spinners, stay.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   return results.violations.map(({ id, help, nodes }) => ({
     id,
