@@ -31,6 +31,7 @@ const answer = (overrides: Partial<Extraction> = {}): Extraction => ({
   amount_due: at(4, "8450"),
   due_date: at(5, "2026-12-24"),
   amount_after_due_date: at(6, "9295"),
+  notes: [],
   ...overrides,
 });
 
@@ -224,11 +225,22 @@ describe("ExtractionSchema", () => {
   it("becomes a strict JSON schema Groq can enforce", () => {
     const schema = extractionJsonSchema as {
       required: string[];
-      properties: Record<string, { required?: string[]; additionalProperties?: boolean }>;
+      properties: Record<
+        string,
+        {
+          required?: string[];
+          additionalProperties?: boolean;
+          items?: { required?: string[]; additionalProperties?: boolean };
+        }
+      >;
     };
     expect(schema).toMatchObject({ type: "object", additionalProperties: false });
     expect(schema).not.toHaveProperty("$schema");
-    expect(schema.required).toEqual(["document_type", ...FIELD_KEYS]);
+    expect(schema.required).toEqual(["document_type", ...FIELD_KEYS, "notes"]);
+    expect(schema.properties.notes?.items).toMatchObject({
+      additionalProperties: false,
+      required: ["text", "page", "line"],
+    });
     for (const key of FIELD_KEYS) {
       expect(schema.properties[key]).toMatchObject({
         additionalProperties: false,

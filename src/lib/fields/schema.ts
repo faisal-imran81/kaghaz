@@ -82,12 +82,30 @@ export const FIELDS = {
 export type FieldKey = keyof typeof FIELDS;
 export const FIELD_KEYS = Object.keys(FIELDS) as FieldKey[];
 
+const Note = z.object({
+  text: z
+    .string()
+    .describe("One short sentence in Roman Urdu: Urdu written in English letters."),
+  page: z.number().int().describe("Page number of the line the point comes from."),
+  line: z.number().int().describe("Line number of the line the point comes from."),
+});
+
+export type Note = z.infer<typeof Note>;
+
+/** Kaghaz shows at most this many notes; the database holds no more. */
+export const MAX_NOTES = 3;
+
 export const ExtractionSchema = z.object({
   document_type: z.enum(DOCUMENT_TYPES),
   ...(Object.fromEntries(FIELD_KEYS.map((key) => [key, FoundValue])) as Record<
     FieldKey,
     typeof FoundValue
   >),
+  notes: z
+    .array(Note)
+    .describe(
+      `Up to ${MAX_NOTES} other things the document asks the reader to do or know. Empty when there are none.`,
+    ),
 });
 
 export type Extraction = z.infer<typeof ExtractionSchema>;
