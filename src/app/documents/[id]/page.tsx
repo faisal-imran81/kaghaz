@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { DocumentLoading } from "@/components/app/page-loading";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
 import { DocumentNotes, parseNotes } from "@/components/documents/document-notes";
 import { DocumentTask } from "@/components/documents/document-task";
@@ -43,12 +44,12 @@ export default function DocumentPage({ params }: PageProps<"/documents/[id]">) {
       <Suspense fallback={<AppHeaderFallback />}>
         <AppHeader />
       </Suspense>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="py-10 sm:py-14">
           <p className="text-small">
             <TextLink href="/documents">Your documents</TextLink>
           </p>
-          <Suspense fallback={<p className="mt-3 text-ink-soft">Loading the document</p>}>
+          <Suspense fallback={<DocumentLoading />}>
             <DocumentDetail params={params} />
           </Suspense>
         </Container>

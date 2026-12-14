@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { ReviewLoading } from "@/components/app/page-loading";
 import { ReviewScreen } from "@/components/documents/review/review-screen";
 import type { ReviewField, ReviewPage } from "@/components/documents/review/types";
 import { Container } from "@/components/ui/container";
@@ -22,9 +23,9 @@ export default function ReviewPage({ params }: PageProps<"/documents/[id]/review
       <Suspense fallback={<AppHeaderFallback />}>
         <AppHeader />
       </Suspense>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="py-10 sm:py-14">
-          <Suspense fallback={<p className="text-ink-soft">Loading the values</p>}>
+          <Suspense fallback={<ReviewLoading />}>
             <Review params={params} />
           </Suspense>
         </Container>
