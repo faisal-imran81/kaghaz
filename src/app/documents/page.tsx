@@ -17,7 +17,7 @@ export default function DocumentsPage() {
   return (
     <>
       <Suspense fallback={<AppHeaderFallback />}>
-        <AppHeader />
+        <AppHeader current="documents" />
       </Suspense>
       <main>
         <Container className="py-10 sm:py-14">
