@@ -22,12 +22,14 @@
     "db:types": "supabase gen types typescript > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
     "@napi-rs/canvas": "1.2.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "@tesseract.js-data/eng": "1.0.0",
     "clsx": "2.1.1",
     "groq-sdk": "1.6.0",
+    "gsap": "3.15.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
