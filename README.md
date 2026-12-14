@@ -148,6 +148,32 @@ date is missing, a notice at the top says so. The database refuses a `verified`
 value with a reason, or a reason that does not fit the state
 (`supabase/tests/database/checks.test.sql`).
 
+### The review screen
+
+`/documents/<id>/review` puts a picture of the page next to the values. Each value's
+line is marked on the picture like a highlighter: green where Kaghaz saw the value,
+amber where it needs a check. Picking a value marks its line heavily and turns to its
+page. On a phone the picture is zoomed in so the small print is readable.
+
+- **Pictures.** When a document is read, each page is also drawn as a JPEG
+  (`src/lib/extraction/preview.ts`): PDFs page by page, photos turned upright from their
+  EXIF exactly as for OCR, so the stored line boxes land on the right words. They are
+  stored next to the file under `<user id>/<document id>/pages/<read>/`, in a folder per
+  read so an older read can never overwrite a newer one, and shown through links that
+  expire after 15 minutes. If no picture can be made, the page's text is shown instead.
+- **Answers.** For each value the person says it is right, corrects it, or says it is
+  not on their copy. A value Kaghaz did not find can be typed in from the paper copy.
+  Corrections are checked on the server in the same format as found values. Every
+  answer is saved at once and can be undone.
+- **What was found is never overwritten.** The answer is stored beside it
+  (`person_choice`, `person_value`, `confirmed_at`), so the record always shows both.
+  Nobody can insert, change or delete a value directly: values are written only by
+  `save_document_fields` and `decide_field`, which check that the document belongs to
+  the caller. `decide_field` saves an answer and marks the document "Checked by you"
+  once every value has one, or sends it back for review when one is undone. The
+  database also checks that a typed amount is whole rupees and a typed date is a date
+  (`supabase/tests/database/review.test.sql`).
+
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
 | `npm run db:start` | Start local Supabase                          |
@@ -204,7 +230,8 @@ src/
     ui/                   Reusable pieces: buttons, fields, stamps, notices, sheets
     app/                  App chrome: the signed-in header
     auth/                 The sign-in and sign-up form
-    documents/            Upload form, document slip, reading status
+    documents/            Upload form, document slip, reading status, found values
+      review/             The review screen: page picture with marks, one row per value
   lib/
     documents/            Upload rules, storage paths, reading a document, labels
     fields/               The values schema, the prompt, the Groq call and its checks
