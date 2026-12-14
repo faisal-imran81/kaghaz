@@ -47,16 +47,54 @@ test.describe("finding the values on a document", () => {
     await expect(row(page, "Amount")).toContainText(
       "From page 1: AMOUNT PAYABLE Rs 8,450",
     );
-    await expect(row(page, "Amount")).toContainText("Check this");
+    // Each value is written on its line, so Kaghaz marks it as found on the page.
+    await expect(row(page, "Amount")).toContainText("Found on page");
 
     await expect(row(page, "Pay by")).toContainText("24 December 2026");
+    await expect(row(page, "Pay by")).toContainText("Found on page");
     await expect(row(page, "Reference no.")).toContainText("07 11234 5678901");
 
     // The bill has no late amount: say so, never guess.
-    await expect(row(page, "Amount after due date")).toContainText("Not on the page");
+    await expect(row(page, "Amount after due date")).toContainText("Pata nahi");
     await expect(row(page, "Amount after due date")).toContainText("Not found");
+    await expect(row(page, "Amount after due date")).toContainText(
+      "Not written on this document.",
+    );
+    await expect(found(page)).toContainText(
+      "Of 6 values: 3 found on the page, 3 not found.",
+    );
+    await expect(found(page).getByText(/^No .* found$/)).toHaveCount(0);
 
     await expect(page.getByRole("main").getByText("Needs your check")).toBeVisible();
+  });
+
+  test("a value that does not add up is marked to check, with the reason", async ({
+    page,
+  }) => {
+    await upload(page, [
+      "AMOUNT PAYABLE Rs 8,450",
+      "DUE DATE 24 DEC 2026",
+      "PAYABLE AFTER DUE DATE 845",
+    ]);
+
+    await expect(found(page)).toBeVisible({ timeout: 20_000 });
+    const late = row(page, "Amount after due date");
+    await expect(late).toContainText("Rs 845");
+    await expect(late).toContainText("Check this");
+    await expect(late).toContainText("Lower than the amount due");
+    await expect(row(page, "Amount")).toContainText("Found on page");
+  });
+
+  test("a bill with no due date warns that nothing was guessed", async ({ page }) => {
+    await upload(page, ["SUI NORTHERN GAS", "AMOUNT PAYABLE Rs 3,796"]);
+
+    await expect(found(page)).toBeVisible({ timeout: 20_000 });
+    await expect(found(page).getByText("No due date found")).toBeVisible();
+    await expect(found(page)).toContainText(
+      "Kaghaz does not guess. Look for it on your paper copy",
+    );
+    await expect(row(page, "Pay by")).toContainText("Pata nahi");
+    await expect(row(page, "Amount")).toContainText("Rs 3,796");
   });
 
   test("when the AI cannot be reached, the text stays and the search can be retried", async ({
