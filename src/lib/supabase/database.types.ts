@@ -134,6 +134,7 @@ export type Database = {
       };
       extracted_fields: {
         Row: {
+          check_reason: string | null;
           created_at: string;
           document_id: string;
           id: string;
@@ -148,6 +149,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          check_reason?: string | null;
           created_at?: string;
           document_id: string;
           id?: string;
@@ -161,6 +163,7 @@ export type Database = {
           value?: string | null;
         };
         Update: {
+          check_reason?: string | null;
           created_at?: string;
           document_id?: string;
           id?: string;
