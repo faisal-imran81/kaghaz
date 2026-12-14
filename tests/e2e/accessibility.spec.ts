@@ -124,3 +124,23 @@ test("the review screen, with an answer and an error showing, has no WCAG A or A
   await expect(late.getByRole("alert")).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
+
+test("the timeline, empty and with tasks, has no WCAG A or AA violations", async ({
+  page,
+}) => {
+  await signIn(page, await createUser("axe-timeline"));
+  await page.goto("/timeline");
+  await expect(page.getByRole("heading", { name: "Nothing to do yet" })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  const form = page.getByRole("form", { name: "Add a task" });
+  await form.getByLabel("What to do").fill("Renew the CNIC");
+  await form.getByLabel("By").fill("2027-01-10");
+  await form.getByRole("button", { name: "Add task" }).click();
+  await expect(page.getByRole("region", { name: /Later/ })).toBeVisible();
+  await form.getByLabel("What to do").fill("Pay the house rent");
+  await form.getByRole("button", { name: "Add task" }).click();
+  await page.getByRole("button", { name: /Mark as done.*Pay the house rent/ }).click();
+  await expect(page.getByRole("region", { name: /Done/ })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
