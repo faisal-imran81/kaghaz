@@ -59,6 +59,7 @@ describe("groupTasks", () => {
     );
     const [group] = groupTasks(done, today);
     expect(group!.tasks).toHaveLength(DONE_SHOWN);
+    expect(group!.total).toBe(DONE_SHOWN + 3);
     expect(group!.tasks[0]!.title).toBe(`done ${DONE_SHOWN + 2}`);
   });
 

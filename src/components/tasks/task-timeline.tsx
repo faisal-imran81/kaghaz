@@ -102,7 +102,10 @@ export function TaskTimeline({ groups }: { groups: TimelineGroup<TimelineTask>[]
           >
             {group.title}
             <span className="font-sans text-small font-normal text-ink-faint">
-              {group.tasks.length} {group.tasks.length === 1 ? "task" : "tasks"}
+              {group.total} {group.total === 1 ? "task" : "tasks"}
+              {group.total > group.tasks.length
+                ? `, the last ${group.tasks.length} shown`
+                : null}
             </span>
           </h2>
           <Sheet className="mt-3">

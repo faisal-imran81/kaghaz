@@ -17,6 +17,8 @@ export type TimelineGroup<T extends TaskRow = TaskRow> = {
   key: GroupKey;
   title: string;
   tasks: T[];
+  /** How many tasks are in the group, including any not shown. */
+  total: number;
 };
 
 const TITLES: Record<GroupKey, string> = {
@@ -70,11 +72,11 @@ export function groupTasks<T extends TaskRow>(
         : key === "undated"
           ? list.toSorted(byNewest("created_at"))
           : list.toSorted(byDue);
-    return { key, title: TITLES[key], tasks: sorted };
+    return { key, title: TITLES[key], tasks: sorted, total: list.length };
   }).filter((group) => group.tasks.length > 0);
 }
 
-/** "Today", "Tomorrow", "In 5 days", "Yesterday", "3 days late". */
+/** "Today", "Tomorrow", "In 5 days", "1 day late", "3 days late". */
 export function whenText(dueOn: string, today: Date = new Date()) {
   const due = parseDate(dueOn);
   if (!due) return null;
