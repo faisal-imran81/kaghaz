@@ -18,7 +18,7 @@ export default function NewDocumentPage() {
       <Suspense fallback={<AppHeaderFallback />}>
         <AppHeader />
       </Suspense>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="py-10 sm:py-14">
           <p className="text-small">
             <TextLink href="/documents">Your documents</TextLink>

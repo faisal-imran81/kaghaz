@@ -4,7 +4,11 @@ import { siteConfig } from "@/config/site";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-12">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-12 outline-none"
+    >
       <Link href="/" className="flex items-baseline gap-2 self-start">
         <span lang="ur" dir="rtl" className="font-urdu text-h3 leading-nastaliq">
           {siteConfig.nameUrdu}

@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className={printFont.variable}>
       <LandingNav />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Container className="grid min-h-[calc(100svh-4.5rem)] content-center gap-14 pt-6 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] md:items-center md:gap-12 lg:gap-20">
           <div>
             <h1 className="max-w-[14ch] text-h1 sm:text-display lg:text-hero">
