@@ -13,6 +13,8 @@ import {
   sniffType,
   type AcceptedType,
 } from "@/lib/documents/files";
+import { cleanPersonValue } from "@/lib/fields/normalize";
+import { FIELD_KEYS, type FieldKey } from "@/lib/fields/schema";
 import { createClient } from "@/lib/supabase/server";
 import { createTokenClient } from "@/lib/supabase/token-client";
 import type { Database } from "@/lib/supabase/database.types";
@@ -151,6 +153,63 @@ export async function findFieldsAgain(documentId: string) {
     if (!started) await markFindFailed(supabase, documentId, ticket, "ai_unavailable");
   }
   refresh();
+}
+
+export type DecideFieldResult = { error: string } | { error?: undefined; done: boolean };
+
+const CHOICES = ["kept", "changed", "removed", "undo"] as const;
+
+/** What to type for each kind of value, when what was typed does not fit. */
+function valueHint(key: FieldKey) {
+  if (key === "due_date") return "Choose the date as it is printed on your copy.";
+  if (key === "amount_due" || key === "amount_after_due_date") {
+    return "Type the amount in whole rupees, digits only, such as 8450.";
+  }
+  return "Type it as it is printed, up to 200 characters.";
+}
+
+/**
+ * Records the person's decision on one value: it is right, it should read
+ * something else, or it is not on their copy at all. Undo clears it again.
+ * The document is confirmed once every value has a decision.
+ */
+export async function decideField(
+  _previous: DecideFieldResult | null,
+  form: FormData,
+): Promise<DecideFieldResult> {
+  const fieldId = form.get("fieldId");
+  const choice = form.get("choice");
+  if (!isUuid(fieldId) || !CHOICES.includes(choice as (typeof CHOICES)[number])) {
+    return { error: "That did not work. Reload the page and try again." };
+  }
+
+  const supabase = await createClient();
+  const { data: field } = await supabase
+    .from("extracted_fields")
+    .select("key")
+    .eq("id", fieldId)
+    .maybeSingle();
+  if (!field || !FIELD_KEYS.includes(field.key as FieldKey)) {
+    return { error: "This value is no longer there. Reload the page." };
+  }
+
+  let value: string | null = null;
+  if (choice === "changed") {
+    value = cleanPersonValue(field.key as FieldKey, String(form.get("value") ?? ""));
+    if (value === null) return { error: valueHint(field.key as FieldKey) };
+  }
+
+  const { data: status, error } = await supabase.rpc("decide_field", {
+    target_field: fieldId,
+    // Undo sends null; the generated types do not know the function takes it.
+    choice: (choice === "undo" ? null : choice) as string,
+    new_value: value ?? undefined,
+  });
+  if (error || !status) {
+    return { error: "Your answer could not be saved. Try again in a minute." };
+  }
+  refresh();
+  return { done: status === "confirmed" };
 }
 
 /** Long enough for five scanned pages of OCR and the AI's answer, with room to spare. */
