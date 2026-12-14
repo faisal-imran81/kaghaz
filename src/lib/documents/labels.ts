@@ -14,7 +14,7 @@ export const statusLabels: Record<DocumentStatus, string> = {
   reading: "Reading",
   text_ready: "Text read",
   needs_review: "Needs your check",
-  confirmed: "Confirmed",
+  confirmed: "Checked by you",
   failed: "Could not be read",
 };
 
