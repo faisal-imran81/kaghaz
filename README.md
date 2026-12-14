@@ -124,16 +124,29 @@ type, such as an electricity bill or an exam notice.
   from, or not found with everything empty.
 - **No guessing.** The prompt tells the model to leave a value out rather than infer it,
   and treats the document's text as data, never as instructions.
-- **Checked again on the server.** `src/lib/fields/normalize.ts` keeps a value only if
-  its line exists on that page, the amount is whole rupees and the date is a real
-  date. Anything else is stored as `unknown`. The source text saved is the line
-  Kaghaz read, never the model's copy of it.
-- Found values are stored as `review` ("Check this") until the user confirms them.
-- If Groq cannot be reached, declines, or answers outside the schema, the page says
-  so and offers "Look for the values again". The text is kept either way.
+- If Groq cannot be reached or answers outside the schema, the page says so and
+  offers "Look for the values again". The text is kept either way.
 
 `supabase/tests/database/fields.test.sql` checks that values can only be saved for a
 document whose text is ready, by the job that holds the current ticket.
+
+### Checking every value against the page
+
+The model's answer is never shown as it is. `src/lib/fields/normalize.ts` and
+`src/lib/fields/verify.ts` check each value against the line it points at, in code,
+without asking the model again. Each value ends in one of three states:
+
+| State                       | When                                                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verified`, "Found on page" | Kaghaz can see the value written on its line: the same amount (`Rs. 3,796/-` is 3796), the same date (`18-DEC-26` is 2026-12-18), the same text                                             |
+| `review`, "Check this"      | The line says something else, the line holds more than one amount, OCR was unsure of the line, the late amount is below the amount due, or the due date is more than a year away from today |
+| `unknown`, "Pata nahi"      | Not on the document, not a clear amount or date, or pointing at a line that does not exist. Nothing is guessed in its place                                                                 |
+
+Every value to check or not found keeps its reason in `extracted_fields.check_reason`,
+and the page says it in plain words under the value. When the amount or the due
+date is missing, a notice at the top says so. The database refuses a `verified`
+value with a reason, or a reason that does not fit the state
+(`supabase/tests/database/checks.test.sql`).
 
 | Script             | What it does                                  |
 | ------------------ | --------------------------------------------- |
