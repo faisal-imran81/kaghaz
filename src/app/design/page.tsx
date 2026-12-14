@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusStamp } from "@/components/ui/status-stamp";
 import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
@@ -116,7 +117,7 @@ const typeScale = [
 
 export default function DesignPage() {
   return (
-    <main className="pb-24">
+    <main id="main" tabIndex={-1} className="pb-24 outline-none">
       <Container>
         <header className="border-b border-rule py-12 sm:py-16">
           <p className="text-small">
@@ -276,6 +277,22 @@ export default function DesignPage() {
               Upload a PDF or photo under 10 MB.
             </Notice>
           </div>
+        </Section>
+
+        <Section
+          title="Loading"
+          intro="Grey bars in the shape of what is coming, so nothing jumps when it arrives. They breathe slowly, and stay still for reduced motion."
+        >
+          <Sheet className="grid max-w-md grid-cols-[3.5rem_1fr] gap-x-4">
+            <div className="grid content-start gap-1.5">
+              <Skeleton className="h-7 w-8" />
+              <Skeleton className="h-3 w-7" />
+            </div>
+            <div className="grid content-start gap-2">
+              <Skeleton className="h-4.5 w-3/5" />
+              <Skeleton className="h-3.5 w-2/5" />
+            </div>
+          </Sheet>
         </Section>
 
         <Section
