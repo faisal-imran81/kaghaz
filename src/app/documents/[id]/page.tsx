@@ -85,7 +85,9 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: fields } = hasFields
     ? await supabase
         .from("extracted_fields")
-        .select("key, label, value, status, check_reason, source_page, source_text")
+        .select(
+          "key, label, value, status, check_reason, source_page, source_text, person_choice, person_value",
+        )
         .eq("document_id", id)
     : { data: [] };
 
@@ -157,7 +159,9 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
 
       {fields && fields.length > 0 ? (
         <FoundValues
-          fields={orderFields(fields)}
+          fields={orderFields(fields as FoundField[])}
+          reviewHref={`/documents/${document.id}/review`}
+          confirmed={document.status === "confirmed"}
           typeLabel={
             document.detected_type
               ? (documentTypeLabels[document.detected_type] ?? null)
