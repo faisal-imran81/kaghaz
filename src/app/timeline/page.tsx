@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
+import { AddTaskForm } from "@/components/tasks/add-task-form";
+import { TaskTimeline, type TimelineTask } from "@/components/tasks/task-timeline";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Sheet } from "@/components/ui/sheet";
+import { createClient } from "@/lib/supabase/server";
+import { groupTasks } from "@/lib/tasks/timeline";
+
+export const metadata: Metadata = { title: "Timeline" };
+
+export default function TimelinePage() {
+  return (
+    <>
+      <Suspense fallback={<AppHeaderFallback />}>
+        <AppHeader current="timeline" />
+      </Suspense>
+      <main>
+        <Container className="py-10 sm:py-14">
+          <div className="max-w-reading">
+            <h1 className="text-h1">Coming up</h1>
+            <p className="mt-2 text-ink-soft">
+              What to pay and when, from the bills and notices you checked, with anything
+              you add yourself.
+            </p>
+            <Suspense fallback={<p className="mt-8 text-ink-soft">Loading your tasks</p>}>
+              <Timeline />
+            </Suspense>
+
+            <section
+              aria-labelledby="add-task"
+              className="mt-12 border-t border-rule pt-8"
+            >
+              <h2 id="add-task" className="text-h4">
+                Add your own
+              </h2>
+              <p className="mt-1 text-small text-ink-soft">
+                For anything that did not come on paper.
+              </p>
+              <div className="mt-4">
+                <AddTaskForm />
+              </div>
+            </section>
+          </div>
+        </Container>
+      </main>
+    </>
+  );
+}
+
+async function Timeline() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect("/login?next=/timeline");
+
+  // Row level security returns only this person's tasks.
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(
+      "id, title, due_on, amount, done_at, source, document_id, created_at, documents(title)",
+    );
+
+  if (error) {
+    return (
+      <p role="alert" className="mt-8 text-stamp">
+        Your tasks could not be loaded. Refresh the page to try again.
+      </p>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <Sheet className="mt-8">
+        <h2 className="text-h4">Nothing to do yet</h2>
+        <p className="mt-2 text-ink-soft">
+          When you check the values on a bill or a notice, what to pay and by when shows
+          up here.
+        </p>
+        <ButtonLink href="/documents/new" variant="secondary" className="mt-5">
+          Upload a document
+        </ButtonLink>
+      </Sheet>
+    );
+  }
+
+  const tasks: TimelineTask[] = data.map(({ documents, ...task }) => ({
+    ...task,
+    source: task.source as TimelineTask["source"],
+    documentTitle: documents?.title ?? null,
+  }));
+  return (
+    <div className="mt-8">
+      <TaskTimeline groups={groupTasks(tasks)} />
+    </div>
+  );
+}
