@@ -8,7 +8,7 @@ export type NoteRow = { text: string; page: number; line: number; quote: string 
 const MAX_NOTE_TEXT = 240;
 const MAX_QUOTE = 300;
 
-/** Roman Urdu is written in Latin letters; anything else is not what was asked for. */
+/** Notes are written in English; another script is not what was asked for. */
 const LATIN_ONLY = /^[\p{Script=Latin}\p{Number}\p{Punctuation}\p{Symbol}\p{Zs}]+$/u;
 
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim();

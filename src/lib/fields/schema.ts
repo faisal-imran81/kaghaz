@@ -83,9 +83,7 @@ export type FieldKey = keyof typeof FIELDS;
 export const FIELD_KEYS = Object.keys(FIELDS) as FieldKey[];
 
 const Note = z.object({
-  text: z
-    .string()
-    .describe("One short sentence in Roman Urdu: Urdu written in English letters."),
+  text: z.string().describe("One short, plain sentence in English."),
   page: z.number().int().describe("Page number of the line the point comes from."),
   line: z.number().int().describe("Line number of the line the point comes from."),
 });

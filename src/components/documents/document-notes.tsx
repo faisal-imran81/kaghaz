@@ -15,7 +15,7 @@ export function parseNotes(raw: unknown): DocumentNote[] {
 }
 
 /**
- * What else the document says, in Roman Urdu, as the AI put it. Each point
+ * What else the document says, as the AI put it. Each point
  * shows the line it came from, so the person can see it is really there.
  */
 export function DocumentNotes({ notes }: { notes: DocumentNote[] }) {
@@ -28,7 +28,7 @@ export function DocumentNotes({ notes }: { notes: DocumentNote[] }) {
       <ul className="mt-3 grid gap-4">
         {notes.map((note, index) => (
           <li key={index} className="border-l-2 border-rule-strong pl-4">
-            <p lang="ur-Latn">{note.text}</p>
+            <p>{note.text}</p>
             <p className="mt-1 text-caption text-ink-soft">
               From page {note.page}, line {note.line}:{" "}
               <q className="text-ink figures">{note.quote}</q>

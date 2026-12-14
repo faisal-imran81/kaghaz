@@ -21,7 +21,7 @@ ${FIELD_KEYS.map((key) => `- ${key}: ${FIELDS[key].instruction}`).join("\n")}
 document_type is one of: ${DOCUMENT_TYPES.join(", ")}.
 
 notes: up to ${MAX_NOTES} short points about anything else the document asks the reader to do or know, such as where to pay, what to bring, or a penalty. Leave out the fields above, which are shown already.
-- Write each point as one plain sentence in Roman Urdu, Urdu written in English letters, such as "Bill kisi bhi bank ya mobile app se jama ho sakta hai."
+- Write each point as one short, plain sentence in English, such as "You can pay at any bank or through a mobile banking app."
 - Each point comes from one line. Give that line's page and line number.
 - Copy any number, amount or date exactly as it is on that line. Do not work anything out.
 - Return an empty list when there is nothing else useful. Fewer, surer points are better.`;
