@@ -1,50 +1,70 @@
-import { DocumentSlip, slipExamples } from "@/components/documents/document-slip";
+import { LandingNav } from "@/components/landing/landing-nav";
+import { NoGuessing } from "@/components/landing/no-guessing";
+import { PaperStack } from "@/components/landing/paper-stack";
+import { printFont } from "@/components/landing/print-font";
+import { ReadingStory } from "@/components/landing/reading-story";
+import { WhatItReads } from "@/components/landing/what-it-reads";
 import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
 import { TextLink } from "@/components/ui/text-link";
 import { siteConfig } from "@/config/site";
 
 export default function Home() {
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-page content-center gap-14 px-5 py-16 sm:px-8 md:grid-cols-[1fr_auto] md:items-center md:gap-20 lg:px-10">
-      <div className="max-w-xl">
-        <p className="flex items-baseline gap-3">
-          <span lang="ur" dir="rtl" className="font-urdu text-h2 leading-nastaliq">
-            {siteConfig.nameUrdu}
-          </span>
-          <span className="font-serif text-h4">{siteConfig.name}</span>
-        </p>
+    <div className={printFont.variable}>
+      <LandingNav />
+      <main>
+        <Container className="grid min-h-[calc(100svh-4.5rem)] content-center gap-14 pt-6 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] md:items-center md:gap-12 lg:gap-20">
+          <div>
+            <h1 className="max-w-[14ch] text-h1 sm:text-display lg:text-hero">
+              Your bills and notices, read for you
+            </h1>
+            <p className="mt-6 max-w-[46ch] text-lead text-ink-soft">
+              Upload a utility bill or a university notice. Kaghaz finds the due date, the
+              amount and what you need to do, and shows where on the page it found each
+              one.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <ButtonLink href="/signup" size="lg">
+                Create an account
+              </ButtonLink>
+              <ButtonLink href="/login" size="lg" variant="quiet">
+                Sign in
+              </ButtonLink>
+            </div>
+          </div>
+          <PaperStack />
+        </Container>
 
-        <h1 className="mt-8 text-h1 md:text-display">
-          Your bills and notices, read for you
-        </h1>
+        <ReadingStory />
+        <WhatItReads />
+        <NoGuessing />
 
-        <p className="mt-6 max-w-reading text-lead text-ink-soft">
-          Upload a utility bill or a university notice. Kaghaz finds the due date, the
-          amount and what you need to do, and shows where on the page it found each one.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <ButtonLink href="/signup" size="lg">
-            Create an account
-          </ButtonLink>
-          <ButtonLink href="/login" size="lg" variant="quiet">
-            Sign in
-          </ButtonLink>
-        </div>
-
-        <p className="mt-10 border-t border-rule pt-5 text-small">
-          Being built in the open over 15 days.{" "}
+        <section aria-labelledby="start-title" className="py-20 sm:py-28">
+          <Container>
+            <h2 id="start-title" className="max-w-[18ch] text-h2 sm:text-h1">
+              Start with the bill on your table
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-lead text-ink-soft">
+              It takes a photo and a minute. Kaghaz keeps the due date for you after that.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <ButtonLink href="/signup" size="lg">
+                Create an account
+              </ButtonLink>
+              <ButtonLink href="/login" size="lg" variant="quiet">
+                Sign in
+              </ButtonLink>
+            </div>
+          </Container>
+        </section>
+      </main>
+      <footer className="border-t border-rule py-8">
+        <Container className="flex flex-wrap items-baseline justify-between gap-4 text-small text-ink-soft">
+          <p>Being built in the open over 15 days.</p>
           <TextLink href={siteConfig.repo}>Follow the code on GitHub</TextLink>
-        </p>
-      </div>
-
-      <figure className="grid w-full max-w-md gap-6">
-        <DocumentSlip {...slipExamples.electricityBill} />
-        <DocumentSlip {...slipExamples.feeChallan} />
-        <figcaption className="-mt-3 text-small text-ink-soft">
-          Examples of what Kaghaz finds on a bill and a fee challan
-        </figcaption>
-      </figure>
-    </main>
+        </Container>
+      </footer>
+    </div>
   );
 }
