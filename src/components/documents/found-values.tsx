@@ -42,11 +42,7 @@ const AMOUNT_KEYS = new Set(["amount_due", "amount_after_due_date"]);
 export function FieldValue({ field }: { field: Pick<FoundField, "key" | "value"> }) {
   if (field.value === null) {
     // "Don't know", said plainly: the one thing Kaghaz never does is guess.
-    return (
-      <span lang="ur-Latn" className="text-small text-ink-faint">
-        Pata nahi
-      </span>
-    );
+    return <span className="text-small text-ink-faint">Unknown</span>;
   }
   if (AMOUNT_KEYS.has(field.key)) {
     return <Amount value={Number(field.value)} due={field.key === "amount_due"} />;

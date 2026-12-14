@@ -55,7 +55,7 @@ test.describe("finding the values on a document", () => {
     await expect(row(page, "Reference no.")).toContainText("07 11234 5678901");
 
     // The bill has no late amount: say so, never guess.
-    await expect(row(page, "Amount after due date")).toContainText("Pata nahi");
+    await expect(row(page, "Amount after due date")).toContainText("Unknown");
     await expect(row(page, "Amount after due date")).toContainText("Not found");
     await expect(row(page, "Amount after due date")).toContainText(
       "Not written on this document.",
@@ -93,7 +93,7 @@ test.describe("finding the values on a document", () => {
     await expect(found(page)).toContainText(
       "Kaghaz does not guess. Look for it on your paper copy",
     );
-    await expect(row(page, "Pay by")).toContainText("Pata nahi");
+    await expect(row(page, "Pay by")).toContainText("Unknown");
     await expect(row(page, "Amount")).toContainText("Rs 3,796");
   });
 

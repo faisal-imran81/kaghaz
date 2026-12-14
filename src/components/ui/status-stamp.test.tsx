@@ -19,7 +19,7 @@ describe("StatusStamp", () => {
   });
 
   it("accepts its own wording", () => {
-    render(<StatusStamp status="unknown">Pata nahi</StatusStamp>);
-    expect(screen.getByText("Pata nahi")).toBeInTheDocument();
+    render(<StatusStamp status="unknown">Not on the page</StatusStamp>);
+    expect(screen.getByText("Not on the page")).toBeInTheDocument();
   });
 });
