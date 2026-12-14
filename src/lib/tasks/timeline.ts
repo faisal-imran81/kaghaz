@@ -13,7 +13,11 @@ export type TaskRow = {
 
 export type GroupKey = "late" | "today" | "week" | "later" | "undated" | "done";
 
-export type TimelineGroup = { key: GroupKey; title: string; tasks: TaskRow[] };
+export type TimelineGroup<T extends TaskRow = TaskRow> = {
+  key: GroupKey;
+  title: string;
+  tasks: T[];
+};
 
 const TITLES: Record<GroupKey, string> = {
   late: "Late",
@@ -51,8 +55,11 @@ const byNewest = (field: "done_at" | "created_at") => (a: TaskRow, b: TaskRow) =
  * Sorts tasks into what is late, due today, due soon, due later, undated and
  * done, in that order, leaving out groups with nothing in them.
  */
-export function groupTasks(tasks: TaskRow[], today: Date = new Date()): TimelineGroup[] {
-  const groups = new Map<GroupKey, TaskRow[]>(ORDER.map((key) => [key, []]));
+export function groupTasks<T extends TaskRow>(
+  tasks: T[],
+  today: Date = new Date(),
+): TimelineGroup<T>[] {
+  const groups = new Map<GroupKey, T[]>(ORDER.map((key) => [key, []]));
   for (const task of tasks) groups.get(groupOf(task, today))!.push(task);
 
   return ORDER.map((key) => {
