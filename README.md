@@ -46,6 +46,7 @@ Open http://localhost:3000.
 | `npm run test:watch`   | Run the unit tests on every save                    |
 | `npm run test:e2e`     | Build, start on port 3100 and run the browser tests |
 | `npm run check`        | Lint, typecheck, format check and unit tests        |
+| `npm run eval`         | Measure accuracy on sample documents, with Groq     |
 
 ## Database and accounts
 
@@ -255,6 +256,28 @@ settings do not, so set these once in the dashboard:
 
 The first time, install the browser with `npx playwright install chromium`.
 
+### Accuracy
+
+`npm run eval` measures how well Kaghaz reads, with the real model on Groq. It runs
+24 sample documents (`eval/corpus.ts`) through the same steps as an upload: reading
+the text (OCR for scans and photos), asking the model, and checking each value
+against its line. The samples cover electricity, gas, water and internet bills, fee
+challans, a date sheet and admission, scholarship and class notices, as PDFs with
+text, scans and phone photos that are turned, blurred, grainy or faded. Every name
+and number in them is made up.
+
+Each value is scored as right, rightly not found, missed, wrong or invented. The
+number that matters most is how many wrong or invented values were still stamped
+"Found on page", because those are the ones the person is not asked to check. The
+latest results are in [`eval/REPORT.md`](eval/REPORT.md).
+
+```bash
+GROQ_API_KEY=... npm run eval   # about 15 minutes on Groq's free tier
+```
+
+It makes real API calls, so it is not part of `npm test` or CI. The scoring itself
+is unit tested and runs with the other tests.
+
 ## Continuous integration
 
 Every push to `main` and every pull request runs `.github/workflows/ci.yml` on
@@ -299,6 +322,7 @@ src/
 supabase/
   migrations/             Database schema, one file per change
   tests/database/         pgTAP tests for privacy and integrity
+eval/                     The accuracy eval: sample documents, scoring and the report
 tests/
   e2e/                    Playwright browser tests, with sign-in, Supabase and fake Groq helpers
   fixtures/               Bills, scans and photos built in memory for tests
