@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "eval/**/*.test.ts"],
     restoreMocks: true,
     env: {
       // UTC+14, the furthest time zone from Pakistan. If a date helper leans on
