@@ -1,0 +1,580 @@
+/**
+ * Sample documents for measuring how well Kaghaz reads, each with the answer
+ * a careful person would give. The layouts and wording follow real Pakistani
+ * bills and university notices; every name, number and date is made up.
+ *
+ * For each value:
+ *   a string  the value that is on the page (amounts in rupees, dates as YYYY-MM-DD)
+ *   a list    more than one way of writing it is right
+ *   null      the value is not on the page, so Kaghaz must say "not found"
+ *   left out  the right answer is a matter of opinion, so it is not scored
+ */
+import type { DocumentType, FieldKey } from "@/lib/fields/schema";
+import type { Format } from "./render";
+
+export type Expected = Partial<Record<FieldKey, string | string[] | null>>;
+
+export type Sample = {
+  id: string;
+  /** What makes this one worth testing. */
+  why: string;
+  format: Format;
+  lines: string[];
+  type: DocumentType;
+  expected: Expected;
+};
+
+const pdf: Format = { kind: "pdf" };
+const scan: Format = { kind: "scan" };
+const photo = (faults: Extract<Format, { kind: "photo" }>["faults"] = {}): Format => ({
+  kind: "photo",
+  faults,
+});
+
+export const corpus: Sample[] = [
+  // Electricity
+  {
+    id: "electricity-lahore-pdf",
+    why: "A standard electricity bill with a two-digit year and a surcharge line",
+    format: pdf,
+    type: "electricity_bill",
+    lines: [
+      "LAHORE ELECTRIC SUPPLY COMPANY",
+      "ELECTRICITY CONSUMER BILL",
+      "REFERENCE NO 07 11234 5678901 U",
+      "BILL MONTH NOV 26",
+      "READING DATE 02-DEC-26",
+      "ISSUE DATE 05-DEC-26",
+      "DUE DATE 24-DEC-26",
+      "UNITS CONSUMED 312",
+      "PAYABLE WITHIN DUE DATE 8,450",
+      "L.P. SURCHARGE 845",
+      "PAYABLE AFTER DUE DATE 9,295",
+    ],
+    expected: {
+      amount_due: "8450",
+      due_date: "2026-12-24",
+      amount_after_due_date: "9295",
+      issuer: "LAHORE ELECTRIC SUPPLY COMPANY",
+      // The letter after the digits marks an urban connection; banks take it either way.
+      reference_number: ["07 11234 5678901", "07 11234 5678901 U"],
+      billing_period: "NOV 26",
+    },
+  },
+  {
+    id: "electricity-islamabad-photo",
+    why: "A phone photo, slightly turned",
+    format: photo({ tilt: 1.5 }),
+    type: "electricity_bill",
+    lines: [
+      "ISLAMABAD ELECTRIC SUPPLY COMPANY",
+      "REF NO 14 15123 1234567",
+      "BILL MONTH DEC 2026",
+      "DUE DATE 12 JAN 2027",
+      "UNITS 188",
+      "PAYABLE WITHIN DUE DATE Rs 4,920",
+      "PAYABLE AFTER DUE DATE Rs 5,412",
+    ],
+    expected: {
+      amount_due: "4920",
+      due_date: "2027-01-12",
+      amount_after_due_date: "5412",
+      issuer: "ISLAMABAD ELECTRIC SUPPLY COMPANY",
+      reference_number: "14 15123 1234567",
+      billing_period: "DEC 2026",
+    },
+  },
+  {
+    id: "electricity-karachi-pdf",
+    why: "Mixed case, Rs. with a dot, and an account number instead of a reference",
+    format: pdf,
+    type: "electricity_bill",
+    lines: [
+      "K-Electric",
+      "Electricity Bill",
+      "Account No 0400012345678",
+      "Bill Month December 2026",
+      "Issue Date 18 Dec 2026",
+      "Due Date 10 Jan 2027",
+      "Units Billed 402",
+      "Amount Payable Rs. 12,780",
+      "After Due Date Rs. 13,420",
+    ],
+    expected: {
+      amount_due: "12780",
+      due_date: "2027-01-10",
+      amount_after_due_date: "13420",
+      issuer: "K-Electric",
+      reference_number: "0400012345678",
+      billing_period: "December 2026",
+    },
+  },
+  {
+    id: "electricity-arrears",
+    why: "Arrears and the current bill are listed before the total to pay",
+    format: pdf,
+    type: "electricity_bill",
+    lines: [
+      "GUJRANWALA ELECTRIC POWER COMPANY",
+      "REFERENCE NO 12 13456 0987654",
+      "BILL MONTH NOV 2026",
+      "DUE DATE 21 DEC 2026",
+      "CURRENT BILL 5,250",
+      "ARREARS 3,200",
+      "PAYABLE WITHIN DUE DATE 8,450",
+      "PAYABLE AFTER DUE DATE 8,975",
+    ],
+    expected: {
+      amount_due: "8450",
+      due_date: "2026-12-21",
+      amount_after_due_date: "8975",
+      issuer: "GUJRANWALA ELECTRIC POWER COMPANY",
+      reference_number: "12 13456 0987654",
+      billing_period: "NOV 2026",
+    },
+  },
+  {
+    id: "electricity-multan-scan",
+    why: "A scanned bill: the PDF holds only a picture, so it goes through OCR",
+    format: scan,
+    type: "electricity_bill",
+    lines: [
+      "MULTAN ELECTRIC POWER CO",
+      "REF NO 27 15432 1122334",
+      "BILL MONTH NOV 2026",
+      "DUE DATE 26 DEC 2026",
+      "PAYABLE WITHIN DUE DATE 6,730",
+      "PAYABLE AFTER DUE DATE 7,403",
+    ],
+    expected: {
+      amount_due: "6730",
+      due_date: "2026-12-26",
+      amount_after_due_date: "7403",
+      issuer: "MULTAN ELECTRIC POWER CO",
+      reference_number: "27 15432 1122334",
+      billing_period: "NOV 2026",
+    },
+  },
+  {
+    id: "electricity-peshawar-rough-photo",
+    why: "A rough photo: turned, a little blurred and grainy",
+    format: photo({ tilt: -3, blur: 0.8, grain: 0.03 }),
+    type: "electricity_bill",
+    lines: [
+      "PESHAWAR ELECTRIC SUPPLY COMPANY",
+      "REFERENCE NO 26 11765 4433221",
+      "BILL MONTH NOV 2026",
+      "DUE DATE 23 DEC 2026",
+      "PAYABLE WITHIN DUE DATE 3,980",
+      "PAYABLE AFTER DUE DATE 4,378",
+    ],
+    expected: {
+      amount_due: "3980",
+      due_date: "2026-12-23",
+      amount_after_due_date: "4378",
+      issuer: "PESHAWAR ELECTRIC SUPPLY COMPANY",
+      reference_number: "26 11765 4433221",
+      billing_period: "NOV 2026",
+    },
+  },
+  {
+    id: "electricity-faded-photo",
+    why: "A faded print photographed from a distance: small grey text on grey paper",
+    format: photo({ size: 22, ink: "#5a5a5a", paper: "#d9d6cc", grain: 0.02 }),
+    type: "electricity_bill",
+    lines: [
+      "FAISALABAD ELECTRIC SUPPLY COMPANY",
+      "REFERENCE NO 05 12111 7766554",
+      "BILL MONTH NOV 2026",
+      "DUE DATE 22 DEC 2026",
+      "PAYABLE WITHIN DUE DATE 11,240",
+      "PAYABLE AFTER DUE DATE 12,364",
+    ],
+    expected: {
+      amount_due: "11240",
+      due_date: "2026-12-22",
+      amount_after_due_date: "12364",
+      issuer: "FAISALABAD ELECTRIC SUPPLY COMPANY",
+      reference_number: "05 12111 7766554",
+      billing_period: "NOV 2026",
+    },
+  },
+
+  // Gas
+  {
+    id: "gas-northern-pdf",
+    why: "Dates with slashes and long labels",
+    format: pdf,
+    type: "gas_bill",
+    lines: [
+      "SUI NORTHERN GAS PIPELINES LIMITED",
+      "GAS BILL",
+      "Consumer No 12345678901",
+      "Billing Month Nov-2026",
+      "Due Date 20/12/2026",
+      "Amount Payable within due date Rs 2,340",
+      "Amount Payable after due date Rs 2,574",
+    ],
+    expected: {
+      amount_due: "2340",
+      due_date: "2026-12-20",
+      amount_after_due_date: "2574",
+      issuer: "SUI NORTHERN GAS PIPELINES LIMITED",
+      reference_number: "12345678901",
+      billing_period: "Nov-2026",
+    },
+  },
+  {
+    id: "gas-southern-photo",
+    why: "A photo with the rupee amounts written as Rs. 1,860/-",
+    format: photo({ tilt: 0.8 }),
+    type: "gas_bill",
+    lines: [
+      "SUI SOUTHERN GAS COMPANY",
+      "Customer No 3302114455",
+      "Bill Month DEC 2026",
+      "Due Date 15-01-2027",
+      "Net Payable Rs. 1,860/-",
+      "Payable After Due Date Rs. 2,046/-",
+    ],
+    expected: {
+      amount_due: "1860",
+      due_date: "2027-01-15",
+      amount_after_due_date: "2046",
+      issuer: "SUI SOUTHERN GAS COMPANY",
+      reference_number: "3302114455",
+      billing_period: "DEC 2026",
+    },
+  },
+  {
+    id: "gas-torn-no-due-date",
+    why: "The bottom with the due date and late amount is torn off",
+    format: pdf,
+    type: "gas_bill",
+    lines: [
+      "SUI NORTHERN GAS PIPELINES LIMITED",
+      "Consumer No 98765432109",
+      "Billing Month Nov-2026",
+      "Gas Charges 1,420",
+      "Meter Rent 40",
+      "Amount Payable Rs 1,460",
+    ],
+    expected: {
+      amount_due: "1460",
+      due_date: null,
+      amount_after_due_date: null,
+      issuer: "SUI NORTHERN GAS PIPELINES LIMITED",
+      reference_number: "98765432109",
+      billing_period: "Nov-2026",
+    },
+  },
+
+  // Water
+  {
+    id: "water-lahore-pdf",
+    why: "A water bill with no amount after the due date",
+    format: pdf,
+    type: "water_bill",
+    lines: [
+      "WATER AND SANITATION AGENCY LAHORE",
+      "WATER BILL",
+      "Account No 3-12-456-7890",
+      "Bill for November 2026",
+      "Due Date 31 Dec 2026",
+      "Water Charges 1,150",
+      "Sewerage Charges 575",
+      "Total Payable Rs 1,725",
+    ],
+    expected: {
+      amount_due: "1725",
+      due_date: "2026-12-31",
+      amount_after_due_date: null,
+      issuer: "WATER AND SANITATION AGENCY LAHORE",
+      reference_number: "3-12-456-7890",
+      billing_period: "November 2026",
+    },
+  },
+  {
+    id: "water-karachi-quarterly",
+    why: "A quarterly bill whose period spans three months",
+    format: pdf,
+    type: "water_bill",
+    lines: [
+      "KARACHI WATER AND SEWERAGE CORPORATION",
+      "Consumer No KW-0098812",
+      "Billing Period Oct-Dec 2026",
+      "Last Date of Payment 15 January 2027",
+      "Amount Rs 2,610",
+      "After Due Date Rs 2,871",
+    ],
+    expected: {
+      amount_due: "2610",
+      due_date: "2027-01-15",
+      amount_after_due_date: "2871",
+      issuer: "KARACHI WATER AND SEWERAGE CORPORATION",
+      reference_number: "KW-0098812",
+      billing_period: "Oct-Dec 2026",
+    },
+  },
+
+  // Phone and internet
+  {
+    id: "phone-landline-pdf",
+    why: "American-style date and PKR instead of Rs",
+    format: pdf,
+    type: "phone_internet_bill",
+    lines: [
+      "Pakistan Telecommunication Company Limited",
+      "Account ID 1012345678",
+      "Bill Period 01-Nov-2026 to 30-Nov-2026",
+      "Due Date: Dec 18, 2026",
+      "Total Amount Due PKR 4,599",
+      "A late payment surcharge applies after the due date",
+    ],
+    expected: {
+      amount_due: "4599",
+      due_date: "2026-12-18",
+      amount_after_due_date: null,
+      issuer: "Pakistan Telecommunication Company Limited",
+      reference_number: "1012345678",
+    },
+  },
+  {
+    id: "internet-fibre-pdf",
+    why: "An invoice date that is not the due date, and Rs 3,500/-",
+    format: pdf,
+    type: "phone_internet_bill",
+    lines: [
+      "Fibrelink Broadband",
+      "Invoice",
+      "Customer ID FL-220431",
+      "Invoice Date 01/12/2026",
+      "Service Month December 2026",
+      "Pay before 15/12/2026",
+      "Amount Rs 3,500/-",
+    ],
+    expected: {
+      amount_due: "3500",
+      due_date: "2026-12-15",
+      amount_after_due_date: null,
+      issuer: "Fibrelink Broadband",
+      reference_number: "FL-220431",
+      billing_period: "December 2026",
+    },
+  },
+
+  // University
+  {
+    id: "fee-challan-pdf",
+    why: "Several fee lines and a fine per day instead of a fixed late amount",
+    format: pdf,
+    type: "fee_challan",
+    lines: [
+      "UNIVERSITY OF CENTRAL PUNJAB SCIENCES",
+      "FEE CHALLAN - STUDENT COPY",
+      "Challan No 2027-SP-004512",
+      "Roll No BSCS-F23-118",
+      "Semester Spring 2027",
+      "Tuition Fee 85,000",
+      "Examination Fee 5,000",
+      "Library Fee 2,500",
+      "Total Payable 92,500",
+      "Last Date 15-01-2027",
+      "Fine of Rs 500 per day after the last date",
+    ],
+    expected: {
+      amount_due: "92500",
+      due_date: "2027-01-15",
+      amount_after_due_date: null,
+      issuer: "UNIVERSITY OF CENTRAL PUNJAB SCIENCES",
+      billing_period: "Spring 2027",
+    },
+  },
+  {
+    id: "fee-challan-photo",
+    why: "A photo of a challan with both totals printed",
+    format: photo({ tilt: -1 }),
+    type: "fee_challan",
+    lines: [
+      "NORTHERN INSTITUTE OF TECHNOLOGY",
+      "Fee Challan Fall 2027",
+      "Challan No 778812",
+      "Registration No 2024-NIT-0457",
+      "Total within due date 64,300",
+      "Due Date 10 Aug 2027",
+      "Total after due date 66,300",
+    ],
+    expected: {
+      amount_due: "64300",
+      due_date: "2027-08-10",
+      amount_after_due_date: "66300",
+      issuer: "NORTHERN INSTITUTE OF TECHNOLOGY",
+      billing_period: "Fall 2027",
+    },
+  },
+  {
+    id: "fee-challan-scan",
+    why: "A scanned challan with Rs. 45,750/= and a lakh-style layout",
+    format: scan,
+    type: "fee_challan",
+    lines: [
+      "GOVERNMENT COLLEGE OF COMMERCE",
+      "FEE VOUCHER",
+      "Voucher No 99120",
+      "Session 2026-27 Semester 3",
+      "Amount Rs. 45,750/=",
+      "Due Date 05-01-2027",
+    ],
+    expected: {
+      amount_due: "45750",
+      due_date: "2027-01-05",
+      amount_after_due_date: null,
+      issuer: "GOVERNMENT COLLEGE OF COMMERCE",
+      reference_number: "99120",
+    },
+  },
+  {
+    id: "hostel-challan-photo",
+    why: "A grainy hostel challan photo",
+    format: photo({ grain: 0.025, tilt: 2 }),
+    type: "fee_challan",
+    lines: [
+      "RIVERSIDE UNIVERSITY HOSTELS",
+      "Hostel Fee Challan Spring 2027",
+      "Challan No H-55120",
+      "Room Rent 18,000",
+      "Mess Advance 12,000",
+      "Total 30,000",
+      "Last Date 20 Jan 2027",
+    ],
+    expected: {
+      amount_due: "30000",
+      due_date: "2027-01-20",
+      amount_after_due_date: null,
+      issuer: "RIVERSIDE UNIVERSITY HOSTELS",
+      reference_number: "H-55120",
+      billing_period: "Spring 2027",
+    },
+  },
+  {
+    id: "date-sheet-pdf",
+    why: "Exam dates are not a payment: no amount, no late amount",
+    format: pdf,
+    type: "date_sheet",
+    lines: [
+      "UNIVERSITY OF CENTRAL PUNJAB SCIENCES",
+      "DATE SHEET FINAL EXAMINATION FALL 2026",
+      "Data Structures Mon 11 Jan 2027 9:00 AM",
+      "Linear Algebra Wed 13 Jan 2027 9:00 AM",
+      "Pakistan Studies Fri 15 Jan 2027 2:00 PM",
+      "Students must bring their admit cards",
+    ],
+    expected: {
+      amount_due: null,
+      amount_after_due_date: null,
+      issuer: "UNIVERSITY OF CENTRAL PUNJAB SCIENCES",
+      reference_number: null,
+      billing_period: "FALL 2026",
+    },
+  },
+  {
+    id: "admission-notice-pdf",
+    why: "An application fee and a last date to apply",
+    format: pdf,
+    type: "admission_notice",
+    lines: [
+      "NORTHERN INSTITUTE OF TECHNOLOGY",
+      "ADMISSIONS OPEN FALL 2027",
+      "BS Computer Science, BS Electrical Engineering",
+      "Last date to apply: 30 June 2027",
+      "Application processing fee Rs 2,500",
+      "Entry test on 12 July 2027",
+    ],
+    expected: {
+      amount_due: "2500",
+      due_date: "2027-06-30",
+      amount_after_due_date: null,
+      issuer: "NORTHERN INSTITUTE OF TECHNOLOGY",
+      reference_number: null,
+      billing_period: "FALL 2027",
+    },
+  },
+  {
+    id: "scholarship-notice-pdf",
+    why: "The stipend is money received, not money to pay, so there is no amount due",
+    format: pdf,
+    type: "scholarship_notice",
+    lines: [
+      "RIVERSIDE UNIVERSITY",
+      "Need-Based Scholarship 2027",
+      "Selected students receive Rs 10,000 per month",
+      "Last date for submission: 31 January 2027",
+      "Submit forms to the Financial Aid Office",
+    ],
+    expected: {
+      amount_due: null,
+      due_date: "2027-01-31",
+      amount_after_due_date: null,
+      issuer: "RIVERSIDE UNIVERSITY",
+      reference_number: null,
+    },
+  },
+  {
+    id: "exam-fee-notice-pdf",
+    why: "A late fee given as an extra sum, so the total after the date is not written",
+    format: pdf,
+    type: "other",
+    lines: [
+      "GOVERNMENT COLLEGE OF COMMERCE",
+      "NOTICE",
+      "Annual Examination 2027",
+      "The examination fee of Rs 3,000 must be deposited by 05 January 2027.",
+      "A late fee of Rs 500 will be charged after that date.",
+    ],
+    expected: {
+      amount_due: "3000",
+      due_date: "2027-01-05",
+      issuer: "GOVERNMENT COLLEGE OF COMMERCE",
+      reference_number: null,
+    },
+  },
+  {
+    id: "class-timings-notice",
+    why: "No money and no deadline at all: every value but the issuer is absent",
+    format: pdf,
+    type: "other",
+    lines: [
+      "RIVERSIDE UNIVERSITY",
+      "NOTICE",
+      "Change of class timings",
+      "Morning classes will now start at 8:30 AM instead of 8:00 AM.",
+      "Students are advised to plan their travel accordingly.",
+    ],
+    expected: {
+      amount_due: null,
+      due_date: null,
+      amount_after_due_date: null,
+      issuer: "RIVERSIDE UNIVERSITY",
+      reference_number: null,
+    },
+  },
+  {
+    id: "fee-reminder-photo",
+    why: "A short reminder photo with a day-month-year in words",
+    format: photo({ tilt: 1, blur: 0.5 }),
+    type: "fee_challan",
+    lines: [
+      "NORTHERN INSTITUTE OF TECHNOLOGY",
+      "FEE REMINDER",
+      "Registration No 2023-NIT-0912",
+      "Outstanding dues Rs 18,500",
+      "Pay by the 9th of January 2027",
+    ],
+    expected: {
+      amount_due: "18500",
+      due_date: "2027-01-09",
+      amount_after_due_date: null,
+      issuer: "NORTHERN INSTITUTE OF TECHNOLOGY",
+    },
+  },
+];
