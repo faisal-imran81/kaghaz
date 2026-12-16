@@ -231,6 +231,8 @@ export type Database = {
           done_at: string | null;
           due_on: string | null;
           id: string;
+          receipt_path: string | null;
+          receipt_type: string | null;
           source: string;
           title: string;
           updated_at: string;
@@ -244,6 +246,8 @@ export type Database = {
           done_at?: string | null;
           due_on?: string | null;
           id?: string;
+          receipt_path?: string | null;
+          receipt_type?: string | null;
           source?: string;
           title: string;
           updated_at?: string;
@@ -256,6 +260,8 @@ export type Database = {
           done_at?: string | null;
           due_on?: string | null;
           id?: string;
+          receipt_path?: string | null;
+          receipt_type?: string | null;
           source?: string;
           title?: string;
           updated_at?: string;
@@ -276,6 +282,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      attach_receipt: {
+        Args: { file_type: string; path: string; target_task: string };
+        Returns: string;
+      };
       calendar_feed_events: {
         Args: { feed_token: string };
         Returns: {
@@ -303,6 +313,7 @@ export type Database = {
         Args: { reason: string; target_document: string; ticket?: string };
         Returns: undefined;
       };
+      remove_receipt: { Args: { target_task: string }; Returns: string };
       save_document_fields: {
         Args: {
           document_type: string;
