@@ -257,6 +257,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_document_for_reading: { Args: { target_document: string }; Returns: boolean };
       decide_field: {
         Args: { choice: string; new_value?: string; target_field: string };
         Returns: Database["public"]["Enums"]["document_status"];
@@ -264,6 +265,10 @@ export type Database = {
       final_value: {
         Args: { field_key: string; target_document: string };
         Returns: string;
+      };
+      mark_document_read_failed: {
+        Args: { reason: string; target_document: string; ticket?: string };
+        Returns: undefined;
       };
       save_document_fields: {
         Args: {
