@@ -116,6 +116,15 @@
     }
   }
 
+  --animate-row-in: row-in 360ms var(--ease-paper) both;
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
   @keyframes paper-land {
     from {
       opacity: 0;
