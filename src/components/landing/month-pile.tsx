@@ -136,9 +136,7 @@ export function MonthPile() {
               </span>
               <span className="min-w-0">
                 <span className="block font-medium">{item.title}</span>
-                <span className="block text-small text-ink-soft">
-                  {item.from}
-                </span>
+                <span className="block text-small text-ink-soft">{item.from}</span>
               </span>
               {item.amount ? (
                 <Amount value={item.amount} due className="text-small" />
