@@ -9,8 +9,12 @@ function inTenDays() {
   );
 }
 
+/**
+ * Fetches a link from this test's server. The link's host comes from
+ * NEXT_PUBLIC_SITE_URL, which need not be the port the tests run on.
+ */
 async function feed(page: Page, url: string) {
-  const response = await page.request.get(url);
+  const response = await page.request.get(new URL(url).pathname);
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/calendar");
   return response.text();
