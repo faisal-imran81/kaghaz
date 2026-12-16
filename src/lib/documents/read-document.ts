@@ -18,21 +18,12 @@ type Client = SupabaseClient<Database>;
  * can no longer save over it.
  */
 export async function claimForReading(supabase: Client, documentId: string) {
-  const now = Date.now();
-  const staleBefore = new Date(now - STALE_READ_MS).toISOString();
-  const { data } = await supabase
-    .from("documents")
-    .update({
-      status: "reading",
-      read_error: null,
-      read_started_at: new Date(now).toISOString(),
-    })
-    .eq("id", documentId)
-    .or(
-      `status.in.(uploaded,failed),and(status.eq.reading,read_started_at.lt.${staleBefore}),and(status.eq.reading,read_started_at.is.null)`,
-    )
-    .select("id");
-  return (data?.length ?? 0) > 0;
+  // The database owns the status: it starts the read only from a state that
+  // allows one, the same five minutes (STALE_READ_MS) after a stalled read.
+  const { data } = await supabase.rpc("claim_document_for_reading", {
+    target_document: documentId,
+  });
+  return data === true;
 }
 
 /**
@@ -162,13 +153,11 @@ export async function markFailed(
   ticket: string | null,
   reason: ReadErrorReason,
 ) {
-  let query = supabase
-    .from("documents")
-    .update({ status: "failed", read_error: reason })
-    .eq("id", documentId)
-    .eq("status", "reading");
-  query = ticket ? query.eq("read_started_at", ticket) : query;
-  const { error } = await query;
+  const { error } = await supabase.rpc("mark_document_read_failed", {
+    target_document: documentId,
+    reason,
+    ...(ticket ? { ticket } : {}),
+  });
   if (error) throw error;
 }
 

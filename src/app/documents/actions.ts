@@ -112,9 +112,6 @@ export async function saveDocument(
     original_filename: input.originalFilename.slice(0, 255) || null,
     mime_type: input.type,
     size_bytes: info.size,
-    // Saved and queued in one step, so the page shows "Reading" straight away.
-    status: "reading",
-    read_started_at: new Date().toISOString(),
   });
   if (error) {
     // 23505: this document is already saved (a repeated call). Its file is in
@@ -123,7 +120,10 @@ export async function saveDocument(
     return discard(TRY_AGAIN);
   }
 
-  await readInBackground(supabase, input.documentId);
+  // Queued before the redirect, so the page shows "Reading" straight away.
+  if (await claimForReading(supabase, input.documentId)) {
+    await readInBackground(supabase, input.documentId);
+  }
   redirect(`/documents/${input.documentId}`);
 }
 
