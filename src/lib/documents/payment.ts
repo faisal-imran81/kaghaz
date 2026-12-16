@@ -46,18 +46,21 @@ export function wholeRupees(value: string | null) {
   return Number(value);
 }
 
+/** A late amount only says something when it is more than the amount. */
+export function lateAmount(amount: number | null, afterText: string | null) {
+  const after = wholeRupees(afterText);
+  return after !== null && amount !== null && after > amount ? after : null;
+}
+
 export function paymentFrom(task: PaymentTask, fields: PaymentField[]): Payment {
   const value = (key: string) =>
     confirmedValue(fields.find((field) => field.key === key));
-  const after = wholeRupees(value("amount_after_due_date"));
   return {
     taskId: task.id,
     title: task.title,
     dueOn: task.due_on,
     amount: task.amount,
-    // A late amount that is not more than the amount says nothing new.
-    amountAfter:
-      after !== null && task.amount !== null && after > task.amount ? after : null,
+    amountAfter: lateAmount(task.amount, value("amount_after_due_date")),
     reference: value("reference_number")?.trim() || null,
     issuer: value("issuer")?.trim() || null,
     paidAt: task.done_at,

@@ -10,6 +10,8 @@ export type DueEventInput = {
   amountAfter: number | null;
   reference: string | null;
   issuer: string | null;
+  /** Defaults to one per document. */
+  uid?: string;
   /** Where the document lives, such as https://kaghaz.app/documents/<id>. */
   url: string;
 };
@@ -28,7 +30,7 @@ export function dueEvent(input: DueEventInput): CalendarEvent {
   ].filter((line): line is string => line !== null);
 
   return {
-    uid: `${input.documentId}@kaghaz`,
+    uid: input.uid ?? `${input.documentId}@kaghaz`,
     date: input.dueOn,
     title:
       input.amount !== null
