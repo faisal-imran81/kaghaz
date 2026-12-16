@@ -1,9 +1,10 @@
 import { LandingNav } from "@/components/landing/landing-nav";
-import { NoGuessing } from "@/components/landing/no-guessing";
-import { PaperStack } from "@/components/landing/paper-stack";
+import { ForWhom } from "@/components/landing/for-whom";
+import { MonthPile } from "@/components/landing/month-pile";
 import { printFont } from "@/components/landing/print-font";
+import { Proof } from "@/components/landing/proof";
+import { Questions } from "@/components/landing/questions";
 import { ReadingStory } from "@/components/landing/reading-story";
-import { WhatItReads } from "@/components/landing/what-it-reads";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { TextLink } from "@/components/ui/text-link";
@@ -17,12 +18,12 @@ export default function Home() {
         <Container className="grid min-h-[calc(100svh-4.5rem)] content-center gap-14 pt-6 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] md:items-center md:gap-12 lg:gap-20">
           <div>
             <h1 className="max-w-[14ch] text-h1 sm:text-display lg:text-hero">
-              Your bills and notices, read for you
+              Know what to pay, and by when
             </h1>
             <p className="mt-6 max-w-[46ch] text-lead text-ink-soft">
-              Upload a utility bill or a university notice. Kaghaz finds the due date, the
-              amount and what you need to do, and shows where on the page it found each
-              one.
+              Photograph an electricity, gas, water or internet bill, a fee challan or a
+              date sheet. Kaghaz reads the amount and the last date, shows you the line it
+              read them from, and keeps every deadline on one list.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <ButtonLink href="/signup" size="lg">
@@ -33,20 +34,22 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <PaperStack />
+          <MonthPile />
         </Container>
 
         <ReadingStory />
-        <WhatItReads />
-        <NoGuessing />
+        <ForWhom />
+        <Proof />
+        <Questions />
 
         <section aria-labelledby="start-title" className="py-20 sm:py-28">
           <Container>
             <h2 id="start-title" className="max-w-[18ch] text-h2 sm:text-h1">
-              Start with the bill on your table
+              Start with the paper on top of the pile
             </h2>
             <p className="mt-5 max-w-[46ch] text-lead text-ink-soft">
-              It takes a photo and a minute. Kaghaz keeps the due date for you after that.
+              One photo and a minute. Kaghaz keeps its date for you after that, and the
+              next paper joins the same list.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <ButtonLink href="/signup" size="lg">
