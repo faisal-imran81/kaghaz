@@ -10,6 +10,7 @@ export type PaymentTask = {
   due_on: string | null;
   amount: number | null;
   done_at: string | null;
+  receipt_path?: string | null;
 };
 
 export type PaymentField = {
@@ -29,6 +30,7 @@ export type Payment = {
   reference: string | null;
   issuer: string | null;
   paidAt: string | null;
+  hasReceipt: boolean;
 };
 
 /**
@@ -64,6 +66,7 @@ export function paymentFrom(task: PaymentTask, fields: PaymentField[]): Payment 
     reference: value("reference_number")?.trim() || null,
     issuer: value("issuer")?.trim() || null,
     paidAt: task.done_at,
+    hasReceipt: Boolean(task.receipt_path),
   };
 }
 

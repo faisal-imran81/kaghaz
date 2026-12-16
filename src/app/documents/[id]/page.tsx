@@ -100,7 +100,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
     document.status === "confirmed"
       ? await supabase
           .from("tasks")
-          .select("id, title, due_on, amount, done_at")
+          .select("id, title, due_on, amount, done_at, receipt_path")
           .eq("document_id", id)
           .eq("source", "document")
           .maybeSingle()

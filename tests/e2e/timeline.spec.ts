@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./support/auth";
 import { createUser } from "./support/supabase";
-import { pdf } from "../fixtures/files";
+import { pdf, photo } from "../fixtures/files";
 
 // The app talks to tests/e2e/support/fake-groq.mts here, never the real API.
 
@@ -160,6 +160,31 @@ test.describe("tasks and the timeline", () => {
     await pay.getByRole("button", { name: /^Mark as paid/ }).click();
     await expect(pay).toContainText(/Paid on/);
     await expect(pay.getByRole("link", { name: "Add to calendar" })).toHaveCount(0);
+
+    // A file that only claims to be a photo is refused before it is uploaded.
+    await pay.getByLabel(/Add the receipt/).setInputFiles({
+      name: "receipt.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("not really a photo"),
+    });
+    await expect(pay).toContainText(
+      "Add a photo (JPG, PNG or WebP) or a PDF of the receipt.",
+    );
+
+    await pay.getByLabel(/Add the receipt/).setInputFiles({
+      name: "receipt.png",
+      mimeType: "image/png",
+      buffer: await photo(["HBL RECEIPT", "PAID Rs 8,450"]),
+    });
+    await expect(pay).toContainText("Your receipt is kept with this bill.");
+    const opened = await page.request.get(
+      (await pay.getByRole("link", { name: /Open the receipt/ }).getAttribute("href"))!,
+      { maxRedirects: 0 },
+    );
+    expect(opened.status()).toBe(307);
+
+    await pay.getByRole("button", { name: /^Remove the receipt/ }).click();
+    await expect(pay).toContainText("Keep a photo of the receipt here");
     await pay.getByRole("button", { name: /^Not paid yet/ }).click();
     await expect(pay.getByRole("button", { name: /^Mark as paid/ })).toBeVisible();
   });

@@ -1,3 +1,4 @@
+import { ReceiptControl } from "@/components/tasks/receipt-control";
 import { TaskButtons } from "@/components/tasks/task-buttons";
 import { Amount } from "@/components/ui/amount";
 import { buttonStyles } from "@/components/ui/button";
@@ -150,6 +151,23 @@ export function PayPanel({
           </div>
         ) : null}
       </dl>
+
+      {(paid && toPay) || payment.hasReceipt ? (
+        <div className="mt-4 border-t border-rule pt-4">
+          <p className="text-small text-ink-soft">
+            {payment.hasReceipt
+              ? "Your receipt is kept with this bill."
+              : "Keep a photo of the receipt here, in case the company says it was not paid."}
+          </p>
+          <div className="mt-2">
+            <ReceiptControl
+              taskId={payment.taskId}
+              title={payment.title}
+              hasReceipt={payment.hasReceipt}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule pt-4">
         <TaskButtons

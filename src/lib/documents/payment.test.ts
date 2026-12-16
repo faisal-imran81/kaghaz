@@ -37,6 +37,7 @@ describe("paymentFrom", () => {
       reference: "04 11234 5678901",
       issuer: "LESCO",
       paidAt: null,
+      hasReceipt: false,
     });
   });
 
