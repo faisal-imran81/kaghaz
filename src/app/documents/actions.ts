@@ -6,13 +6,8 @@ import { after } from "next/server";
 import { claimForFinding, findFields, markFindFailed } from "@/lib/documents/find-fields";
 import { claimForReading, markFailed, readDocument } from "@/lib/documents/read-document";
 import { DOCUMENTS_BUCKET, isUuid, storagePath } from "@/lib/documents/storage-path";
-import {
-  ACCEPTED_TYPES,
-  MAX_FILE_BYTES,
-  SNIFF_BYTES,
-  sniffType,
-  type AcceptedType,
-} from "@/lib/documents/files";
+import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/documents/files";
+import { checkStoredFile } from "@/lib/documents/stored-file";
 import { cleanPersonValue } from "@/lib/fields/normalize";
 import { FIELD_KEYS, type FieldKey } from "@/lib/fields/schema";
 import { createClient } from "@/lib/supabase/server";
@@ -82,26 +77,21 @@ export async function saveDocument(
     return { error: message, refused };
   };
 
-  const { data: info, error: infoError } = await files.info(path);
-  if (infoError || !info) return discard(TRY_AGAIN);
-  if (!info.size || info.size > MAX_FILE_BYTES) {
-    return discard("This file is over 10 MB. Upload a smaller file.", true);
-  }
-
-  // Look at the stored bytes themselves; a renamed file cannot pass this.
-  const { data: signed } = await files.createSignedUrl(path, 60);
-  if (!signed) return discard(TRY_AGAIN);
-  const head = await fetch(signed.signedUrl, {
-    headers: { Range: `bytes=0-${SNIFF_BYTES - 1}` },
-  })
-    .then((response) => (response.ok ? response.arrayBuffer() : null))
-    .catch(() => null);
-  if (!head) return discard(TRY_AGAIN);
-  if (sniffType(new Uint8Array(head)) !== input.type) {
-    return discard(
-      "Kaghaz reads PDFs and photos (JPG, PNG or WebP). This file is something else.",
-      true,
-    );
+  const stored = await checkStoredFile(supabase, path, input.type);
+  if (!stored.ok) {
+    if (stored.reason === "empty") {
+      return discard("This file is empty. Choose the file again.", true);
+    }
+    if (stored.reason === "too-large") {
+      return discard("This file is over 10 MB. Upload a smaller file.", true);
+    }
+    if (stored.reason === "wrong-type") {
+      return discard(
+        "Kaghaz reads PDFs and photos (JPG, PNG or WebP). This file is something else.",
+        true,
+      );
+    }
+    return discard(TRY_AGAIN);
   }
 
   const { error } = await supabase.from("documents").insert({
@@ -111,7 +101,7 @@ export async function saveDocument(
     storage_path: path,
     original_filename: input.originalFilename.slice(0, 255) || null,
     mime_type: input.type,
-    size_bytes: info.size,
+    size_bytes: stored.size,
   });
   if (error) {
     // 23505: this document is already saved (a repeated call). Its file is in
