@@ -5,9 +5,9 @@ import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
 import { DocumentLoading } from "@/components/app/page-loading";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
 import { DocumentNotes, parseNotes } from "@/components/documents/document-notes";
-import { DocumentTask } from "@/components/documents/document-task";
 import { FoundValues, type FoundField } from "@/components/documents/found-values";
 import { InSimpleWords } from "@/components/documents/in-simple-words";
+import { PayPanel } from "@/components/documents/pay-panel";
 import { RefreshWhileWorking } from "@/components/documents/refresh-while-working";
 import { Container } from "@/components/ui/container";
 import { Notice } from "@/components/ui/notice";
@@ -24,6 +24,7 @@ import {
   UNSURE_BELOW,
 } from "@/lib/documents/labels";
 import { parseLines } from "@/lib/documents/lines";
+import { paymentFrom } from "@/lib/documents/payment";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
 import { MAX_PAGES } from "@/lib/extraction/read";
@@ -99,7 +100,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
     document.status === "confirmed"
       ? await supabase
           .from("tasks")
-          .select("title, due_on, amount, done_at")
+          .select("id, title, due_on, amount, done_at")
           .eq("document_id", id)
           .eq("source", "document")
           .maybeSingle()
@@ -171,7 +172,13 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
         </Notice>
       ) : null}
 
-      {task ? <DocumentTask task={task} /> : null}
+      {task ? (
+        <PayPanel
+          documentId={document.id}
+          documentType={document.detected_type}
+          payment={paymentFrom(task, fields ?? [])}
+        />
+      ) : null}
 
       {fields && fields.length > 0 ? (
         <>

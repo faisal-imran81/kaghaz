@@ -31,6 +31,7 @@ async function uploadBill(page: Page) {
       "PAYABLE AFTER DUE DATE 9,295",
       "PAY AT ANY BANK BRANCH",
       "LATE PAYMENT SURCHARGE APPLIES",
+      "CONSUMER NO 04 11234 5678901",
     ]),
   });
   await page.getByRole("button", { name: "Upload document" }).click();
@@ -88,7 +89,9 @@ test.describe("tasks and the timeline", () => {
     await expect(page.getByRole("heading", { name: "Nothing to do yet" })).toBeVisible();
 
     await uploadBill(page);
-    await expect(page.getByText("On your timeline", { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Pay the electricity bill" }),
+    ).toHaveCount(0);
     await checkEveryValue(page);
     await page.getByRole("link", { name: "See your timeline" }).click();
     await expect(page).toHaveURL(/\/timeline$/);
@@ -116,7 +119,49 @@ test.describe("tasks and the timeline", () => {
       .getByRole("link")
       .click();
     await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/);
-    await expect(page.getByText("On your timeline", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Pay the electricity bill" }),
+    ).toBeVisible();
+  });
+
+  test("a checked bill says what to pay, copies its reference and goes in a calendar", async ({
+    page,
+    context,
+  }) => {
+    await uploadBill(page);
+    await checkEveryValue(page);
+    await page
+      .getByRole("link", { name: /^Back to/ })
+      .first()
+      .click();
+
+    const pay = page.getByRole("region", { name: "Pay the electricity bill" });
+    await expect(pay).toContainText("5 days left");
+    await expect(pay).toContainText("Rs 8,450");
+    await expect(pay).toContainText("Rs 845 more");
+    await expect(pay).toContainText("04 11234 5678901");
+
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await pay.getByRole("button", { name: "Copy reference number" }).click();
+    await expect(pay.getByRole("button", { name: "Copy reference number" })).toHaveText(
+      "Copied",
+    );
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "04112345678901",
+    );
+
+    const download = page.waitForEvent("download");
+    await pay.getByRole("link", { name: "Add to calendar" }).click();
+    const file = await (await download).path();
+    const ics = await import("node:fs/promises").then((fs) => fs.readFile(file, "utf8"));
+    expect(ics).toContain("SUMMARY:Pay the electricity bill\\, Rs 8\\,450");
+    expect(ics).toContain("TRIGGER:-P1DT15H");
+
+    await pay.getByRole("button", { name: /^Mark as paid/ }).click();
+    await expect(pay).toContainText(/Paid on/);
+    await expect(pay.getByRole("link", { name: "Add to calendar" })).toHaveCount(0);
+    await pay.getByRole("button", { name: /^Not paid yet/ }).click();
+    await expect(pay.getByRole("button", { name: /^Mark as paid/ })).toBeVisible();
   });
 
   test("a task can be added by hand and removed", async ({ page }) => {
