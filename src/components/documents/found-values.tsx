@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { StatusStamp } from "@/components/ui/status-stamp";
 import { TextLink } from "@/components/ui/text-link";
 import { checkReasonText } from "@/lib/documents/labels";
+import { confirmedValue } from "@/lib/documents/payment";
 
 export type FoundField = {
   key: string;
@@ -67,9 +68,7 @@ function summary(fields: FoundField[]) {
 
 /** The value to rely on, as text: the person's answer when they gave one, else what was found. */
 export function finalValue(field: FoundField) {
-  if (field.person_choice === "removed") return null;
-  if (field.person_choice === "changed") return field.person_value ?? null;
-  return field.value;
+  return confirmedValue(field);
 }
 
 /**

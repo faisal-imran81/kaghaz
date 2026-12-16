@@ -1,0 +1,71 @@
+/**
+ * What a checked document asks the person to pay, put together from its task
+ * and the values they left after checking. Nothing here is new information:
+ * it only arranges what the person already confirmed.
+ */
+
+export type PaymentTask = {
+  id: string;
+  title: string;
+  due_on: string | null;
+  amount: number | null;
+  done_at: string | null;
+};
+
+export type PaymentField = {
+  key: string;
+  value: string | null;
+  person_choice?: string | null;
+  person_value?: string | null;
+};
+
+export type Payment = {
+  taskId: string;
+  title: string;
+  dueOn: string | null;
+  amount: number | null;
+  /** What the bill says to pay after the due date, when it is more than the amount. */
+  amountAfter: number | null;
+  reference: string | null;
+  issuer: string | null;
+  paidAt: string | null;
+};
+
+/**
+ * The person's answer when they gave one, otherwise what Kaghaz found. The
+ * database's final_value() follows the same rule for tasks.
+ */
+export function confirmedValue(field: PaymentField | undefined) {
+  if (!field || field.person_choice === "removed") return null;
+  if (field.person_choice === "changed") return field.person_value ?? null;
+  return field.value;
+}
+
+export function wholeRupees(value: string | null) {
+  if (value === null || !/^[1-9]\d{0,8}$/.test(value)) return null;
+  return Number(value);
+}
+
+export function paymentFrom(task: PaymentTask, fields: PaymentField[]): Payment {
+  const value = (key: string) =>
+    confirmedValue(fields.find((field) => field.key === key));
+  const after = wholeRupees(value("amount_after_due_date"));
+  return {
+    taskId: task.id,
+    title: task.title,
+    dueOn: task.due_on,
+    amount: task.amount,
+    // A late amount that is not more than the amount says nothing new.
+    amountAfter:
+      after !== null && task.amount !== null && after > task.amount ? after : null,
+    reference: value("reference_number")?.trim() || null,
+    issuer: value("issuer")?.trim() || null,
+    paidAt: task.done_at,
+  };
+}
+
+/** Digits only, for pasting into a bank or wallet app that rejects spaces. */
+export function referenceForPaying(reference: string) {
+  const digits = reference.replace(/[\s-]/g, "");
+  return /^\d+$/.test(digits) ? digits : reference.trim();
+}
