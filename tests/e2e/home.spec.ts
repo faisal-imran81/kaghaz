@@ -10,13 +10,13 @@ test.describe("home page", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Your bills and notices, read for you",
+        name: "Know what to pay, and by when",
       }),
     ).toBeVisible();
   });
 
   test("tells how a bill is read, step by step", async ({ page }) => {
-    const story = page.getByRole("region", { name: "How Kaghaz reads a bill" });
+    const story = page.getByRole("region", { name: "How Kaghaz reads your papers" });
     const steps = story.getByRole("listitem");
     await expect(steps).toHaveCount(4);
     await expect(steps.first()).toContainText("Take a photo or upload the PDF");
@@ -24,10 +24,36 @@ test.describe("home page", () => {
   });
 
   test("says how sure it is about each value", async ({ page }) => {
-    const section = page.getByRole("region", { name: "It tells you how sure it is" });
+    const section = page.getByRole("region", { name: "Checked before it is trusted" });
     for (const stamp of ["Found on page", "Check this", "Not found"]) {
       await expect(section.getByText(stamp, { exact: true })).toBeVisible();
     }
+  });
+
+  test("shows a month of bills and notices as one list", async ({ page }) => {
+    const list = page.getByRole("figure").filter({ hasText: "Coming up" });
+    await expect(list.getByRole("listitem")).toHaveCount(6);
+    await expect(list.getByText("Pay the fee challan")).toBeVisible();
+    await expect(list.getByText("Get ready for the exams")).toBeVisible();
+  });
+
+  test("lets you pick which paper the story reads", async ({ page }) => {
+    const story = page.getByRole("region", { name: "How Kaghaz reads your papers" });
+    const bill = story.getByRole("button", { name: "Electricity bill" });
+    const challan = story.getByRole("button", { name: "Fee challan" });
+    await expect(bill).toHaveAttribute("aria-pressed", "true");
+    await challan.click();
+    await expect(challan).toHaveAttribute("aria-pressed", "true");
+    await expect(bill).toHaveAttribute("aria-pressed", "false");
+    await expect(story.getByText("Fee challan, spring semester").first()).toBeAttached();
+  });
+
+  test("answers common questions", async ({ page }) => {
+    const questions = page.getByRole("region", { name: "Before you start" });
+    await questions.getByText("Can it read the Urdu on my bill?").click();
+    await expect(
+      questions.getByText(/Lines written only in Urdu are not read yet/),
+    ).toBeVisible();
   });
 
   test("offers an account from the header and the end of the page", async ({ page }) => {
@@ -81,7 +107,7 @@ test.describe("home page motion", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
-    const story = page.getByRole("region", { name: "How Kaghaz reads a bill" });
+    const story = page.getByRole("region", { name: "How Kaghaz reads your papers" });
     for (const step of await story.getByRole("listitem").all()) {
       await expect(step).toHaveCSS("opacity", "1");
       await expect(step).toHaveCSS("color", "rgb(30, 42, 90)");
