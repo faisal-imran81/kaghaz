@@ -26,3 +26,16 @@ export function pageImagePath(
 ) {
   return `${userId}/${documentId}/pages/${new Date(readTicket).getTime()}/${pageNumber}.jpg`;
 }
+
+/**
+ * A receipt for a paid task. Each one gets a fresh name, as storage never
+ * replaces a file, so a new receipt never has to overwrite the old one.
+ */
+export function receiptPath(
+  userId: string,
+  taskId: string,
+  receiptId: string,
+  type: AcceptedType,
+) {
+  return `${userId}/receipts/${taskId}/${receiptId}.${ACCEPTED_TYPES[type].extension}`;
+}
