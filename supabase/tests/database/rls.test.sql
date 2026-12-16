@@ -70,9 +70,10 @@ select is_empty(
   'A cannot fetch B''s document even by its id'
 );
 
-select is_empty(
-  $$update public.documents set title = 'Hacked' where id = 'b1000000-0000-4000-8000-000000000001' returning 1$$,
-  'A cannot rename B''s document'
+select throws_ok(
+  $$update public.documents set title = 'Hacked' where id = 'b1000000-0000-4000-8000-000000000001'$$,
+  '42501', null,
+  'A cannot rename B''s document, or any document directly'
 );
 
 select is_empty(
@@ -123,11 +124,11 @@ select results_eq(
   'A new document belongs to A without saying so'
 );
 
-select results_eq(
-  $$update public.documents set status = 'needs_review'
-    where id = 'a1000000-0000-4000-8000-000000000001' returning status::text$$,
-  $$values ('needs_review')$$,
-  'A can update their own document'
+select throws_ok(
+  $$update public.documents set status = 'confirmed'
+    where id = 'a1000000-0000-4000-8000-000000000001'$$,
+  '42501', null,
+  'A cannot set even their own document''s status directly'
 );
 
 -- ---------------------------------------------------------------------------

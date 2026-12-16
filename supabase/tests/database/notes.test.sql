@@ -41,6 +41,9 @@ select is(
   'Saving without notes still works'
 );
 
+-- Checked as the table owner: people cannot write notes directly at all.
+reset role;
+
 select throws_ok(
   $$update public.documents set notes = '[1, 2, 3, 4]'
     where id = 'a1000000-0000-4000-8000-000000000002'$$,
