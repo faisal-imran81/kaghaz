@@ -5,14 +5,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/container";
-import { STAGE_HEIGHT, STAGE_WIDTH, StoryStage } from "./story-stage";
+import { cn } from "@/lib/cn";
+import { STAGE_HEIGHT, STAGE_WIDTH, StoryStage, storySamples } from "./story-stage";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const steps = [
   {
     title: "Take a photo or upload the PDF",
-    body: "A phone photo of the paper bill works, and so does the PDF from your email.",
+    body: "A phone photo of the paper works, and so does the PDF from your email or the university portal.",
   },
   {
     title: "It marks where each value is",
@@ -24,7 +25,7 @@ const steps = [
   },
   {
     title: "It goes on your timeline",
-    body: "The due date becomes a task, and the bill is explained in a few plain words.",
+    body: "The date becomes a task, and the paper is explained in a few plain words.",
   },
 ];
 
@@ -58,14 +59,17 @@ function useStageScale() {
 }
 
 /**
- * How Kaghaz reads a bill, told as you scroll: the page is framed and
- * scanned, each value is marked, lifted onto a slip and stamped, and the due
- * date lands on the timeline. The section pins while the story plays and the
- * scroll position drives it, so scrolling back plays it backwards.
+ * How Kaghaz reads a paper, told as you scroll: the page is framed and
+ * scanned, each value is marked, lifted onto a slip and stamped, and the date
+ * lands on the timeline. The section pins while the story plays and the scroll
+ * position drives it, so scrolling back plays it backwards. People pick which
+ * paper to watch: a bill, a fee challan or a date sheet.
  */
 export function ReadingStory() {
   const root = useRef<HTMLElement>(null);
   const { ref: frame, scale } = useStageScale();
+  const [sampleId, setSampleId] = useState(storySamples[0]!.id);
+  const sample = storySamples.find((s) => s.id === sampleId) ?? storySamples[0]!;
 
   useGSAP(
     () => {
@@ -155,7 +159,8 @@ export function ReadingStory() {
           tl.from(q("[data-slip]"), { x: 80, opacity: 0, duration: 0.8 }, "checked");
           q("[data-value]").forEach((value, i) => {
             const key = (value as HTMLElement).dataset.value;
-            const mark = q(`[data-mark="${key}"]`)[0] as HTMLElement;
+            const mark = q(`[data-mark="${key}"]`)[0] as HTMLElement | undefined;
+            if (!mark) return;
             const at = `checked+=${0.6 + i * 0.5}`;
             tl.from(
               value,
@@ -211,32 +216,52 @@ export function ReadingStory() {
         },
       );
     },
-    { scope: root },
+    // A new paper is a new story: the old timeline and pin are undone first.
+    { scope: root, dependencies: [sampleId], revertOnUpdate: true },
   );
 
   return (
     <section ref={root} aria-labelledby="story-title" className="bg-sunk/60">
       <div data-pin className="flex min-h-svh items-center py-10 lg:py-16">
-        <Container className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
+        <Container className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-16 lg:gap-y-6">
           <h2 id="story-title" className="text-h3 sm:text-h2 lg:self-end">
-            How Kaghaz reads a bill
+            How Kaghaz reads your papers
           </h2>
+
+          <div role="group" aria-label="Paper to read" className="flex flex-wrap gap-2">
+            {storySamples.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={option.id === sample.id}
+                onClick={() => setSampleId(option.id)}
+                className={cn(
+                  "duration-quick h-9 rounded-md border px-3.5 text-small font-medium transition-colors ease-paper",
+                  option.id === sample.id
+                    ? "border-ink bg-ink text-sheet"
+                    : "border-rule-strong bg-sheet text-ink hover:border-ink",
+                )}
+              >
+                {option.name}
+              </button>
+            ))}
+          </div>
 
           <div
             ref={frame}
             aria-hidden="true"
-            className="mx-auto w-full max-w-[600px] overflow-hidden lg:row-span-2 lg:overflow-visible"
+            className="mx-auto w-full max-w-[600px] overflow-hidden lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:overflow-visible"
             style={{ height: STAGE_HEIGHT * scale }}
           >
             <div
               className="origin-top-left"
               style={{ width: STAGE_WIDTH, transform: `scale(${scale})` }}
             >
-              <StoryStage />
+              <StoryStage key={sample.id} sample={sample} />
             </div>
           </div>
 
-          <div className="relative lg:self-start">
+          <div className="relative lg:col-start-1 lg:self-start">
             <span
               aria-hidden="true"
               className="absolute top-1 bottom-1 left-0 hidden w-0.5 bg-rule lg:block"
