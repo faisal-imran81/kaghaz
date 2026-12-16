@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { changeTask, type TaskChangeResult } from "@/app/timeline/actions";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 /**
  * Tick off, put back, or remove one task. Each button names the task for
@@ -13,11 +14,18 @@ export function TaskButtons({
   title,
   done,
   removable,
+  doneLabel = "Mark as done",
+  undoLabel = "Not done yet",
+  align = "end",
 }: {
   taskId: string;
   title: string;
   done: boolean;
   removable: boolean;
+  /** "Mark as paid" for a bill. */
+  doneLabel?: string;
+  undoLabel?: string;
+  align?: "start" | "end";
 }) {
   const [result, action, pending] = useActionState<TaskChangeResult | null, FormData>(
     changeTask,
@@ -25,32 +33,35 @@ export function TaskButtons({
   );
 
   return (
-    <form action={action} className="flex flex-col items-start gap-1 sm:items-end">
+    <form
+      action={action}
+      className={cn("flex flex-col items-start gap-1", align === "end" && "sm:items-end")}
+    >
       <input type="hidden" name="taskId" value={taskId} />
-      <div className="flex flex-wrap gap-2 sm:justify-end">
+      <div className={cn("flex flex-wrap gap-2", align === "end" && "sm:justify-end")}>
         {done ? (
           <Button
             type="submit"
             name="change"
             value="undo"
-            aria-label={`Not done yet: ${title}`}
+            aria-label={`${undoLabel}: ${title}`}
             variant="quiet"
             size="sm"
             isLoading={pending}
           >
-            Not done yet
+            {undoLabel}
           </Button>
         ) : (
           <Button
             type="submit"
             name="change"
             value="done"
-            aria-label={`Mark as done: ${title}`}
+            aria-label={`${doneLabel}: ${title}`}
             variant="secondary"
             size="sm"
             isLoading={pending}
           >
-            Mark as done
+            {doneLabel}
           </Button>
         )}
         {removable ? (
