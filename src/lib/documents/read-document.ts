@@ -20,9 +20,12 @@ type Client = SupabaseClient<Database>;
 export async function claimForReading(supabase: Client, documentId: string) {
   // The database owns the status: it starts the read only from a state that
   // allows one, the same five minutes (STALE_READ_MS) after a stalled read.
-  const { data } = await supabase.rpc("claim_document_for_reading", {
+  const { data, error } = await supabase.rpc("claim_document_for_reading", {
     target_document: documentId,
   });
+  // The page offers "Read it now" for a document left unread, so this is
+  // recoverable, but it should not go unnoticed.
+  if (error) console.error("Could not start reading a document", error.message);
   return data === true;
 }
 
