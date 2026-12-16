@@ -104,13 +104,13 @@ test.describe("tasks and the timeline", () => {
     await expect(soon.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
 
     await soon
-      .getByRole("button", { name: /Mark as done.*Pay the electricity bill/ })
+      .getByRole("button", { name: /Mark as paid.*Pay the electricity bill/ })
       .click();
     const done = page.getByRole("region", { name: /Done/ });
     await expect(done).toContainText("Pay the electricity bill");
     await expect(page.getByRole("region", { name: /In the next 7 days/ })).toHaveCount(0);
 
-    await done.getByRole("button", { name: /Not done yet/ }).click();
+    await done.getByRole("button", { name: /Not paid yet/ }).click();
     await expect(page.getByRole("region", { name: /In the next 7 days/ })).toBeVisible();
 
     // The task links back to the document it came from.

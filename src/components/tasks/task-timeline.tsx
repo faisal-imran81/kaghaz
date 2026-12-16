@@ -81,6 +81,9 @@ function TaskItem({ task, group }: { task: TimelineTask; group: GroupKey }) {
           title={task.title}
           done={done}
           removable={task.source === "person"}
+          {...(task.amount !== null
+            ? { doneLabel: "Mark as paid", undoLabel: "Not paid yet" }
+            : {})}
         />
       </div>
     </li>
