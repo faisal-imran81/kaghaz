@@ -12,6 +12,10 @@
 --     functions below, which follow the same steps as the app.
 --   * The two columns that track a search for values stay writable, as they
 --     only decide whether a search may start again.
+--
+-- Someone calling these functions by hand can still give their own document
+-- text and values Kaghaz did not read. That only touches their own account,
+-- and every value still has to be checked before it becomes a task.
 
 revoke insert, update on public.documents from authenticated;
 
