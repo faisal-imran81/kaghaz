@@ -29,6 +29,25 @@ export type Database = {
   };
   public: {
     Tables: {
+      calendar_feeds: {
+        Row: {
+          created_at: string;
+          token_hash: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          token_hash: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          token_hash?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       document_pages: {
         Row: {
           confidence: number | null;
@@ -257,6 +276,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      calendar_feed_events: {
+        Args: { feed_token: string };
+        Returns: {
+          amount: number;
+          amount_after: string;
+          document_id: string;
+          due_on: string;
+          issuer: string;
+          reference: string;
+          task_id: string;
+          title: string;
+        }[];
+      };
       claim_document_for_reading: { Args: { target_document: string }; Returns: boolean };
       decide_field: {
         Args: { choice: string; new_value?: string; target_field: string };
@@ -266,6 +298,7 @@ export type Database = {
         Args: { field_key: string; target_document: string };
         Returns: string;
       };
+      make_calendar_feed: { Args: Record<PropertyKey, never>; Returns: string };
       mark_document_read_failed: {
         Args: { reason: string; target_document: string; ticket?: string };
         Returns: undefined;
