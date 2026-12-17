@@ -34,7 +34,8 @@ const MONTHS: Record<string, number> = {
   december: 12,
 };
 
-function monthNumber(name: string) {
+/** "Nov", "november" or "Sept" as 11 or 9; undefined for anything that is not a month. */
+export function monthNumber(name: string) {
   const key = name.toLowerCase();
   return Object.hasOwn(MONTHS, key) ? MONTHS[key] : undefined;
 }
