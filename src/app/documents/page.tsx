@@ -12,11 +12,12 @@ import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/
 import { formatShortDate, parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { SearchForm } from "@/components/documents/search-form";
-import { monthOfPeriod } from "@/lib/documents/compare";
+import { billMonth } from "@/lib/documents/compare";
+import { parseHistory, parseUnits } from "@/lib/documents/extras";
 import { documentTypeLabels, kindLabels, statusLabels } from "@/lib/documents/labels";
 import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
 import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/documents/search";
-import { formatMonth, formatRupees } from "@/lib/format";
+import { formatMonth, formatRupees, toIsoDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Your documents" };
 
@@ -68,7 +69,7 @@ async function DocumentList({ searchParams }: Props) {
     supabase
       .from("documents")
       .select(
-        "id, title, kind, status, created_at, mime_type, size_bytes, detected_type, extracted_fields(key, value, person_choice, person_value)",
+        "id, title, kind, status, created_at, mime_type, size_bytes, detected_type, units, bill_history, extracted_fields(key, value, person_choice, person_value)",
       )
       .order("created_at", { ascending: false }),
     term
@@ -112,21 +113,37 @@ async function DocumentList({ searchParams }: Props) {
     .map((doc) => {
       const value = (key: string) =>
         confirmedValue(doc.extracted_fields.find((field) => field.key === key));
-      const month = monthOfPeriod(value("billing_period"));
+      const amount = wholeRupees(value("amount_due"));
+      const month = billMonth({
+        amount,
+        units: parseUnits(doc.units)?.units ?? null,
+        period: value("billing_period"),
+        history: parseHistory(doc.bill_history),
+      });
       const added = parseDate(doc.created_at);
       return {
         ...doc,
         added,
         month,
         issuer: value("issuer"),
-        amount: wholeRupees(value("amount_due")),
-        // Filed under the year the bill is for, or else the year it was added.
-        year: month ? month.slice(0, 4) : (doc.created_at.slice(0, 4) ?? ""),
+        amount,
+        // Filed under the year the bill is for, or else the year it was
+        // added, in Pakistan.
+        year: month ? month.slice(0, 4) : added ? toIsoDate(added).slice(0, 4) : "",
         match: matches.get(doc.id) ?? null,
       };
     });
 
-  const years = Map.groupBy(shown, (doc) => doc.year);
+  // Newest year first, and the newest bill first within it.
+  const years = [...Map.groupBy(shown, (doc) => doc.year)]
+    .toSorted(([a], [b]) => b.localeCompare(a))
+    .map(
+      ([year, docs]) =>
+        [
+          year,
+          docs.toSorted((a, b) => (b.month ?? "").localeCompare(a.month ?? "")),
+        ] as const,
+    );
   const filtered = term !== null || type !== null;
   const summary = !filtered
     ? null
@@ -153,7 +170,7 @@ async function DocumentList({ searchParams }: Props) {
         </Sheet>
       ) : null}
 
-      {[...years].map(([year, docs]) => (
+      {years.map(([year, docs]) => (
         <section key={year} aria-labelledby={`year-${year}`} className="mt-8">
           <h2 id={`year-${year}`} className="text-h4 text-ink-soft">
             {year}
