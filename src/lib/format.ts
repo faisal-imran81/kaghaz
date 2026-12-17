@@ -73,3 +73,18 @@ export function daysUntil(date: Date, today: Date = new Date()): number {
   const dateNoon = parseDate(toIsoDate(date))!;
   return Math.round((dateNoon.getTime() - todayNoon.getTime()) / DAY_MS);
 }
+
+const monthLong = new Intl.DateTimeFormat("en-PK", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+/** Three letters each, as bills print them: Intl gives "Sept" for September. */
+const MONTHS_SHORT = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+
+/** 2026-11 becomes "November 2026", or "Nov" in short. */
+export function formatMonth(month: string, style: "long" | "short" = "long"): string {
+  const date = new Date(`${month}-15T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return month;
+  return style === "long" ? monthLong.format(date) : MONTHS_SHORT[date.getUTCMonth()]!;
+}

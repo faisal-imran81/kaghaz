@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   daysUntil,
   formatLongDate,
+  formatMonth,
   formatRupees,
   formatShortDate,
   parseDate,
@@ -82,5 +83,14 @@ describe("daysUntil", () => {
   it("uses the Pakistan day even when UTC has not reached it", () => {
     // 00:30 on the 24th in Karachi is still the 23rd in UTC.
     expect(daysUntil(due, new Date("2026-12-23T19:30:00Z"))).toBe(0);
+  });
+});
+
+describe("formatMonth", () => {
+  it("names a month in long and short form", () => {
+    expect(formatMonth("2026-11")).toBe("November 2026");
+    expect(formatMonth("2026-01", "short")).toBe("Jan");
+    expect(formatMonth("2026-09", "short")).toBe("Sep");
+    expect(formatMonth("nonsense")).toBe("nonsense");
   });
 });
