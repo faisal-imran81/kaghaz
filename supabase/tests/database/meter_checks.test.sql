@@ -42,9 +42,9 @@ select throws_ok(
 
 select throws_ok(
   $$insert into public.meter_checks (document_id, reading, read_on)
-    values ('a1000000-0000-4000-8000-000000000001', 10900, current_date + 3)$$,
+    values ('a1000000-0000-4000-8000-000000000001', 10900, '2020-01-01')$$,
   '42501', null,
-  'A reading cannot be dated in the future'
+  'A reading cannot be given its own day'
 );
 
 select throws_ok(

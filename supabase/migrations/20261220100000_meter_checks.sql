@@ -11,7 +11,8 @@ create table public.meter_checks (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   document_id uuid not null references public.documents (id) on delete cascade,
   reading integer not null check (reading between 0 and 9999999),
-  read_on date not null,
+  -- Always the day it was recorded, in Pakistan: never given by the caller.
+  read_on date not null default (now() at time zone 'Asia/Karachi')::date,
   created_at timestamptz not null default now(),
   unique (document_id, read_on)
 );
@@ -23,8 +24,9 @@ comment on table public.meter_checks is
 
 revoke all on public.meter_checks from anon, authenticated;
 grant select, delete on public.meter_checks to authenticated;
--- Writing goes through record_meter_check(), which sets the day itself.
-grant insert (document_id, reading, read_on), update (reading)
+-- The day is not among the columns a person may write, so it is always the
+-- default. record_meter_check() is the one way the app writes.
+grant insert (document_id, reading), update (reading)
   on public.meter_checks to authenticated;
 
 alter table public.meter_checks enable row level security;
@@ -37,7 +39,6 @@ create policy "Users add meter checks to their own bills"
   on public.meter_checks for insert to authenticated
   with check (
     (select auth.uid()) = user_id
-    and read_on <= (now() at time zone 'Asia/Karachi')::date
     and exists (
       select 1 from public.documents d
       where d.id = document_id and d.user_id = (select auth.uid())
@@ -62,8 +63,8 @@ volatile
 security invoker
 set search_path = ''
 as $$
-  insert into public.meter_checks (document_id, reading, read_on)
-    values (target_document, reading, (now() at time zone 'Asia/Karachi')::date)
+  insert into public.meter_checks (document_id, reading)
+    values (target_document, reading)
     on conflict (document_id, read_on) do update set reading = excluded.reading
     returning *;
 $$;

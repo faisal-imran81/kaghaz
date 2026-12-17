@@ -249,7 +249,7 @@ export type Database = {
           created_at?: string;
           document_id: string;
           id?: string;
-          read_on: string;
+          read_on?: string;
           reading: number;
           user_id?: string;
         };
