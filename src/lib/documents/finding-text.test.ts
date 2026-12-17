@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { findingDetail, findingTitle, isClearError } from "./finding-text";
+
+describe("finding text", () => {
+  it("names each check and explains it with its figures", () => {
+    const long = {
+      kind: "long_period" as const,
+      days: 38,
+      from: "2026-10-08",
+      to: "2026-11-15",
+      units: 230,
+      fairUnits: 182,
+      pushedOver: true,
+    };
+    expect(findingTitle(long)).toBe("This bill covers 38 days");
+    expect(findingDetail(long)).toContain(
+      "Over 30 days this bill would be about 182 units, under 200",
+    );
+    expect(isClearError(long)).toBe(true);
+
+    const jump = {
+      kind: "usage_jump" as const,
+      units: 312,
+      usual: 150,
+      against: "usual" as const,
+    };
+    expect(findingTitle(jump)).toBe("Far more units than usual");
+    expect(isClearError(jump)).toBe(false);
+
+    expect(
+      findingDetail({
+        kind: "units_mismatch",
+        billed: 2400,
+        fromReadings: 2000,
+        previous: 1045,
+        present: 1095,
+        multiplier: 40,
+      }),
+    ).toBe(
+      "The present reading minus the previous one, times 40, is 2,000 units, but the bill charges for 2,400 units.",
+    );
+  });
+});
