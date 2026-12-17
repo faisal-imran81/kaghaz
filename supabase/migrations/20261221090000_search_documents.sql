@@ -61,13 +61,19 @@ as $$
 
     union all
 
+    -- The words with about sixty letters either side, and an ellipsis on
+    -- each side where the page goes on.
     select p.document_id, 3, 'page', null, p.page_number,
-      substr(
-        p.text,
-        greatest(1, strpos(lower(p.text), lower(term.words)) - 60),
-        char_length(term.words) + 120
-      )
-    from public.document_pages p, term
+      case when around.start > 1 then '…' else '' end
+        || substr(p.text, around.start, around.length)
+        || case when around.start + around.length <= char_length(p.text) then '…' else '' end
+    from public.document_pages p
+    cross join term
+    cross join lateral (
+      select
+        greatest(1, strpos(lower(p.text), lower(term.words)) - 60) as start,
+        char_length(term.words) + 120 as length
+    ) around
     where lower(p.text) like term.pattern
   )
   select distinct on (m.document_id)
