@@ -70,6 +70,11 @@ const isJump = (units: number, usual: number) =>
   units >= usual * 1.5 && units - usual >= 100;
 
 export function checkBill(input: {
+  /**
+   * Gas is billed in HM3 or MMBTU converted from the readings, and has no
+   * 200-unit line, so the unit sums are for electricity only.
+   */
+  electricity: boolean;
   month: string | null;
   units: number | null;
   meter: MeterEntry | null;
@@ -77,11 +82,11 @@ export function checkBill(input: {
   charges: ChargeEntry[];
   earlier: EarlierBill | null;
 }): Finding[] {
-  const { month, units, meter, history, charges, earlier } = input;
+  const { electricity, month, units, meter, history, charges, earlier } = input;
   const findings: Finding[] = [];
 
   const readings = meter?.readings;
-  if (readings && units !== null) {
+  if (electricity && readings && units !== null) {
     const fromReadings =
       (readings.present - readings.previous) * (readings.multiplier ?? 1);
     if (Math.abs(fromReadings - units) > 1) {
@@ -111,6 +116,7 @@ export function checkBill(input: {
         units,
         fairUnits,
         pushedOver:
+          electricity &&
           units !== null &&
           fairUnits !== null &&
           units > PROTECTED_LIMIT &&
@@ -124,7 +130,7 @@ export function checkBill(input: {
     const others = history
       .filter((row) => row.month < month && row.units !== null)
       .map((row) => row.units!);
-    if (lastYear) {
+    if (lastYear !== undefined && lastYear !== null) {
       if (isJump(units, lastYear)) {
         findings.push({
           kind: "usage_jump",

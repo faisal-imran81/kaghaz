@@ -335,7 +335,15 @@ async function BillExtras({
       : null;
 
   const findings = isMetered
-    ? checkBill({ month, units, meter, history, charges, earlier })
+    ? checkBill({
+        electricity: isElectricity,
+        month,
+        units,
+        meter,
+        history,
+        charges,
+        earlier,
+      })
     : [];
   const from = meter?.previousReadOn?.date ?? earlier?.readOn ?? null;
 
@@ -378,7 +386,7 @@ async function BillExtras({
         <BillChecks
           findings={findings}
           checked={checkedLines({
-            readings,
+            readings: isElectricity ? readings : null,
             units,
             days: readOn && from ? daysBetween(from, readOn) : null,
           })}

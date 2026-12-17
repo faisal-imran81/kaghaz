@@ -37,6 +37,7 @@ const arrears = (amount: number): ChargeEntry => ({
 });
 
 const base = {
+  electricity: true,
   month: "2026-11",
   units: 312,
   meter: meter(),
@@ -75,6 +76,15 @@ describe("checkBill", () => {
       },
     });
     expect(checkBill({ ...base, units: 200, meter: mf })).toEqual([]);
+  });
+
+  it("leaves the unit sums out for gas, which is billed in converted units", () => {
+    const long = meter({
+      previousReadOn: { date: "2026-10-08", page: 1, line: 2, quote: "" },
+    });
+    expect(checkBill({ ...base, electricity: false, units: 230, meter: long })).toEqual([
+      expect.objectContaining({ kind: "long_period", pushedOver: false }),
+    ]);
   });
 
   it("finds a period over 31 days, and whether it pushed the bill over 200", () => {
