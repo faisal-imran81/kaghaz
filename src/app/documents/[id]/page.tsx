@@ -5,7 +5,13 @@ import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
 import { DocumentLoading } from "@/components/app/page-loading";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
 import { DocumentNotes, parseNotes } from "@/components/documents/document-notes";
-import { FoundValues, type FoundField } from "@/components/documents/found-values";
+import { BillCharges } from "@/components/documents/bill-charges";
+import { BillComparison } from "@/components/documents/bill-comparison";
+import {
+  finalValue,
+  FoundValues,
+  type FoundField,
+} from "@/components/documents/found-values";
 import { InSimpleWords } from "@/components/documents/in-simple-words";
 import { PayPanel } from "@/components/documents/pay-panel";
 import { RefreshWhileWorking } from "@/components/documents/refresh-while-working";
@@ -24,7 +30,9 @@ import {
   UNSURE_BELOW,
 } from "@/lib/documents/labels";
 import { parseLines } from "@/lib/documents/lines";
-import { paymentFrom } from "@/lib/documents/payment";
+import { compareBill } from "@/lib/documents/compare";
+import { parseCharges, parseHistory, parseUnits } from "@/lib/documents/extras";
+import { paymentFrom, wholeRupees } from "@/lib/documents/payment";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
 import { MAX_PAGES } from "@/lib/extraction/read";
@@ -71,7 +79,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes",
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges",
     )
     .eq("id", id)
     .maybeSingle();
@@ -197,6 +205,12 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             documentType={document.detected_type}
             confirmed={document.status === "confirmed"}
           />
+          <BillExtras
+            fields={fields as FoundField[]}
+            units={document.units}
+            history={document.bill_history}
+            charges={document.charges}
+          />
           <DocumentNotes notes={parseNotes(document.notes)} />
         </>
       ) : null}
@@ -241,6 +255,37 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
           }
         />
       ) : null}
+    </>
+  );
+}
+
+/** How this bill compares with earlier months, and what its total is made of. */
+function BillExtras({
+  fields,
+  units,
+  history,
+  charges,
+}: {
+  fields: FoundField[];
+  units: unknown;
+  history: unknown;
+  charges: unknown;
+}) {
+  const value = (key: string) => {
+    const field = fields.find((f) => f.key === key);
+    return field ? finalValue(field) : null;
+  };
+  const amount = wholeRupees(value("amount_due"));
+  const comparison = compareBill({
+    amount,
+    units: parseUnits(units)?.units ?? null,
+    period: value("billing_period"),
+    history: parseHistory(history),
+  });
+  return (
+    <>
+      {comparison ? <BillComparison comparison={comparison} /> : null}
+      <BillCharges charges={parseCharges(charges)} amountDue={amount} />
     </>
   );
 }
