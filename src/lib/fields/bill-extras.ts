@@ -44,7 +44,7 @@ const MAX_LABEL = 60;
 const MAX_RUPEES = 9_999_999;
 const MAX_UNITS = 99_999;
 
-function lineAt(pages: SourcePage[], page: number, line: number) {
+export function lineAt(pages: SourcePage[], page: number, line: number) {
   const text = pages.find((p) => p.pageNumber === page)?.lines[line - 1]?.text;
   return text && text.trim() ? text : null;
 }
