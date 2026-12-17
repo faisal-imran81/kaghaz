@@ -361,6 +361,9 @@ async function BillExtras({
         .from("meter_checks")
         .select("id, reading, read_on")
         .eq("document_id", documentId)
+        // A bill read again may have a higher present reading; older checks
+        // below it no longer mean anything.
+        .gte("reading", readings!.present)
         .order("read_on", { ascending: false })
     : { data: null };
 
