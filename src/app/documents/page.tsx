@@ -11,11 +11,20 @@ import { TextLink } from "@/components/ui/text-link";
 import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/files";
 import { formatShortDate, parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { kindLabels, statusLabels } from "@/lib/documents/labels";
+import { SearchForm } from "@/components/documents/search-form";
+import { monthOfPeriod } from "@/lib/documents/compare";
+import { documentTypeLabels, kindLabels, statusLabels } from "@/lib/documents/labels";
+import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
+import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/documents/search";
+import { formatMonth, formatRupees } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Your documents" };
 
-export default function DocumentsPage() {
+type Props = {
+  searchParams: Promise<{ q?: string | string[]; type?: string | string[] }>;
+};
+
+export default function DocumentsPage({ searchParams }: Props) {
   return (
     <>
       <Suspense fallback={<AppHeaderFallback />}>
@@ -28,7 +37,7 @@ export default function DocumentsPage() {
             <ButtonLink href="/documents/new">Upload a document</ButtonLink>
           </div>
           <Suspense fallback={<DocumentListLoading />}>
-            <DocumentList />
+            <DocumentList searchParams={searchParams} />
           </Suspense>
         </Container>
       </main>
@@ -36,20 +45,38 @@ export default function DocumentsPage() {
   );
 }
 
-async function DocumentList() {
+type Match = {
+  matched_in: string;
+  field_key: string | null;
+  page_number: number | null;
+  snippet: string;
+};
+
+async function DocumentList({ searchParams }: Props) {
   const supabase = await createClient();
 
   // The proxy already sends signed-out visitors away; this is the real check.
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login?next=/documents");
 
-  // Row level security returns only this user's rows; no filter needed here.
-  const { data: documents, error } = await supabase
-    .from("documents")
-    .select("id, title, kind, status, created_at, mime_type, size_bytes")
-    .order("created_at", { ascending: false });
+  const params = await searchParams;
+  const term = searchTerm(params.q);
+  const type = typeof params.type === "string" && params.type ? params.type : null;
 
-  if (error) {
+  // Row level security returns only this user's rows; no filter needed here.
+  const [{ data: documents, error }, search] = await Promise.all([
+    supabase
+      .from("documents")
+      .select(
+        "id, title, kind, status, created_at, mime_type, size_bytes, detected_type, extracted_fields(key, value, person_choice, person_value)",
+      )
+      .order("created_at", { ascending: false }),
+    term
+      ? supabase.rpc("search_documents", { query: term })
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+
+  if (error || search.error) {
     return <LoadError title="Your documents could not be loaded" className="mt-8" />;
   }
 
@@ -68,47 +95,146 @@ async function DocumentList() {
     );
   }
 
+  const matches = new Map<string, Match>(
+    (search.data ?? []).map((match) => [match.document_id, match]),
+  );
+  const types = [
+    ...new Set(
+      documents.flatMap((doc) => (doc.detected_type ? [doc.detected_type] : [])),
+    ),
+  ].toSorted((a, b) =>
+    (documentTypeLabels[a] ?? a).localeCompare(documentTypeLabels[b] ?? b),
+  );
+
+  const shown = documents
+    .filter((doc) => !term || matches.has(doc.id))
+    .filter((doc) => !type || doc.detected_type === type)
+    .map((doc) => {
+      const value = (key: string) =>
+        confirmedValue(doc.extracted_fields.find((field) => field.key === key));
+      const month = monthOfPeriod(value("billing_period"));
+      const added = parseDate(doc.created_at);
+      return {
+        ...doc,
+        added,
+        month,
+        issuer: value("issuer"),
+        amount: wholeRupees(value("amount_due")),
+        // Filed under the year the bill is for, or else the year it was added.
+        year: month ? month.slice(0, 4) : (doc.created_at.slice(0, 4) ?? ""),
+        match: matches.get(doc.id) ?? null,
+      };
+    });
+
+  const years = Map.groupBy(shown, (doc) => doc.year);
+  const filtered = term !== null || type !== null;
+  const summary = !filtered
+    ? null
+    : shown.length === 0
+      ? "Nothing matches."
+      : `${shown.length} ${shown.length === 1 ? "document matches" : "documents match"}.`;
+
   return (
-    <ul className="mt-8 grid gap-3" aria-label="Documents">
-      {documents.map((doc) => {
-        const added = parseDate(doc.created_at);
-        return (
-          <li key={doc.id}>
-            <Sheet className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <div>
-                <p className="font-serif text-lead">
-                  <TextLink
-                    href={`/documents/${doc.id}`}
-                    className="no-underline hover:underline"
-                  >
-                    {doc.title}
-                  </TextLink>
-                </p>
-                <p className="text-small text-ink-soft">{kindLabels[doc.kind]}</p>
-              </div>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
-                <p>
-                  {statusLabels[doc.status]}
-                  {added ? `, added ${formatShortDate(added)}` : null}
-                </p>
-                {doc.mime_type && doc.size_bytes ? (
-                  <TextLink
-                    href={`/documents/${doc.id}/file`}
-                    prefetch={false}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    Open file (
-                    {ACCEPTED_TYPES[doc.mime_type as AcceptedType]?.label ?? "file"},{" "}
-                    {formatBytes(doc.size_bytes)})
-                    <span className="sr-only">, {doc.title}, opens in a new tab</span>
-                  </TextLink>
-                ) : null}
-              </div>
-            </Sheet>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <SearchForm term={term} type={type} types={types} />
+      <p role="status" className="mt-4 text-small text-ink-soft empty:hidden">
+        {summary}
+      </p>
+
+      {filtered && shown.length === 0 ? (
+        <Sheet className="mt-4 max-w-reading">
+          <h2 className="text-h4">
+            {term ? <>No document has &ldquo;{term}&rdquo; in it</> : "None of this kind"}
+          </h2>
+          <p className="mt-2 text-ink-soft">
+            Try fewer words, part of the reference number, or the company&apos;s short
+            name, such as LESCO.
+          </p>
+        </Sheet>
+      ) : null}
+
+      {[...years].map(([year, docs]) => (
+        <section key={year} aria-labelledby={`year-${year}`} className="mt-8">
+          <h2 id={`year-${year}`} className="text-h4 text-ink-soft">
+            {year}
+          </h2>
+          <ul className="mt-3 grid gap-3" aria-label={`Documents from ${year}`}>
+            {docs.map((doc) => (
+              <li key={doc.id}>
+                <Sheet className="grid gap-y-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <p className="font-serif text-lead">
+                      <TextLink
+                        href={`/documents/${doc.id}`}
+                        className="no-underline hover:underline"
+                      >
+                        {doc.title}
+                      </TextLink>
+                    </p>
+                    {doc.amount !== null ? (
+                      <p className="figures">{formatRupees(doc.amount)}</p>
+                    ) : null}
+                  </div>
+                  <p className="text-small text-ink-soft">
+                    {[
+                      doc.detected_type
+                        ? documentTypeLabels[doc.detected_type]
+                        : kindLabels[doc.kind],
+                      doc.issuer,
+                      doc.month ? formatMonth(doc.month) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                  {doc.match && term ? <MatchLine match={doc.match} term={term} /> : null}
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
+                    <p>
+                      {statusLabels[doc.status]}
+                      {doc.added ? `, added ${formatShortDate(doc.added)}` : null}
+                    </p>
+                    {doc.mime_type && doc.size_bytes ? (
+                      <TextLink
+                        href={`/documents/${doc.id}/file`}
+                        prefetch={false}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Open file (
+                        {ACCEPTED_TYPES[doc.mime_type as AcceptedType]?.label ?? "file"},{" "}
+                        {formatBytes(doc.size_bytes)})
+                        <span className="sr-only">, {doc.title}, opens in a new tab</span>
+                      </TextLink>
+                    ) : null}
+                  </div>
+                </Sheet>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+const SHOWN = ["issuer", "billing_period", "amount_due"];
+
+/** Where the words were found, with them marked as with a highlighter. */
+function MatchLine({ match, term }: { match: Match; term: string }) {
+  // The title and these values are already on the result.
+  if (match.matched_in === "title" || SHOWN.includes(match.field_key ?? "")) return null;
+  const text = match.matched_in === "page" ? tidySnippet(match.snippet) : match.snippet;
+  return (
+    <p className="mt-1 border-l-2 border-rule pl-3 text-small">
+      <span className="text-ink-soft">{matchedWhere(match)}: </span>
+      {highlight(text, term).map((part, index) =>
+        part.match ? (
+          <mark key={index} className="rounded-xs bg-marker-review px-0.5 text-ink">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </p>
   );
 }
