@@ -73,6 +73,7 @@ function answer(lines: Line[]) {
         : null;
     }),
     amount_after_due_date: find(lines, /PAYABLE AFTER DUE DATE\D*([\d,]+)/i, digits),
+    ...billExtras(lines),
     notes: lines.flatMap((l) => {
       if (/BANK/i.test(l.text))
         return [
@@ -91,6 +92,53 @@ function answer(lines: Line[]) {
           },
         ];
       return [];
+    }),
+  };
+}
+
+const CHARGE_KINDS: [RegExp, string][] = [
+  [/^COST OF ELECTRICITY/i, "energy"],
+  [/^F\.P\.A/i, "fuel_adjustment"],
+  [/^ARREARS/i, "arrears"],
+  [/^GST/i, "sales_tax"],
+  [/^TV FEE/i, "tv_fee"],
+];
+
+/** The history table ("NOV 26 210 6,310"), units and charges, as a real answer gives them. */
+function billExtras(lines: Line[]) {
+  const units = lines.find((l) => /^UNITS CONSUMED (\d+)$/i.test(l.text));
+  return {
+    units_used: units ? Number(units.text.split(" ").at(-1)) : null,
+    units_line: units ? { page: units.page, line: units.line } : null,
+    history: lines.flatMap((l) => {
+      const m = /^([A-Z]{3}) (\d{2}) (\d+) ([\d,]+)$/.exec(l.text);
+      const month = m ? MONTHS.indexOf(m[1]!) + 1 : 0;
+      return m && month
+        ? [
+            {
+              month: `20${m[2]}-${String(month).padStart(2, "0")}`,
+              units: Number(m[3]),
+              amount: Number(m[4]!.replace(/,/g, "")),
+              page: l.page,
+              line: l.line,
+            },
+          ]
+        : [];
+    }),
+    charges: lines.flatMap((l) => {
+      const kind = CHARGE_KINDS.find(([pattern]) => pattern.test(l.text))?.[1];
+      const m = /^(.*?) ([\d,]+)$/.exec(l.text);
+      return kind && m
+        ? [
+            {
+              kind,
+              label: m[1],
+              amount: Number(m[2]!.replace(/,/g, "")),
+              page: l.page,
+              line: l.line,
+            },
+          ]
+        : [];
     }),
   };
 }

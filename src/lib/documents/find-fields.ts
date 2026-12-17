@@ -2,6 +2,13 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FindError, findWithAi, type FindErrorReason } from "@/lib/fields/find-with-ai";
 import { toFieldRows, type SourcePage } from "@/lib/fields/normalize";
+import {
+  checkCharges,
+  checkHistory,
+  checkUnits,
+  withoutFutureLateFee,
+} from "@/lib/fields/bill-extras";
+import { wholeRupees } from "./payment";
 import { checkNotes } from "@/lib/fields/notes";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { STALE_READ_MS } from "./labels";
@@ -60,12 +67,24 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
         })),
       );
 
+      const fieldRows = toFieldRows(extraction, pages);
+      // The checked, cleaned amounts: the model may write "8,450" or "8450.00".
+      const found = (key: string) =>
+        wholeRupees(fieldRows.find((row) => row.key === key)?.value ?? null);
+
       const { error: saveError } = await supabase.rpc("save_document_fields", {
         target_document: documentId,
         ticket,
         document_type: extraction.document_type,
-        fields: toFieldRows(extraction, pages) as unknown as Json,
+        fields: fieldRows as unknown as Json,
         notes: checkNotes(extraction.notes, pages) as unknown as Json,
+        units: checkUnits(extraction.units_used, extraction.units_line, pages) as Json,
+        bill_history: checkHistory(extraction.history, pages) as unknown as Json,
+        charges: withoutFutureLateFee(
+          checkCharges(extraction.charges, pages),
+          found("amount_due"),
+          found("amount_after_due_date"),
+        ) as unknown as Json,
       });
       if (saveError) throw saveError;
     } catch (error) {
