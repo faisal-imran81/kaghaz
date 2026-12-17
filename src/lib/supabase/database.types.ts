@@ -95,6 +95,8 @@ export type Database = {
       };
       documents: {
         Row: {
+          bill_history: NonNullable<Json>;
+          charges: NonNullable<Json>;
           created_at: string;
           detected_type: string | null;
           fields_error: string | null;
@@ -111,11 +113,14 @@ export type Database = {
           status: Database["public"]["Enums"]["document_status"];
           storage_path: string | null;
           title: string;
+          units: Json | null;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          bill_history?: NonNullable<Json>;
+          charges?: NonNullable<Json>;
           created_at?: string;
           detected_type?: string | null;
           fields_error?: string | null;
@@ -132,10 +137,13 @@ export type Database = {
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title: string;
+          units?: Json | null;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
+          bill_history?: NonNullable<Json>;
+          charges?: NonNullable<Json>;
           created_at?: string;
           detected_type?: string | null;
           fields_error?: string | null;
@@ -152,6 +160,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title?: string;
+          units?: Json | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -316,11 +325,14 @@ export type Database = {
       remove_receipt: { Args: { target_task: string }; Returns: string };
       save_document_fields: {
         Args: {
+          bill_history?: Json;
+          charges?: Json;
           document_type: string;
           fields: Json;
           notes?: Json;
           target_document: string;
           ticket: string;
+          units?: Json;
         };
         Returns: boolean;
       };
