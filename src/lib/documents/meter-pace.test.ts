@@ -36,6 +36,15 @@ describe("meterPace", () => {
     });
   });
 
+  it("gives no daily figure under one unit a day", () => {
+    expect(meterPace({ ...bill, reading: 10957, today: "2026-12-05" })).toMatchObject({
+      used: 195,
+      room: 5,
+      daysLeft: 10,
+      perDayToStay: null,
+    });
+  });
+
   it("uses the multiplying factor", () => {
     expect(
       meterPace({

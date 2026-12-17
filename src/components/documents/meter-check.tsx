@@ -118,6 +118,12 @@ function PaceResult({ pace, takenToday }: { pace: Pace; takenToday: boolean }) {
           ? ` About ${units(pace.projected)} by the next reading, around ${formatLongDate(parseDate(pace.nextReadOn)!)}.`
           : ""}
       </p>
+      {pace.state !== "over" && pace.perDayToStay === null && pace.daysLeft > 0 ? (
+        <p className="mt-1 text-ink-soft">
+          Only {units(pace.room)} {pace.room === 1 ? "is" : "are"} left under{" "}
+          {PROTECTED_LIMIT} for the {pace.daysLeft} days to the next reading.
+        </p>
+      ) : null}
       {pace.state !== "over" && pace.perDayToStay !== null ? (
         <p className="mt-1 text-ink-soft">
           To stay at {PROTECTED_LIMIT} or under, keep to {units(pace.perDayToStay)} a day

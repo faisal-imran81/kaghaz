@@ -24,7 +24,7 @@ export type Pace = {
   projected: number | null;
   /** Units left under the line, which may be negative. */
   room: number;
-  /** Units a day that keep the month at the line; null when no days are left. */
+  /** Units a day that keep the month at the line; null when no days are left or under one a day. */
   perDayToStay: number | null;
   state: "over" | "heading_over" | "on_track";
 };
@@ -59,7 +59,9 @@ export function meterPace(input: {
   const daysLeft = Math.max(0, daysBetween(today, nextReadOn));
   const projected = days === 0 ? null : Math.round(used + (used / days) * daysLeft);
   const room = limit - used;
-  const perDayToStay = daysLeft > 0 && room > 0 ? Math.floor(room / daysLeft) : null;
+  // Below one a day, a daily figure says nothing; the room left says it better.
+  const perDay = daysLeft > 0 && room > 0 ? Math.floor(room / daysLeft) : 0;
+  const perDayToStay = perDay > 0 ? perDay : null;
 
   const state =
     used > limit
