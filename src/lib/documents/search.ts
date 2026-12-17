@@ -14,7 +14,7 @@ export type SnippetPart = { text: string; match: boolean };
  * reference typed without spaces is marked digit by digit across them.
  */
 export function highlight(snippet: string, term: string): SnippetPart[] {
-  const digits = /^[\d -]+$/.test(term) ? term.replace(/\D/g, "") : "";
+  const digits = /^\d[\d -]*$/.test(term) ? term.replace(/\D/g, "") : "";
   const pattern =
     digits.length >= 4
       ? new RegExp(digits.split("").join("[\\s-]*"), "g")
@@ -35,12 +35,16 @@ export function highlight(snippet: string, term: string): SnippetPart[] {
 
 /**
  * A page snippet with its line breaks folded into spaces. Where the database
- * cut it mid-page, marked with an ellipsis, the cut word is dropped.
+ * cut it mid-page, marked with an ellipsis, the cut word is dropped, unless
+ * the searched words are in it.
  */
-export function tidySnippet(snippet: string) {
+export function tidySnippet(snippet: string, term: string) {
   let text = snippet.replace(/\s+/g, " ").trim();
-  if (text.startsWith("…")) text = `…${text.slice(1).replace(/^\S*\s/, "")}`;
-  if (text.endsWith("…")) text = `${text.slice(0, -1).replace(/\s\S*$/, "")}…`;
+  const keeps = (word: string) => word.toLowerCase().includes(term.toLowerCase());
+  const first = /^…(\S*\s)/.exec(text);
+  if (first && !keeps(first[1]!)) text = `…${text.slice(first[0].length)}`;
+  const last = /(\s\S*)…$/.exec(text);
+  if (last && !keeps(last[1]!)) text = `${text.slice(0, -last[0].length)}…`;
   return text;
 }
 
