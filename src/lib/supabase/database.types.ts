@@ -235,6 +235,42 @@ export type Database = {
           },
         ];
       };
+      meter_checks: {
+        Row: {
+          created_at: string;
+          document_id: string;
+          id: string;
+          read_on: string;
+          reading: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          document_id: string;
+          id?: string;
+          read_on: string;
+          reading: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          document_id?: string;
+          id?: string;
+          read_on?: string;
+          reading?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meter_checks_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       tasks: {
         Row: {
           amount: number | null;
@@ -324,6 +360,23 @@ export type Database = {
       mark_document_read_failed: {
         Args: { reason: string; target_document: string; ticket?: string };
         Returns: undefined;
+      };
+      record_meter_check: {
+        Args: { reading: number; target_document: string };
+        Returns: {
+          created_at: string;
+          document_id: string;
+          id: string;
+          read_on: string;
+          reading: number;
+          user_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "meter_checks";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       remove_receipt: { Args: { target_task: string }; Returns: string };
       save_document_fields: {
