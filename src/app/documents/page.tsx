@@ -239,7 +239,7 @@ const SHOWN = ["issuer", "billing_period", "amount_due"];
 function MatchLine({ match, term }: { match: Match; term: string }) {
   // The title and these values are already on the result.
   if (match.matched_in === "title" || SHOWN.includes(match.field_key ?? "")) return null;
-  const text = match.matched_in === "page" ? tidySnippet(match.snippet) : match.snippet;
+  const text = match.matched_in === "page" ? tidySnippet(match.snippet, term) : match.snippet;
   return (
     <p className="mt-1 border-l-2 border-rule pl-3 text-small">
       <span className="text-ink-soft">{matchedWhere(match)}: </span>
