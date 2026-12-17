@@ -150,3 +150,17 @@ export function percentChange(now: number, before: number) {
   if (before <= 0) return null;
   return Math.round(((now - before) / before) * 100);
 }
+
+/**
+ * The month a bill is for: from its period, or else worked out from its own
+ * history table. Every page that files a bill by month uses this, so a bill
+ * sits in the same month everywhere.
+ */
+export function billMonth(input: {
+  amount: number | null;
+  units: number | null;
+  period: string | null;
+  history: HistoryEntry[];
+}): string | null {
+  return compareBill(input)?.month ?? monthOfPeriod(input.period);
+}
