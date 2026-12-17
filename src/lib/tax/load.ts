@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { compareBill, monthOfPeriod } from "@/lib/documents/compare";
+import { billMonth } from "@/lib/documents/compare";
 import { parseCharges, parseHistory, parseUnits } from "@/lib/documents/extras";
 import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
 import type { Database } from "@/lib/supabase/database.types";
@@ -26,14 +26,12 @@ export async function loadTaxBills(
     const value = (key: string) =>
       confirmedValue(document.extracted_fields.find((field) => field.key === key));
     const amount = wholeRupees(value("amount_due"));
-    const period = value("billing_period");
-    const month =
-      compareBill({
-        amount,
-        units: parseUnits(document.units)?.units ?? null,
-        period,
-        history: parseHistory(document.bill_history),
-      })?.month ?? monthOfPeriod(period);
+    const month = billMonth({
+      amount,
+      units: parseUnits(document.units)?.units ?? null,
+      period: value("billing_period"),
+      history: parseHistory(document.bill_history),
+    });
     const taxLines = parseCharges(document.charges).filter(
       (charge) => charge.kind === "income_tax",
     );
