@@ -402,6 +402,16 @@ export type Database = {
         };
         Returns: string;
       };
+      search_documents: {
+        Args: { query: string };
+        Returns: {
+          document_id: string;
+          field_key: string;
+          matched_in: string;
+          page_number: number;
+          snippet: string;
+        }[];
+      };
       sync_document_task: { Args: { target_document: string }; Returns: undefined };
       task_title: {
         Args: { document_title: string; document_type: string };
