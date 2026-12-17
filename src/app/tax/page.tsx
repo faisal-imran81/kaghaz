@@ -157,8 +157,12 @@ async function Statement({ searchParams }: Props) {
               ) : null}
             </Sheet>
 
-            {statement.connections.map((connection) => (
-              <ConnectionTable key={connection.key} connection={connection} />
+            {statement.connections.map((connection, index) => (
+              <ConnectionTable
+                key={connection.key}
+                connection={connection}
+                headingId={`connection-${index + 1}`}
+              />
             ))}
           </>
         )}
@@ -213,10 +217,15 @@ async function Statement({ searchParams }: Props) {
   );
 }
 
-function ConnectionTable({ connection }: { connection: Connection }) {
+function ConnectionTable({
+  connection,
+  headingId,
+}: {
+  connection: Connection;
+  headingId: string;
+}) {
   const kind = documentTypeLabels[connection.documentType ?? "other"] ?? "Bill";
   const name = [connection.issuer, kind.toLowerCase()].filter(Boolean).join(" ");
-  const headingId = `connection-${connection.key.replace(/[^a-z0-9]/gi, "-")}`;
 
   return (
     <section aria-labelledby={headingId} className="mt-10 break-inside-avoid">
