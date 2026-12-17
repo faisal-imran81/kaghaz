@@ -34,6 +34,9 @@ const answer = (overrides: Partial<Extraction> = {}): Extraction => ({
   notes: [],
   units_used: null,
   units_line: null,
+  readings: null,
+  reading_date: null,
+  previous_reading_date: null,
   history: [],
   charges: [],
   ...overrides,
@@ -246,6 +249,9 @@ describe("ExtractionSchema", () => {
       "notes",
       "units_used",
       "units_line",
+      "readings",
+      "reading_date",
+      "previous_reading_date",
       "history",
       "charges",
     ]);
@@ -259,6 +265,12 @@ describe("ExtractionSchema", () => {
     });
     expect(JSON.stringify(schema.properties.units_line)).toContain(
       '"additionalProperties":false',
+    );
+    expect(JSON.stringify(schema.properties.readings)).toContain(
+      '"required":["previous","present","multiplier","page","line"]',
+    );
+    expect(JSON.stringify(schema.properties.reading_date)).toContain(
+      '"required":["date","page","line"]',
     );
     expect(schema.properties.notes?.items).toMatchObject({
       additionalProperties: false,

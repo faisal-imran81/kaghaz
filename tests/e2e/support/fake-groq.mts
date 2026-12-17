@@ -110,6 +110,9 @@ function billExtras(lines: Line[]) {
   return {
     units_used: units ? Number(units.text.split(" ").at(-1)) : null,
     units_line: units ? { page: units.page, line: units.line } : null,
+    readings: null,
+    reading_date: null,
+    previous_reading_date: null,
     history: lines.flatMap((l) => {
       const m = /^([A-Z]{3}) (\d{2}) (\d+) ([\d,]+)$/.exec(l.text);
       const month = m ? MONTHS.indexOf(m[1]!) + 1 : 0;

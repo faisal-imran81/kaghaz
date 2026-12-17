@@ -148,6 +148,28 @@ const Charge = z.object({
 
 export type Charge = z.infer<typeof Charge>;
 
+const Readings = z.object({
+  previous: z.number().int().describe("The previous meter reading, as printed."),
+  present: z.number().int().describe("The present meter reading, as printed."),
+  multiplier: z
+    .number()
+    .int()
+    .nullable()
+    .describe("The multiplying factor (M.F.) printed with the readings. Null if none."),
+  page: z.number().int().describe("Page number of the line with both readings."),
+  line: z.number().int().describe("Line number of the line with both readings."),
+});
+
+export type Readings = z.infer<typeof Readings>;
+
+const DatedLine = z.object({
+  date: z.string().describe("YYYY-MM-DD."),
+  page: z.number().int(),
+  line: z.number().int(),
+});
+
+export type DatedLine = z.infer<typeof DatedLine>;
+
 export const ExtractionSchema = z.object({
   document_type: z.enum(DOCUMENT_TYPES),
   ...(Object.fromEntries(FIELD_KEYS.map((key) => [key, FoundValue])) as Record<
@@ -170,6 +192,15 @@ export const ExtractionSchema = z.object({
     .object({ page: z.number().int(), line: z.number().int() })
     .nullable()
     .describe("Where units_used is written. Null when units_used is null."),
+  readings: Readings.nullable().describe(
+    "The meter's previous and present readings for this bill. Null if not printed on one line, or if the bill has more than one meter or separate peak and off-peak readings.",
+  ),
+  reading_date: DatedLine.nullable().describe(
+    "The date the present reading was taken. Null if not printed.",
+  ),
+  previous_reading_date: DatedLine.nullable().describe(
+    "The date the previous reading was taken. Null if not printed.",
+  ),
   history: z
     .array(HistoryRow)
     .describe(
