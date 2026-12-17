@@ -79,8 +79,7 @@ as $$
   select distinct on (m.document_id)
     m.document_id, m.matched_in, m.field_key, m.page_number, m.snippet
   from matches m
-  order by m.document_id, m.rank, m.page_number nulls first
-  limit 200;
+  order by m.document_id, m.rank, m.page_number nulls first;
 $$;
 
 comment on function public.search_documents is
