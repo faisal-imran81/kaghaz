@@ -42,6 +42,14 @@ describe("highlight", () => {
     ]);
   });
 
+  it("reads a search starting with a sign as words, not a reference", () => {
+    expect(highlight("code -1234 and 1 2 3 4", "-1234")).toEqual([
+      { text: "code ", match: false },
+      { text: "-1234", match: true },
+      { text: " and 1 2 3 4", match: false },
+    ]);
+  });
+
   it("leaves the text whole when nothing matches", () => {
     expect(highlight("nothing here", "lesco")).toEqual([
       { text: "nothing here", match: false },
@@ -51,11 +59,17 @@ describe("highlight", () => {
 
 describe("tidySnippet", () => {
   it("cuts at whole words and shows where it was cut", () => {
-    expect(tidySnippet("…ME ASLAM\nHOUSE 12 GULB…")).toBe("…ASLAM HOUSE 12…");
+    expect(tidySnippet("…ME ASLAM\nHOUSE 12 GULB…", "house")).toBe("…ASLAM HOUSE 12…");
+  });
+
+  it("keeps a cut word that holds the searched words", () => {
+    expect(tidySnippet("…example.com/lesco-billing for details…", "lesco")).toBe(
+      "…example.com/lesco-billing for…",
+    );
   });
 
   it("keeps the edges of the page", () => {
-    expect(tidySnippet("GULBERG LAHORE")).toBe("GULBERG LAHORE");
+    expect(tidySnippet("GULBERG LAHORE", "gulberg")).toBe("GULBERG LAHORE");
   });
 });
 
