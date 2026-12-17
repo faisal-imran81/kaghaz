@@ -60,6 +60,9 @@ export function SearchForm({
             ))}
           </select>
         </div>
+      ) : type ? (
+        // Kept when there is no choice to show, so a new search stays filtered.
+        <input type="hidden" name="type" value={type} />
       ) : null}
       <div className="flex gap-2">
         <Button type="submit">Search</Button>
