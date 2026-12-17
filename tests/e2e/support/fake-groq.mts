@@ -110,9 +110,7 @@ function billExtras(lines: Line[]) {
   return {
     units_used: units ? Number(units.text.split(" ").at(-1)) : null,
     units_line: units ? { page: units.page, line: units.line } : null,
-    readings: null,
-    reading_date: null,
-    previous_reading_date: null,
+    ...meterReadings(lines),
     history: lines.flatMap((l) => {
       const m = /^([A-Z]{3}) (\d{2}) (\d+) ([\d,]+)$/.exec(l.text);
       const month = m ? MONTHS.indexOf(m[1]!) + 1 : 0;
@@ -143,6 +141,45 @@ function billExtras(lines: Line[]) {
           ]
         : [];
     }),
+  };
+}
+
+/** "15 NOV 2026" as 2026-11-15. */
+function isoDay(day: string, month: string, year: string) {
+  const number = MONTHS.indexOf(month.toUpperCase()) + 1;
+  return number
+    ? `${year}-${String(number).padStart(2, "0")}-${day.padStart(2, "0")}`
+    : null;
+}
+
+/** "PREVIOUS READING 10450 PRESENT READING 10680 MF 1", "READING DATE 15 NOV 2026". */
+function meterReadings(lines: Line[]) {
+  const dated = (pattern: RegExp) => {
+    for (const l of lines) {
+      const m = pattern.exec(l.text);
+      const date = m ? isoDay(m[1]!, m[2]!, m[3]!) : null;
+      if (date) return { date, page: l.page, line: l.line };
+    }
+    return null;
+  };
+  let readings = null;
+  for (const l of lines) {
+    const m = /PREVIOUS READING (\d+) PRESENT READING (\d+)(?: MF (\d+))?/.exec(l.text);
+    if (m) {
+      readings = {
+        previous: Number(m[1]),
+        present: Number(m[2]),
+        multiplier: m[3] ? Number(m[3]) : null,
+        page: l.page,
+        line: l.line,
+      };
+      break;
+    }
+  }
+  return {
+    readings,
+    reading_date: dated(/^READING DATE (\d{1,2}) ([A-Z]{3}) (\d{4})/),
+    previous_reading_date: dated(/^PREVIOUS READING DATE (\d{1,2}) ([A-Z]{3}) (\d{4})/),
   };
 }
 
