@@ -182,7 +182,12 @@ function UnitsBar({ pace }: { pace: Pace }) {
         </span>
         {pace.projected !== null && pace.projected > pace.used ? (
           <span className="inline-flex items-center gap-2">
-            <span className="size-3 rounded-xs bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_6px)] text-ink opacity-50" />
+            <span
+              className={cn(
+                "size-3 rounded-xs bg-[repeating-linear-gradient(135deg,currentColor_0_2px,transparent_2px_6px)] opacity-40",
+                pace.state === "heading_over" ? "text-review" : "text-ink",
+              )}
+            />
             At this pace
           </span>
         ) : null}
