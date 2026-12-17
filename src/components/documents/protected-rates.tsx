@@ -56,7 +56,7 @@ function StatusLine({ status }: { status: ProtectedStatus }) {
     case "crossed":
       return (
         <div className="mt-4">
-          <StatusStamp status="overdue">Went over {PROTECTED_LIMIT}</StatusStamp>
+          <StatusStamp status="wrong">Went over {PROTECTED_LIMIT}</StatusStamp>
           <p className="mt-3">
             This bill used <span className="figures">{status.units}</span> units, so the
             protected rates usually stop for the next six bills. If every month stays at{" "}

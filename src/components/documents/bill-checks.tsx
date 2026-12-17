@@ -50,7 +50,7 @@ export function BillChecks({
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-semibold">{findingTitle(finding)}</span>
                   {isClearError(finding) ? (
-                    <StatusStamp status="overdue">Looks wrong</StatusStamp>
+                    <StatusStamp status="wrong" />
                   ) : (
                     <StatusStamp status="review">Worth asking</StatusStamp>
                   )}
