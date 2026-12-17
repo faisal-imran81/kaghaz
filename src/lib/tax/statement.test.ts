@@ -82,6 +82,34 @@ describe("buildStatement", () => {
     expect(statement.connections.map((c) => c.section)).toEqual(["235", "235", "236"]);
   });
 
+  it("puts a bill whose reference was not read with its company's one meter", () => {
+    const statement = buildStatement(
+      [
+        bill({ month: "2026-07" }),
+        bill({ month: "2026-08", reference: null }),
+        bill({ month: "2026-08", reference: "" }),
+      ],
+      2027,
+      TODAY,
+    );
+    expect(statement.connections).toHaveLength(1);
+    expect(statement.connections[0]!.bills.map((b) => b.month)).toEqual([
+      "2026-07",
+      "2026-08",
+    ]);
+    expect(statement.connections[0]!.copies).toHaveLength(1);
+    expect(statement.taxTotal).toBe(900);
+  });
+
+  it("keeps a bill without a reference apart when its company has two meters", () => {
+    const statement = buildStatement(
+      [bill({ reference: "111" }), bill({ reference: "222" }), bill({ reference: null })],
+      2027,
+      TODAY,
+    );
+    expect(statement.connections).toHaveLength(3);
+  });
+
   it("counts a bill added twice once, keeping the checked copy", () => {
     const checked = bill({ confirmed: true, addedAt: "2026-12-01T00:00:00Z" });
     const unchecked = bill({ confirmed: false, addedAt: "2026-12-05T00:00:00Z" });
