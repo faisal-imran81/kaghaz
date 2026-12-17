@@ -48,3 +48,32 @@ export function findingDetail(finding: Finding): string {
     }
   }
 }
+
+/**
+ * What was checked and came out right, said when nothing looks wrong, so
+ * "nothing" is not taken for "not looked at".
+ */
+export function checkedLines(input: {
+  readings: { previous: number; present: number; multiplier: number | null } | null;
+  units: number | null;
+  /** Days between the two readings, when both dates are known. */
+  days: number | null;
+}): string[] {
+  const { readings, units, days } = input;
+  const lines: string[] = [];
+  if (readings && units !== null) {
+    const factor =
+      readings.multiplier && readings.multiplier !== 1
+        ? `, times ${readings.multiplier},`
+        : "";
+    lines.push(
+      `The units match the readings: ${readings.present} minus ${readings.previous}${factor} is ${units.toLocaleString("en-PK")}.`,
+    );
+  }
+  if (days !== null) {
+    lines.push(
+      `The meter was read ${days} days after the reading before, within a month.`,
+    );
+  }
+  return lines;
+}

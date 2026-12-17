@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findingDetail, findingTitle, isClearError } from "./finding-text";
+import { checkedLines, findingDetail, findingTitle, isClearError } from "./finding-text";
 
 describe("finding text", () => {
   it("names each check and explains it with its figures", () => {
@@ -39,5 +39,21 @@ describe("finding text", () => {
     ).toBe(
       "The present reading minus the previous one, times 40, is 2,000 units, but the bill charges for 2,400 units.",
     );
+  });
+});
+
+describe("checkedLines", () => {
+  it("says what was checked", () => {
+    expect(
+      checkedLines({
+        readings: { previous: 10450, present: 10762, multiplier: null },
+        units: 312,
+        days: 31,
+      }),
+    ).toEqual([
+      "The units match the readings: 10762 minus 10450 is 312.",
+      "The meter was read 31 days after the reading before, within a month.",
+    ]);
+    expect(checkedLines({ readings: null, units: 312, days: null })).toEqual([]);
   });
 });
