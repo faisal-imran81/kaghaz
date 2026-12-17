@@ -8,6 +8,7 @@ describe("StatusStamp", () => {
     ["review", "Check this"],
     ["unknown", "Not found"],
     ["overdue", "Overdue"],
+    ["wrong", "Looks wrong"],
   ])("labels %s in words, not only colour", (status, label) => {
     render(<StatusStamp status={status} />);
     expect(screen.getByText(label)).toBeInTheDocument();

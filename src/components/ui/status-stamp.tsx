@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type Status = "verified" | "review" | "unknown" | "overdue";
+export type Status = "verified" | "review" | "unknown" | "overdue" | "wrong";
 
 const styles: Record<Status, string> = {
   verified: "border-verified/40 bg-verified-wash text-verified",
   review: "border-review/40 bg-review-wash text-review",
   unknown: "border-unknown/50 border-dashed bg-unknown-wash text-unknown",
   overdue: "border-stamp/40 bg-stamp-wash text-stamp",
+  wrong: "border-stamp/40 bg-stamp-wash text-stamp",
 };
 
 const defaultLabels: Record<Status, string> = {
@@ -15,6 +16,7 @@ const defaultLabels: Record<Status, string> = {
   review: "Check this",
   unknown: "Not found",
   overdue: "Overdue",
+  wrong: "Looks wrong",
 };
 
 type StatusStampProps = {
@@ -78,6 +80,14 @@ function StatusIcon({ status }: { status: Status }) {
         <svg {...common}>
           <circle cx="6" cy="6" r="4.2" />
           <path d="M6 3.8V6l1.5 1" />
+        </svg>
+      );
+    case "wrong":
+      return (
+        <svg {...common}>
+          <circle cx="6" cy="6" r="4.2" />
+          <path d="M6 3.7v2.6" />
+          <path d="M6 8.3h.01" />
         </svg>
       );
   }
