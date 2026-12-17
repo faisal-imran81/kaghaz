@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 const NAV = [
   { key: "timeline", href: "/timeline", label: "Timeline" },
   { key: "documents", href: "/documents", label: "Documents" },
+  { key: "tax", href: "/tax", label: "Tax" },
 ] as const;
 
 type Section = (typeof NAV)[number]["key"];
@@ -19,7 +20,7 @@ export async function AppHeader({ current }: { current?: Section } = {}) {
   const email = typeof data?.claims.email === "string" ? data.claims.email : null;
 
   return (
-    <header className="border-b border-rule">
+    <header className="border-b border-rule print:hidden">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           href="/timeline"
