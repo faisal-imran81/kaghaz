@@ -1,5 +1,5 @@
 import { formatLongDate, formatMonth, formatRupees, parseDate } from "@/lib/format";
-import type { Finding } from "./bill-checks";
+import { LONGEST_FAIR_PERIOD, type Finding } from "./bill-checks";
 
 /**
  * How each check reads on the bill's page, to the person. The complaint says
@@ -70,7 +70,7 @@ export function checkedLines(input: {
       `The units match the readings: ${readings.present} minus ${readings.previous}${factor} is ${units.toLocaleString("en-PK")}.`,
     );
   }
-  if (days !== null) {
+  if (days !== null && days >= 1 && days <= LONGEST_FAIR_PERIOD) {
     lines.push(
       `The meter was read ${days} days after the reading before, within a month.`,
     );

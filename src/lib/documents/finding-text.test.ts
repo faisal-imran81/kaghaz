@@ -55,5 +55,8 @@ describe("checkedLines", () => {
       "The meter was read 31 days after the reading before, within a month.",
     ]);
     expect(checkedLines({ readings: null, units: 312, days: null })).toEqual([]);
+    // Out of range is a wrong match or a misread, not a month.
+    expect(checkedLines({ readings: null, units: 312, days: 150 })).toEqual([]);
+    expect(checkedLines({ readings: null, units: 312, days: -30 })).toEqual([]);
   });
 });
