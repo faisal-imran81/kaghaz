@@ -79,7 +79,7 @@ function Complaint({ text, electricity }: { text: string; electricity: boolean }
           <span className="text-small font-medium text-ink-soft">Complaint</span>
           <CopyButton text={text} what="complaint" />
         </div>
-        <pre className="max-h-96 overflow-auto px-4 py-3 font-sans text-small whitespace-pre-wrap text-ink">
+        <pre className="px-4 py-3 font-sans text-small break-words whitespace-pre-wrap text-ink">
           {text}
         </pre>
       </div>
