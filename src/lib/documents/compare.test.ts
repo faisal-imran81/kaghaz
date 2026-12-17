@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { HistoryEntry } from "@/lib/fields/bill-extras";
-import { addMonths, compareBill, monthOfPeriod, percentChange } from "./compare";
+import {
+  addMonths,
+  billMonth,
+  compareBill,
+  monthOfPeriod,
+  percentChange,
+} from "./compare";
 
 const entry = (
   month: string,
@@ -154,5 +160,23 @@ describe("percentChange", () => {
     expect(percentChange(8_450, 6_310)).toBe(34);
     expect(percentChange(5_000, 6_310)).toBe(-21);
     expect(percentChange(5_000, 0)).toBeNull();
+  });
+});
+
+describe("billMonth", () => {
+  it("takes the month from the period", () => {
+    expect(billMonth({ amount: 1, units: null, period: "DEC 2026", history: [] })).toBe(
+      "2026-12",
+    );
+  });
+
+  it("works it out from the history table when the period is not readable", () => {
+    expect(billMonth({ amount: 9_999, units: null, period: "Fall", history: YEAR })).toBe(
+      "2026-12",
+    );
+  });
+
+  it("is null with neither", () => {
+    expect(billMonth({ amount: 1, units: null, period: null, history: [] })).toBeNull();
   });
 });
