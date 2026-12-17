@@ -28,6 +28,10 @@ notes: up to ${MAX_NOTES} short points about anything else the document asks the
 
 units_used: the units of electricity or gas used in this bill's period, if printed, with its line in units_line.
 
+readings: the meter's previous and present readings, copied as printed, from the one line that shows both, with the multiplying factor (M.F.) if that line prints one. Set readings to null if the two readings are on different lines, or if the bill has more than one meter or separate peak and off-peak readings.
+
+reading_date and previous_reading_date: the dates the present and the previous readings were taken, as YYYY-MM-DD, each with its line. Only a date the bill labels as a reading date; never the issue date or the due date.
+
 history: many bills print a table of earlier months (a "bill history" with month, units and amount). Give one item per row of that table, copying the numbers as printed; give its month as YYYY-MM. Leave units or amount null when the row does not show it. Do not include this bill's own month unless the table does. Return an empty list when there is no such table.
 
 charges: the lines that make up this bill's total, such as the cost of units, fixed charges, F.P.A. or fuel price adjustment, Q.T.A. or quarterly adjustment, arrears, late payment surcharge, GST or sales tax, income tax, electricity duty and TV fee. Give each as printed, with its kind:
