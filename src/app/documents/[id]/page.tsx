@@ -6,6 +6,9 @@ import { DocumentLoading } from "@/components/app/page-loading";
 import { ReadAgainButton } from "@/components/documents/read-again-button";
 import { DocumentNotes, parseNotes } from "@/components/documents/document-notes";
 import { BillCharges } from "@/components/documents/bill-charges";
+import { BillChecks } from "@/components/documents/bill-checks";
+import { MeterCheck } from "@/components/documents/meter-check";
+import { ProtectedRates } from "@/components/documents/protected-rates";
 import { BillComparison } from "@/components/documents/bill-comparison";
 import {
   finalValue,
@@ -30,8 +33,20 @@ import {
   UNSURE_BELOW,
 } from "@/lib/documents/labels";
 import { parseLines } from "@/lib/documents/lines";
-import { compareBill } from "@/lib/documents/compare";
-import { parseCharges, parseHistory, parseUnits } from "@/lib/documents/extras";
+import { checkBill } from "@/lib/documents/bill-checks";
+import { compareBill, monthOfPeriod } from "@/lib/documents/compare";
+import { complaintText } from "@/lib/documents/complaint";
+import { findEarlierBill } from "@/lib/documents/earlier-bill";
+import {
+  parseCharges,
+  parseHistory,
+  parseMeter,
+  parseUnits,
+} from "@/lib/documents/extras";
+import { checkedLines } from "@/lib/documents/finding-text";
+import { protectedStatus } from "@/lib/documents/slab";
+import { daysBetween } from "@/lib/fields/meter";
+import { toIsoDate } from "@/lib/format";
 import { paymentFrom, wholeRupees } from "@/lib/documents/payment";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
@@ -79,7 +94,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges",
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter",
     )
     .eq("id", id)
     .maybeSingle();
@@ -206,10 +221,13 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             confirmed={document.status === "confirmed"}
           />
           <BillExtras
+            documentId={document.id}
+            documentType={document.detected_type}
             fields={fields as FoundField[]}
             units={document.units}
             history={document.bill_history}
             charges={document.charges}
+            meter={document.meter}
           />
           <DocumentNotes notes={parseNotes(document.notes)} />
         </>
@@ -259,33 +277,116 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-/** How this bill compares with earlier months, and what its total is made of. */
-function BillExtras({
+/** A meter check is offered until a little after the next reading is due. */
+const METER_CHECK_DAYS = 45;
+
+/**
+ * How this bill compares with earlier months, what its total is made of,
+ * whether it keeps the protected rates, and whether its numbers add up.
+ */
+async function BillExtras({
+  documentId,
+  documentType,
   fields,
-  units,
-  history,
-  charges,
+  units: unitsJson,
+  history: historyJson,
+  charges: chargesJson,
+  meter: meterJson,
 }: {
+  documentId: string;
+  documentType: string | null;
   fields: FoundField[];
   units: unknown;
   history: unknown;
   charges: unknown;
+  meter: unknown;
 }) {
   const value = (key: string) => {
     const field = fields.find((f) => f.key === key);
     return field ? finalValue(field) : null;
   };
   const amount = wholeRupees(value("amount_due"));
+  const units = parseUnits(unitsJson)?.units ?? null;
+  const history = parseHistory(historyJson);
+  const charges = parseCharges(chargesJson);
+  const meter = parseMeter(meterJson);
   const comparison = compareBill({
     amount,
-    units: parseUnits(units)?.units ?? null,
+    units,
     period: value("billing_period"),
-    history: parseHistory(history),
+    history,
   });
+  const month = comparison?.month ?? monthOfPeriod(value("billing_period"));
+
+  const isElectricity = documentType === "electricity_bill";
+  const isMetered = isElectricity || documentType === "gas_bill";
+  const readings = meter?.readings ?? null;
+  const readOn = meter?.readOn?.date ?? null;
+
+  const supabase = await createClient();
+  const earlier =
+    isMetered && readings
+      ? await findEarlierBill(supabase, documentId, readings.previous)
+      : null;
+
+  const findings = isMetered
+    ? checkBill({ month, units, meter, history, charges, earlier })
+    : [];
+  const from = meter?.previousReadOn?.date ?? earlier?.readOn ?? null;
+
+  const today = toIsoDate(new Date());
+  const sinceReading = readOn ? daysBetween(readOn, today) : null;
+  const offerMeterCheck =
+    isElectricity &&
+    readings !== null &&
+    readOn !== null &&
+    sinceReading !== null &&
+    sinceReading >= 0 &&
+    sinceReading <= METER_CHECK_DAYS;
+  const { data: checks } = offerMeterCheck
+    ? await supabase
+        .from("meter_checks")
+        .select("id, reading, read_on")
+        .eq("document_id", documentId)
+        .order("read_on", { ascending: false })
+    : { data: null };
+
   return (
     <>
       {comparison ? <BillComparison comparison={comparison} /> : null}
-      <BillCharges charges={parseCharges(charges)} amountDue={amount} />
+      <BillCharges charges={charges} amountDue={amount} />
+      {isElectricity ? (
+        <ProtectedRates status={protectedStatus({ month, units, history })}>
+          {offerMeterCheck ? (
+            <MeterCheck
+              documentId={documentId}
+              present={readings!.present}
+              multiplier={readings!.multiplier}
+              readOn={readOn!}
+              checks={checks ?? []}
+              today={today}
+            />
+          ) : null}
+        </ProtectedRates>
+      ) : null}
+      {isMetered ? (
+        <BillChecks
+          findings={findings}
+          checked={checkedLines({
+            readings,
+            units,
+            days: readOn && from ? daysBetween(from, readOn) : null,
+          })}
+          complaint={complaintText({
+            issuer: value("issuer"),
+            reference: value("reference_number"),
+            month,
+            documentType,
+            findings,
+          })}
+          electricity={isElectricity}
+        />
+      ) : null}
     </>
   );
 }
