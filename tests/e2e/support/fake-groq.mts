@@ -56,11 +56,11 @@ function answer(lines: Line[]) {
       : lines.some((l) => /GAS/i.test(l.text))
         ? "gas_bill"
         : "electricity_bill",
-    issuer: notFound,
+    issuer: find(lines, /^ISSUED BY (.+)$/i, (m) => m[1]!.trim()),
     reference_number: find(lines, /(?:CONSUMER|REFERENCE) NO\.?\s+([\d ]+)/i, (m) =>
       m[1]!.trim(),
     ),
-    billing_period: notFound,
+    billing_period: find(lines, /^BILL MONTH ([A-Z]{3} \d{4})$/i, (m) => m[1]!),
     amount_due: find(
       lines,
       /(?:AMOUNT PAYABLE|PAYABLE WITHIN DUE DATE)\D*([\d,]+)/i,
@@ -102,6 +102,7 @@ const CHARGE_KINDS: [RegExp, string][] = [
   [/^ARREARS/i, "arrears"],
   [/^GST/i, "sales_tax"],
   [/^TV FEE/i, "tv_fee"],
+  [/^INCOME TAX/i, "income_tax"],
 ];
 
 /** The history table ("NOV 26 210 6,310"), units and charges, as a real answer gives them. */
