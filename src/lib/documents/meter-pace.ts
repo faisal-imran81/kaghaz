@@ -11,6 +11,9 @@ import { PROTECTED_LIMIT } from "./slab";
 
 export const READING_CYCLE_DAYS = 30;
 
+/** A meter check is offered until a little after the next reading is due. */
+export const METER_CHECK_DAYS = 45;
+
 export type Pace = {
   used: number;
   /** Days since the bill's reading. */

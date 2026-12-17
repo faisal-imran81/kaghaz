@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { parseMeter } from "@/lib/documents/extras";
-import { meterPace } from "@/lib/documents/meter-pace";
+import { METER_CHECK_DAYS, meterPace } from "@/lib/documents/meter-pace";
 import { isUuid } from "@/lib/documents/storage-path";
 import { toIsoDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -35,11 +35,17 @@ export async function recordMeterReading(
 
   const { data: document } = await supabase
     .from("documents")
-    .select("meter")
+    .select("meter, detected_type")
     .eq("id", documentId)
     .maybeSingle();
   const meter = parseMeter(document?.meter);
-  if (!meter?.readings || !meter.readOn) return { error: TRY_AGAIN };
+  if (
+    document?.detected_type !== "electricity_bill" ||
+    !meter?.readings ||
+    !meter.readOn
+  ) {
+    return { error: TRY_AGAIN };
+  }
 
   const pace = meterPace({
     present: meter.readings.present,
@@ -48,6 +54,9 @@ export async function recordMeterReading(
     reading,
     today: toIsoDate(new Date()),
   });
+  if (!("error" in pace) && pace.days > METER_CHECK_DAYS) {
+    return { error: "This bill is too old to check against. Use your latest bill." };
+  }
   if ("error" in pace) {
     return {
       error:

@@ -44,6 +44,7 @@ import {
   parseUnits,
 } from "@/lib/documents/extras";
 import { checkedLines } from "@/lib/documents/finding-text";
+import { METER_CHECK_DAYS } from "@/lib/documents/meter-pace";
 import { protectedStatus } from "@/lib/documents/slab";
 import { daysBetween } from "@/lib/fields/meter";
 import { toIsoDate } from "@/lib/format";
@@ -276,9 +277,6 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
     </>
   );
 }
-
-/** A meter check is offered until a little after the next reading is due. */
-const METER_CHECK_DAYS = 45;
 
 /**
  * How this bill compares with earlier months, what its total is made of,
