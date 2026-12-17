@@ -8,25 +8,36 @@ import { parseMeter } from "./extras";
 import { confirmedValue } from "./payment";
 
 /**
- * The person's bill before this one: the read bill whose present reading is
- * this bill's previous reading. Matching on the meter, not the reference
- * number, finds it however the number was printed. Row level security keeps
- * the search to the person's own documents.
+ * The person's bill before this one: a read bill of the same kind whose
+ * present reading is this bill's previous reading, read before this one.
+ * Matching on the meter, not the reference number, finds it however the
+ * number was printed. Row level security keeps the search to the person's
+ * own documents.
  */
 export async function findEarlierBill(
   supabase: SupabaseClient<Database>,
-  documentId: string,
-  previousReading: number,
+  bill: {
+    documentId: string;
+    documentType: string;
+    previousReading: number;
+    readOn: string | null;
+  },
 ): Promise<EarlierBill | null> {
-  const { data: earlier } = await supabase
+  const { data: candidates } = await supabase
     .from("documents")
     .select("id, meter")
-    .neq("id", documentId)
+    .neq("id", bill.documentId)
+    .eq("detected_type", bill.documentType)
     .in("status", ["needs_review", "confirmed"])
-    .eq("meter->readings->>present", String(previousReading))
+    .eq("meter->readings->>present", String(bill.previousReading))
     .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(5);
+  // A month with no use prints the same reading twice, so the later bill
+  // can match too: only one read before this bill counts.
+  const earlier = (candidates ?? []).find((candidate) => {
+    const readOn = parseMeter(candidate.meter)?.readOn?.date;
+    return !bill.readOn || !readOn || readOn < bill.readOn;
+  });
   if (!earlier) return null;
 
   const [{ data: period }, { data: task }] = await Promise.all([

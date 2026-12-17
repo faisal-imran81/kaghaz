@@ -326,7 +326,12 @@ async function BillExtras({
   const supabase = await createClient();
   const earlier =
     isMetered && readings
-      ? await findEarlierBill(supabase, documentId, readings.previous)
+      ? await findEarlierBill(supabase, {
+          documentId,
+          documentType: documentType!,
+          previousReading: readings.previous,
+          readOn,
+        })
       : null;
 
   const findings = isMetered
