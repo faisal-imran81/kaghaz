@@ -103,6 +103,7 @@ export type Database = {
           fields_started_at: string | null;
           id: string;
           kind: Database["public"]["Enums"]["document_kind"];
+          meter: Json | null;
           mime_type: string | null;
           notes: NonNullable<Json>;
           original_filename: string | null;
@@ -127,6 +128,7 @@ export type Database = {
           fields_started_at?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
+          meter?: Json | null;
           mime_type?: string | null;
           notes?: NonNullable<Json>;
           original_filename?: string | null;
@@ -150,6 +152,7 @@ export type Database = {
           fields_started_at?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["document_kind"];
+          meter?: Json | null;
           mime_type?: string | null;
           notes?: NonNullable<Json>;
           original_filename?: string | null;
@@ -329,6 +332,7 @@ export type Database = {
           charges?: Json;
           document_type: string;
           fields: Json;
+          meter?: Json;
           notes?: Json;
           target_document: string;
           ticket: string;
