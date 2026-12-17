@@ -32,6 +32,10 @@ const answer = (overrides: Partial<Extraction> = {}): Extraction => ({
   due_date: at(5, "2026-12-24"),
   amount_after_due_date: at(6, "9295"),
   notes: [],
+  units_used: null,
+  units_line: null,
+  history: [],
+  charges: [],
   ...overrides,
 });
 
@@ -236,7 +240,26 @@ describe("ExtractionSchema", () => {
     };
     expect(schema).toMatchObject({ type: "object", additionalProperties: false });
     expect(schema).not.toHaveProperty("$schema");
-    expect(schema.required).toEqual(["document_type", ...FIELD_KEYS, "notes"]);
+    expect(schema.required).toEqual([
+      "document_type",
+      ...FIELD_KEYS,
+      "notes",
+      "units_used",
+      "units_line",
+      "history",
+      "charges",
+    ]);
+    expect(schema.properties.history?.items).toMatchObject({
+      additionalProperties: false,
+      required: ["month", "units", "amount", "page", "line"],
+    });
+    expect(schema.properties.charges?.items).toMatchObject({
+      additionalProperties: false,
+      required: ["kind", "label", "amount", "page", "line"],
+    });
+    expect(JSON.stringify(schema.properties.units_line)).toContain(
+      '"additionalProperties":false',
+    );
     expect(schema.properties.notes?.items).toMatchObject({
       additionalProperties: false,
       required: ["text", "page", "line"],

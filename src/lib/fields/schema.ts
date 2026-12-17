@@ -93,6 +93,61 @@ export type Note = z.infer<typeof Note>;
 /** Kaghaz shows at most this many notes; the database holds no more. */
 export const MAX_NOTES = 3;
 
+/** The kinds of charge Kaghaz can explain. Anything else is "other". */
+export const CHARGE_KINDS = [
+  "energy",
+  "fixed_charge",
+  "fuel_adjustment",
+  "quarterly_adjustment",
+  "arrears",
+  "late_surcharge",
+  "sales_tax",
+  "income_tax",
+  "other_tax",
+  "electricity_duty",
+  "tv_fee",
+  "other",
+] as const;
+
+export type ChargeKind = (typeof CHARGE_KINDS)[number];
+
+/** Utility bills print up to twelve earlier months; a few print thirteen. */
+export const MAX_HISTORY = 13;
+export const MAX_CHARGES = 16;
+
+const HistoryRow = z.object({
+  month: z
+    .string()
+    .describe("The month of that row as YYYY-MM, such as 2026-11 for NOV 26."),
+  units: z
+    .number()
+    .int()
+    .nullable()
+    .describe("Units used that month, as printed. Null if the row has none."),
+  amount: z
+    .number()
+    .int()
+    .nullable()
+    .describe("The bill amount that month in whole rupees. Null if the row has none."),
+  page: z.number().int().describe("Page number of the row's line."),
+  line: z.number().int().describe("Line number of the row's line."),
+});
+
+export type HistoryRow = z.infer<typeof HistoryRow>;
+
+const Charge = z.object({
+  kind: z.enum(CHARGE_KINDS),
+  label: z.string().describe("The charge's name exactly as printed, such as F.P.A."),
+  amount: z
+    .number()
+    .int()
+    .describe("Whole rupees, as printed. Negative for a credit or a reduction."),
+  page: z.number().int().describe("Page number of the charge's line."),
+  line: z.number().int().describe("Line number of the charge's line."),
+});
+
+export type Charge = z.infer<typeof Charge>;
+
 export const ExtractionSchema = z.object({
   document_type: z.enum(DOCUMENT_TYPES),
   ...(Object.fromEntries(FIELD_KEYS.map((key) => [key, FoundValue])) as Record<
@@ -103,6 +158,27 @@ export const ExtractionSchema = z.object({
     .array(Note)
     .describe(
       `Up to ${MAX_NOTES} other things the document asks the reader to do or know. Empty when there are none.`,
+    ),
+  units_used: z
+    .number()
+    .int()
+    .nullable()
+    .describe(
+      "Units of electricity or gas used in this bill's period. Null if not printed.",
+    ),
+  units_line: z
+    .object({ page: z.number().int(), line: z.number().int() })
+    .nullable()
+    .describe("Where units_used is written. Null when units_used is null."),
+  history: z
+    .array(HistoryRow)
+    .describe(
+      `The bill's own table of earlier months, one item per row, up to ${MAX_HISTORY}. Empty when there is no such table.`,
+    ),
+  charges: z
+    .array(Charge)
+    .describe(
+      `The charges that make up this bill's total, up to ${MAX_CHARGES}. Empty for documents that are not bills.`,
     ),
 });
 

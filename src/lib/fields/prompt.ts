@@ -24,7 +24,26 @@ notes: up to ${MAX_NOTES} short points about anything else the document asks the
 - Write each point as one short, plain sentence in English, such as "You can pay at any bank or through a mobile banking app."
 - Each point comes from one line. Give that line's page and line number.
 - Copy any number, amount or date exactly as it is on that line. Do not work anything out.
-- Return an empty list when there is nothing else useful. Fewer, surer points are better.`;
+- Return an empty list when there is nothing else useful. Fewer, surer points are better.
+
+units_used: the units of electricity or gas used in this bill's period, if printed, with its line in units_line.
+
+history: many bills print a table of earlier months (a "bill history" with month, units and amount). Give one item per row of that table, copying the numbers as printed; give its month as YYYY-MM. Leave units or amount null when the row does not show it. Do not include this bill's own month unless the table does. Return an empty list when there is no such table.
+
+charges: the lines that make up this bill's total, such as the cost of units, fixed charges, F.P.A. or fuel price adjustment, Q.T.A. or quarterly adjustment, arrears, late payment surcharge, GST or sales tax, income tax, electricity duty and TV fee. Give each as printed, with its kind:
+- energy: the cost of the units or gas used
+- fixed_charge: meter rent, service rent or any fixed monthly charge
+- fuel_adjustment: F.P.A., F.C.A. or fuel price adjustment
+- quarterly_adjustment: Q.T.A. or quarterly tariff adjustment
+- arrears: unpaid amounts carried from earlier bills
+- late_surcharge: a surcharge already added for paying an earlier bill late
+- sales_tax: GST or sales tax
+- income_tax: income tax or advance tax
+- other_tax: any other tax, such as further tax or extra tax
+- electricity_duty: electricity duty
+- tv_fee: TV fee or PTV fee
+- other: anything else
+Leave out totals and subtotals, any charge printed as zero, and the late payment surcharge that is only added if this bill is paid after its due date. Return an empty list for documents that are not bills.`;
 
 /** The document's text, with a label on every line so values can point at their source. */
 export function documentMessage(pages: PageLines[]) {
