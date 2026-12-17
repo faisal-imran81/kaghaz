@@ -43,6 +43,20 @@ async function upload(page: Page, lines: string[]) {
   });
 }
 
+/** Answers every value: keeps what was found, and agrees what was not is not there. */
+async function checkEveryValue(page: Page) {
+  await page.getByRole("link", { name: "Check the values" }).click();
+  const progress = page.getByRole("status").filter({ hasText: "checked" });
+  for (let checked = 1; checked <= 6; checked++) {
+    await page
+      .getByRole("button", { name: /^(Yes, it is right|It is not there)$/ })
+      .first()
+      .click();
+    await expect(progress).toHaveText(`${checked} of 6 checked`);
+  }
+  await expect(page.getByText("All values checked")).toBeVisible();
+}
+
 test.describe("the 200-unit line and the bill checks", () => {
   test.describe.configure({ timeout: 60_000 });
 
@@ -139,5 +153,41 @@ test.describe("the 200-unit line and the bill checks", () => {
       "The meter was read 30 days after the reading before",
     );
     await expect(checks.locator("pre")).toHaveCount(0);
+  });
+
+  test("arrears on the next bill after this one was paid on time are found", async ({
+    page,
+  }) => {
+    await signIn(page, await createUser("arrears"));
+    await upload(page, [
+      "LAHORE ELECTRIC SUPPLY COMPANY",
+      "AMOUNT PAYABLE Rs 3,100",
+      `DUE DATE ${printedDay(5)}`,
+      `READING DATE ${printedDay(-40)}`,
+      "PREVIOUS READING 10300 PRESENT READING 10450",
+      "UNITS CONSUMED 150",
+    ]);
+    await checkEveryValue(page);
+    await page.getByRole("link", { name: "Back to the document" }).click();
+    await page.getByRole("button", { name: /^Mark as paid/ }).click();
+    await expect(page.getByRole("button", { name: /^Not paid yet/ })).toBeVisible();
+
+    await upload(page, [
+      "LAHORE ELECTRIC SUPPLY COMPANY",
+      "AMOUNT PAYABLE Rs 7,300",
+      `READING DATE ${printedDay(-10)}`,
+      "PREVIOUS READING 10450 PRESENT READING 10610",
+      "UNITS CONSUMED 160",
+      "COST OF ELECTRICITY 4,200",
+      "ARREARS 3,100",
+    ]);
+    const checks = page.getByRole("region", { name: "Checked against its own numbers" });
+    await expect(checks).toContainText("Arrears on a bill you paid");
+    await expect(checks).toContainText(
+      "This bill adds Rs 3,100 as arrears, but you marked",
+    );
+    // The start of the period comes from the earlier bill: 30 days is fine.
+    await expect(checks).not.toContainText("This bill covers");
+    await expect(checks.locator("pre")).toContainText("before its due date.");
   });
 });
