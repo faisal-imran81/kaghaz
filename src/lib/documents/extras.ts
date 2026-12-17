@@ -87,7 +87,8 @@ function parseReadings(json: Json): ReadingsEntry | null {
     ? {
         previous: json.previous,
         present: json.present,
-        multiplier: isInt(json.multiplier) && json.multiplier > 0 ? json.multiplier : null,
+        multiplier:
+          isInt(json.multiplier) && json.multiplier > 0 ? json.multiplier : null,
         page: json.page,
         line: json.line,
         quote: text(json.quote),

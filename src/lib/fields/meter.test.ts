@@ -33,7 +33,10 @@ describe("checkReadings", () => {
       checkReadings({ previous: 1045, present: 1089, multiplier: 80, ...at(4) }, pages),
     ).toBeNull();
     expect(
-      checkReadings({ previous: 10450, present: 10762, multiplier: null, ...at(9) }, pages),
+      checkReadings(
+        { previous: 10450, present: 10762, multiplier: null, ...at(9) },
+        pages,
+      ),
     ).toBeNull();
   });
 });
@@ -79,7 +82,10 @@ describe("checkMeter", () => {
 
   it("is null when nothing was found", () => {
     expect(
-      checkMeter({ readings: null, reading_date: null, previous_reading_date: null }, pages),
+      checkMeter(
+        { readings: null, reading_date: null, previous_reading_date: null },
+        pages,
+      ),
     ).toBeNull();
   });
 });
