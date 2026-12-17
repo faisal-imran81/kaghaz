@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseTaxYear, taxYearMonths, taxYearOf, taxYearOn, taxYearSpan } from "./tax-year";
+import {
+  parseTaxYear,
+  taxYearMonths,
+  taxYearOf,
+  taxYearOn,
+  taxYearSpan,
+} from "./tax-year";
 
 describe("taxYearOf", () => {
   it("puts July to December in the next year's tax year", () => {
