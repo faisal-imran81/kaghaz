@@ -78,6 +78,29 @@ export function connectionKey(bill: TaxBill) {
   return `${bill.documentType ?? "other"}:${who}`;
 }
 
+/**
+ * A bill whose reference was not read joins the one meter or line its
+ * company has among the person's bills, rather than standing alone and
+ * making both look half empty. With two or more, it cannot be told which,
+ * so it stays apart.
+ */
+function keysFor(bills: TaxBill[]) {
+  const company = (bill: TaxBill) =>
+    `${bill.documentType ?? "other"}:${bill.issuer?.trim().toLowerCase() ?? ""}`;
+  const referenced = new Map<string, Set<string>>();
+  for (const bill of bills) {
+    if (!bill.reference?.replace(/\D/g, "")) continue;
+    const keys = referenced.get(company(bill)) ?? new Set();
+    referenced.set(company(bill), keys.add(connectionKey(bill)));
+  }
+  return (bill: TaxBill) => {
+    const own = connectionKey(bill);
+    if (bill.reference?.replace(/\D/g, "")) return own;
+    const keys = referenced.get(company(bill));
+    return keys?.size === 1 ? [...keys][0]! : own;
+  };
+}
+
 /** Newest tax year first, from every bill that has a month. */
 export function taxYearsWithBills(bills: TaxBill[]): number[] {
   const years = new Set(
@@ -109,7 +132,7 @@ export function buildStatement(
     (bill) => countsForTax(bill) && bill.month && taxYearOf(bill.month) === taxYear,
   );
 
-  const groups = Map.groupBy(inYear, connectionKey);
+  const groups = Map.groupBy(inYear, keysFor(inYear));
   const connections: Connection[] = [...groups].map(([key, group]) => {
     const byMonth = Map.groupBy(group.toSorted(preferred), (bill) => bill.month!);
     const kept = [...byMonth.values()].map((copies) => copies[0]!);
