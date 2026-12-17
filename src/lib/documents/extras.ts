@@ -1,4 +1,5 @@
 import type { ChargeEntry, HistoryEntry, UnitsEntry } from "@/lib/fields/bill-extras";
+import type { MeterEntry, ReadOnEntry, ReadingsEntry } from "@/lib/fields/meter";
 import { CHARGE_KINDS } from "@/lib/fields/schema";
 
 /**
@@ -64,4 +65,42 @@ export function parseUnits(json: Json): UnitsEntry | null {
   return isObject(json) && isInt(json.units) && isInt(json.page) && isInt(json.line)
     ? { units: json.units, page: json.page, line: json.line, quote: text(json.quote) }
     : null;
+}
+
+function parseReadOn(json: Json): ReadOnEntry | null {
+  return isObject(json) &&
+    typeof json.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(json.date) &&
+    isInt(json.page) &&
+    isInt(json.line)
+    ? { date: json.date, page: json.page, line: json.line, quote: text(json.quote) }
+    : null;
+}
+
+function parseReadings(json: Json): ReadingsEntry | null {
+  return isObject(json) &&
+    isInt(json.previous) &&
+    isInt(json.present) &&
+    json.present >= json.previous &&
+    isInt(json.page) &&
+    isInt(json.line)
+    ? {
+        previous: json.previous,
+        present: json.present,
+        multiplier: isInt(json.multiplier) && json.multiplier > 0 ? json.multiplier : null,
+        page: json.page,
+        line: json.line,
+        quote: text(json.quote),
+      }
+    : null;
+}
+
+export function parseMeter(json: Json): MeterEntry | null {
+  if (!isObject(json)) return null;
+  const meter = {
+    readings: parseReadings(json.readings),
+    readOn: parseReadOn(json.readOn),
+    previousReadOn: parseReadOn(json.previousReadOn),
+  };
+  return meter.readings || meter.readOn || meter.previousReadOn ? meter : null;
 }
