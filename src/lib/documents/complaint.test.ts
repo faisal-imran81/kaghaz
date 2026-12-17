@@ -37,7 +37,7 @@ describe("findingSentence", () => {
         hasReceipt: true,
       }),
     ).toBe(
-      "The bill adds Rs 3,100 as arrears, but I paid the October 2026 bill on 20 October 2026, before its due date. The receipt is attached.",
+      "The bill adds Rs 3,100 as arrears, but I paid the October 2026 bill before its due date. The receipt is attached.",
     );
   });
 });

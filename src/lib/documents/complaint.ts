@@ -31,7 +31,9 @@ export function findingSentence(finding: Finding): string {
       const bill = finding.earlierMonth
         ? `the ${formatMonth(finding.earlierMonth)} bill`
         : "the previous bill";
-      return `The bill adds ${formatRupees(finding.arrears)} as arrears, but I paid ${bill} on ${day(finding.paidOn)}, before its due date${finding.hasReceipt ? ". The receipt is attached" : ""}.`;
+      // The day it was marked paid in Kaghaz is not proof of the day it was
+      // paid, so the letter leaves the date to the receipt.
+      return `The bill adds ${formatRupees(finding.arrears)} as arrears, but I paid ${bill} before its due date${finding.hasReceipt ? ". The receipt is attached" : ""}.`;
     }
   }
 }
