@@ -74,6 +74,21 @@ test("each paper on a checked date sheet goes on the timeline", async ({ page })
 
   const check = await new AxeBuilder({ page }).include("main").withTags(AA).analyze();
   expect(check.violations.map(({ id, help }) => ({ id, help }))).toEqual([]);
+
+  // Shared, the sheet is a notice and its papers are exams: nothing to pay.
+  const share = page.getByRole("region", { name: "Share with family" });
+  await share.getByRole("button", { name: "Make a share link" }).click();
+  const url = await share.getByLabel("Your share link").inputValue();
+  await page.goto(new URL(url).pathname);
+  await expect(page.getByRole("region", { name: "To pay" })).toContainText(
+    "Nothing to pay right now.",
+  );
+  await expect(page.getByRole("region", { name: "Notices" })).toContainText(
+    "Get ready for the exams",
+  );
+  await expect(
+    page.getByRole("region", { name: "Exams" }).getByRole("listitem"),
+  ).toHaveCount(2);
 });
 
 test("a share link shows family what is due, read-only, until it is turned off", async ({
