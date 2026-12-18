@@ -445,6 +445,7 @@ export type Database = {
           amount: number;
           amount_after: string;
           document_title: string;
+          document_type: string;
           done_at: string;
           due_on: string;
           issuer: string;
