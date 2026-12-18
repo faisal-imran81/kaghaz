@@ -5,6 +5,7 @@ import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
 import { LoadError } from "@/components/app/load-error";
 import { TimelineLoading } from "@/components/app/page-loading";
 import { AddTaskForm } from "@/components/tasks/add-task-form";
+import { ShareLink } from "@/components/share/share-link";
 import { CalendarLink } from "@/components/tasks/calendar-link";
 import { TaskTimeline, type TimelineTask } from "@/components/tasks/task-timeline";
 import { ButtonLink } from "@/components/ui/button";
@@ -52,6 +53,27 @@ export default function TimelinePage() {
                   }
                 >
                   <CalendarSection />
+                </Suspense>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="share-family"
+              className="mt-12 border-t border-rule pt-8"
+            >
+              <h2 id="share-family" className="text-h4">
+                Share with family
+              </h2>
+              <div className="mt-3">
+                <Suspense
+                  fallback={
+                    <Loading label="Loading your share link">
+                      <Skeleton className="h-4 w-full max-w-md" />
+                      <Skeleton className="mt-4 h-8 w-44" />
+                    </Loading>
+                  }
+                >
+                  <ShareSection />
                 </Suspense>
               </div>
             </section>
@@ -132,4 +154,10 @@ async function CalendarSection() {
     .select("created_at")
     .maybeSingle();
   return <CalendarLink since={data ? formatLongDate(new Date(data.created_at)) : null} />;
+}
+
+async function ShareSection() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("share_links").select("created_at").maybeSingle();
+  return <ShareLink since={data ? formatLongDate(new Date(data.created_at)) : null} />;
 }
