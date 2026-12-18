@@ -99,6 +99,7 @@ export type Database = {
           charges: NonNullable<Json>;
           created_at: string;
           detected_type: string | null;
+          exams: NonNullable<Json>;
           fields_error: string | null;
           fields_started_at: string | null;
           id: string;
@@ -124,6 +125,7 @@ export type Database = {
           charges?: NonNullable<Json>;
           created_at?: string;
           detected_type?: string | null;
+          exams?: NonNullable<Json>;
           fields_error?: string | null;
           fields_started_at?: string | null;
           id?: string;
@@ -148,6 +150,7 @@ export type Database = {
           charges?: NonNullable<Json>;
           created_at?: string;
           detected_type?: string | null;
+          exams?: NonNullable<Json>;
           fields_error?: string | null;
           fields_started_at?: string | null;
           id?: string;
@@ -278,6 +281,7 @@ export type Database = {
           document_id: string | null;
           done_at: string | null;
           due_on: string | null;
+          exam_key: string | null;
           id: string;
           receipt_path: string | null;
           receipt_type: string | null;
@@ -293,6 +297,7 @@ export type Database = {
           document_id?: string | null;
           done_at?: string | null;
           due_on?: string | null;
+          exam_key?: string | null;
           id?: string;
           receipt_path?: string | null;
           receipt_type?: string | null;
@@ -307,6 +312,7 @@ export type Database = {
           document_id?: string | null;
           done_at?: string | null;
           due_on?: string | null;
+          exam_key?: string | null;
           id?: string;
           receipt_path?: string | null;
           receipt_type?: string | null;
@@ -384,6 +390,7 @@ export type Database = {
           bill_history?: Json;
           charges?: Json;
           document_type: string;
+          exams?: Json;
           fields: Json;
           meter?: Json;
           notes?: Json;
