@@ -170,6 +170,26 @@ const DatedLine = z.object({
 
 export type DatedLine = z.infer<typeof DatedLine>;
 
+/** A long date sheet runs to a few dozen papers. */
+export const MAX_EXAMS = 30;
+
+const Exam = z.object({
+  subject: z
+    .string()
+    .describe("The paper or course as printed, with its code if one is printed."),
+  date: z.string().describe("The exam's date as YYYY-MM-DD."),
+  start_time: z
+    .string()
+    .nullable()
+    .describe(
+      "When it starts, 24-hour HH:MM, such as 09:00 or 14:30. Null if not printed.",
+    ),
+  page: z.number().int().describe("Page number of the line naming the paper."),
+  line: z.number().int().describe("Line number of the line naming the paper."),
+});
+
+export type Exam = z.infer<typeof Exam>;
+
 export const ExtractionSchema = z.object({
   document_type: z.enum(DOCUMENT_TYPES),
   ...(Object.fromEntries(FIELD_KEYS.map((key) => [key, FoundValue])) as Record<
@@ -210,6 +230,11 @@ export const ExtractionSchema = z.object({
     .array(Charge)
     .describe(
       `The charges that make up this bill's total, up to ${MAX_CHARGES}. Empty for documents that are not bills.`,
+    ),
+  exams: z
+    .array(Exam)
+    .describe(
+      `Each paper on a date sheet, up to ${MAX_EXAMS}. Empty for anything that is not a date sheet.`,
     ),
 });
 
