@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkExams, timesIn } from "./exams";
+import { checkExams, isClockTime, isRealDay, timesIn } from "./exams";
 import type { SourcePage } from "./normalize";
 import type { Exam } from "./schema";
 
@@ -35,6 +35,18 @@ describe("timesIn", () => {
     expect(timesIn("Rs 1,200.50")).toEqual([]);
     expect(timesIn("25:00")).toEqual([]);
     expect(timesIn("13:00 PM")).toEqual([]);
+  });
+});
+
+describe("isRealDay and isClockTime", () => {
+  it("accept only days and times that exist", () => {
+    expect(isRealDay("2028-02-29")).toBe(true);
+    expect(isRealDay("2027-02-29")).toBe(false);
+    expect(isRealDay("2027-02-30")).toBe(false);
+    expect(isRealDay("2027-1-5")).toBe(false);
+    expect(isClockTime("23:59")).toBe(true);
+    expect(isClockTime("24:00")).toBe(false);
+    expect(isClockTime("09:60")).toBe(false);
   });
 });
 
