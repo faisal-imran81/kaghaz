@@ -274,6 +274,25 @@ export type Database = {
           },
         ];
       };
+      share_links: {
+        Row: {
+          created_at: string;
+          token_hash: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          token_hash: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          token_hash?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       tasks: {
         Row: {
           amount: number | null;
@@ -363,6 +382,7 @@ export type Database = {
         Returns: string;
       };
       make_calendar_feed: { Args: Record<PropertyKey, never>; Returns: string };
+      make_share_link: { Args: Record<PropertyKey, never>; Returns: string };
       mark_document_read_failed: {
         Args: { reason: string; target_document: string; ticket?: string };
         Returns: undefined;
@@ -417,6 +437,21 @@ export type Database = {
           matched_in: string;
           page_number: number;
           snippet: string;
+        }[];
+      };
+      shared_tasks: {
+        Args: { share_token: string };
+        Returns: {
+          amount: number;
+          amount_after: string;
+          document_title: string;
+          done_at: string;
+          due_on: string;
+          issuer: string;
+          reference: string;
+          source: string;
+          task_id: string;
+          title: string;
         }[];
       };
       sync_document_task: { Args: { target_document: string }; Returns: undefined };
