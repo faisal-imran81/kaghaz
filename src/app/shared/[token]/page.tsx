@@ -20,11 +20,21 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
+/** Kinds of document that are paid; everything else is a notice to act on. */
+const BILLS = [
+  "electricity_bill",
+  "gas_bill",
+  "water_bill",
+  "phone_internet_bill",
+  "fee_challan",
+];
+
 type Row = {
   task_id: string;
   source: string;
   title: string;
   document_title: string;
+  document_type: string | null;
   due_on: string | null;
   amount: number | null;
   amount_after: string | null;
@@ -88,11 +98,16 @@ async function Shared({ params }: { params: PageProps<"/shared/[token]">["params
     const due = row.due_on ? parseDate(row.due_on) : null;
     return due !== null && daysUntil(due, today) < 0;
   };
-  const toPay = rows.filter((row) => row.source === "document" && !row.done_at);
+  const isBill = (row: Row) => BILLS.includes(row.document_type ?? "");
+  const open = rows.filter((row) => row.source === "document" && !row.done_at);
+  const toPay = open.filter(isBill);
+  const toDo = open.filter((row) => !isBill(row) && !isPast(row));
   const exams = rows.filter(
     (row) => row.source === "exam" && !row.done_at && !isPast(row),
   );
-  const paid = rows.filter((row) => row.source === "document" && row.done_at);
+  const paid = rows.filter(
+    (row) => row.source === "document" && row.done_at && isBill(row),
+  );
 
   return (
     <>
@@ -130,6 +145,37 @@ async function Shared({ params }: { params: PageProps<"/shared/[token]">["params
               </ul>
             )}
           </section>
+
+          {toDo.length > 0 ? (
+            <section aria-labelledby="notices" className="mt-10">
+              <h2 id="notices" className="text-h3">
+                Notices
+              </h2>
+              <ul className="mt-3 grid">
+                {toDo.map((row) => (
+                  <li
+                    key={row.task_id}
+                    className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-rule py-3"
+                  >
+                    <span>
+                      <span className="font-semibold">{row.title}</span>
+                      <span className="block text-small text-ink-soft">
+                        {[row.issuer?.trim(), row.document_title]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    </span>
+                    {row.due_on ? (
+                      <span className="text-small text-ink-soft figures">
+                        By {formatLongDate(parseDate(row.due_on)!)},{" "}
+                        {whenText(row.due_on, today)?.toLowerCase()}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {exams.length > 0 ? (
             <section aria-labelledby="exams" className="mt-10">
