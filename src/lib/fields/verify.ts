@@ -121,7 +121,7 @@ const tokens = (text: string) =>
  * or punctuated: "07 11234 5678901" matches "07-11234-5678901 U", but
  * "07 11234 567890", one digit short, does not.
  */
-function hasText(line: string, value: string) {
+export function hasText(line: string, value: string) {
   const wanted = tokens(value).join("");
   if (!wanted) return false;
   const parts = tokens(line);
