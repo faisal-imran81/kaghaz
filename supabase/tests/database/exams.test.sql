@@ -13,7 +13,8 @@ insert into public.documents (id, user_id, title, status, detected_type, exams) 
    '[{"subject": "CS-201 Data Structures", "date": "2027-01-12", "startTime": "09:00", "page": 1, "line": 2, "quote": ""},
      {"subject": "MATH-203 Linear Algebra", "date": "2027-01-14", "startTime": "14:30", "page": 1, "line": 3, "quote": ""},
      {"subject": "ENG-205 Writing", "date": "2027-01-16", "startTime": null, "page": 1, "line": 5, "quote": ""},
-     {"subject": "Broken", "date": "2027-13-40", "startTime": null, "page": 1, "line": 6, "quote": ""}]');
+     {"subject": "Broken", "date": "2027-13-40", "startTime": null, "page": 1, "line": 6, "quote": ""},
+     {"subject": "No such day", "date": "2027-02-30", "startTime": "25:99", "page": 1, "line": 7, "quote": ""}]');
 
 insert into public.extracted_fields
   (id, document_id, user_id, key, label, value, status, source_page, source_line, source_text)
@@ -42,7 +43,7 @@ select results_eq(
     ('Exam: CS-201 Data Structures at 9:00 AM', date '2027-01-12'),
     ('Exam: MATH-203 Linear Algebra at 2:30 PM', date '2027-01-14'),
     ('Exam: ENG-205 Writing', date '2027-01-16') $$,
-  'Each paper gets a task with its date and time, and a malformed one is skipped'
+  'Each paper gets a task with its date and time, and malformed ones are skipped'
 );
 
 select is(
@@ -61,7 +62,8 @@ update public.documents
 select public.sync_document_task('a1000000-0000-4000-8000-000000000001');
 
 select results_eq(
-  $$ select title, due_on, done_at is not null from public.tasks where source = 'exam' order by due_on $$,
+  $$ select title, due_on, done_at is not null from public.tasks
+     where source = 'exam' and user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by due_on $$,
   $$ values
     ('Exam: CS-201 Data Structures at 9:00 AM', date '2027-01-12', true),
     ('Exam: MATH-203 Linear Algebra', date '2027-01-15', false) $$,
