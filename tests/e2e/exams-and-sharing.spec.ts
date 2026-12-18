@@ -112,7 +112,8 @@ test("a share link shows family what is due, read-only, until it is turned off",
   await expect(toPay.getByRole("listitem")).toHaveCount(1);
   await expect(toPay).toContainText("Rs 3,200");
   await expect(toPay).toContainText("in 5 days");
-  await expect(toPay).toContainText("After that, Rs 3,520");
+  await expect(toPay).toContainText("After that, Rs 3,520.");
+  await expect(toPay.getByRole("heading", { name: "Pay the gas bill" })).toBeVisible();
   await expect(toPay).toContainText("12 3456 7890");
   await expect(visitor.getByRole("button", { name: /Mark as paid/ })).toHaveCount(0);
   await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute(
