@@ -191,13 +191,13 @@ function Bill({ row, today }: { row: Row; today: Date }) {
     <li>
       <Sheet className="grid gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 className="font-serif text-lead">{row.document_title}</h3>
+          <h3 className="font-serif text-lead">{row.title}</h3>
           {row.amount !== null ? (
             <p className="font-semibold text-stamp figures">{formatRupees(row.amount)}</p>
           ) : null}
         </div>
         <p className="text-small text-ink-soft">
-          {[row.issuer?.trim(), row.title].filter(Boolean).join(", ")}
+          {[row.issuer?.trim(), row.document_title].filter(Boolean).join(", ")}
         </p>
         {due && row.due_on ? (
           <p className="text-small">
@@ -208,7 +208,7 @@ function Bill({ row, today }: { row: Row; today: Date }) {
               {whenText(row.due_on, today)?.toLowerCase()}
             </span>
             {after !== null ? (
-              <span className="text-ink-soft">. After that, {formatRupees(after)}</span>
+              <span className="text-ink-soft">. After that, {formatRupees(after)}.</span>
             ) : null}
           </p>
         ) : null}
