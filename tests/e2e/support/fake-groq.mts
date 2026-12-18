@@ -51,11 +51,13 @@ function find(
 function answer(lines: Line[]) {
   const digits = (match: RegExpMatchArray) => match[1]!.replace(/,/g, "");
   return {
-    document_type: lines.some((l) => /CHALLAN|SEMESTER/i.test(l.text))
-      ? "fee_challan"
-      : lines.some((l) => /GAS/i.test(l.text))
-        ? "gas_bill"
-        : "electricity_bill",
+    document_type: lines.some((l) => /DATE SHEET/i.test(l.text))
+      ? "date_sheet"
+      : lines.some((l) => /CHALLAN|SEMESTER/i.test(l.text))
+        ? "fee_challan"
+        : lines.some((l) => /GAS/i.test(l.text))
+          ? "gas_bill"
+          : "electricity_bill",
     issuer: find(lines, /^ISSUED BY (.+)$/i, (m) => m[1]!.trim()),
     reference_number: find(lines, /(?:CONSUMER|REFERENCE) NO\.?\s+([\d ]+)/i, (m) =>
       m[1]!.trim(),
@@ -74,6 +76,7 @@ function answer(lines: Line[]) {
     }),
     amount_after_due_date: find(lines, /PAYABLE AFTER DUE DATE\D*([\d,]+)/i, digits),
     ...billExtras(lines),
+    exams: examsIn(lines),
     notes: lines.flatMap((l) => {
       if (/BANK/i.test(l.text))
         return [
@@ -240,3 +243,26 @@ createServer((request, response) => {
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Fake Groq listening on http://127.0.0.1:${PORT}`);
 });
+
+/** "12 JAN 2027 CS-201 DATA STRUCTURES 9:00 AM" on a date sheet. */
+function examsIn(lines: Line[]) {
+  if (!lines.some((l) => /DATE SHEET/i.test(l.text))) return [];
+  return lines.flatMap((l) => {
+    const m = /^(\d{1,2}) ([A-Z]{3}) (\d{4}) (.+?)(?: (\d{1,2}):(\d{2}) (AM|PM))?$/.exec(
+      l.text,
+    );
+    const date = m ? isoDay(m[1]!, m[2]!, m[3]!) : null;
+    if (!m || !date) return [];
+    let hour = m[5] ? Number(m[5]) % 12 : null;
+    if (hour !== null && m[7] === "PM") hour += 12;
+    return [
+      {
+        subject: m[4]!,
+        date,
+        start_time: hour === null ? null : `${String(hour).padStart(2, "0")}:${m[6]}`,
+        page: l.page,
+        line: l.line,
+      },
+    ];
+  });
+}
