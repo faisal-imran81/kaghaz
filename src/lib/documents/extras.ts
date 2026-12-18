@@ -1,4 +1,5 @@
 import type { ChargeEntry, HistoryEntry, UnitsEntry } from "@/lib/fields/bill-extras";
+import type { ExamEntry } from "@/lib/fields/exams";
 import type { MeterEntry, ReadOnEntry, ReadingsEntry } from "@/lib/fields/meter";
 import { CHARGE_KINDS } from "@/lib/fields/schema";
 
@@ -104,4 +105,31 @@ export function parseMeter(json: Json): MeterEntry | null {
     previousReadOn: parseReadOn(json.previousReadOn),
   };
   return meter.readings || meter.readOn || meter.previousReadOn ? meter : null;
+}
+
+export function parseExams(json: Json): ExamEntry[] {
+  if (!Array.isArray(json)) return [];
+  return json.flatMap((row) =>
+    isObject(row) &&
+    typeof row.subject === "string" &&
+    row.subject.trim() !== "" &&
+    typeof row.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(row.date) &&
+    isInt(row.page) &&
+    isInt(row.line)
+      ? [
+          {
+            subject: row.subject,
+            date: row.date,
+            startTime:
+              typeof row.startTime === "string" && /^\d{2}:\d{2}$/.test(row.startTime)
+                ? row.startTime
+                : null,
+            page: row.page,
+            line: row.line,
+            quote: text(row.quote),
+          },
+        ]
+      : [],
+  );
 }
