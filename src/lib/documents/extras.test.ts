@@ -50,6 +50,8 @@ describe("parseExams", () => {
         { subject: "MATH", date: "2027-01-14", startTime: "9am", page: 1, line: 3 },
         { subject: "", date: "2027-01-15", page: 1, line: 4 },
         { subject: "PHY", date: "15 Jan", page: 1, line: 5 },
+        { subject: "BIO", date: "2027-02-30", page: 1, line: 6 },
+        { subject: "CHEM", date: "2027-01-20", startTime: "25:99", page: 1, line: 7 },
         "junk",
       ]),
     ).toEqual([
@@ -67,6 +69,14 @@ describe("parseExams", () => {
         startTime: null,
         page: 1,
         line: 3,
+        quote: "",
+      },
+      {
+        subject: "CHEM",
+        date: "2027-01-20",
+        startTime: null,
+        page: 1,
+        line: 7,
         quote: "",
       },
     ]);
