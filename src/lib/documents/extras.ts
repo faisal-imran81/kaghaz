@@ -1,5 +1,5 @@
 import type { ChargeEntry, HistoryEntry, UnitsEntry } from "@/lib/fields/bill-extras";
-import type { ExamEntry } from "@/lib/fields/exams";
+import { isClockTime, isRealDay, type ExamEntry } from "@/lib/fields/exams";
 import type { MeterEntry, ReadOnEntry, ReadingsEntry } from "@/lib/fields/meter";
 import { CHARGE_KINDS } from "@/lib/fields/schema";
 
@@ -114,7 +114,7 @@ export function parseExams(json: Json): ExamEntry[] {
     typeof row.subject === "string" &&
     row.subject.trim() !== "" &&
     typeof row.date === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(row.date) &&
+    isRealDay(row.date) &&
     isInt(row.page) &&
     isInt(row.line)
       ? [
@@ -122,7 +122,7 @@ export function parseExams(json: Json): ExamEntry[] {
             subject: row.subject,
             date: row.date,
             startTime:
-              typeof row.startTime === "string" && /^\d{2}:\d{2}$/.test(row.startTime)
+              typeof row.startTime === "string" && isClockTime(row.startTime)
                 ? row.startTime
                 : null,
             page: row.page,
