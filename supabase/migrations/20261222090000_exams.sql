@@ -123,6 +123,10 @@ declare
   date_text text := public.final_value(target_document, 'due_date');
   task_amount integer;
   task_due date;
+  paper jsonb;
+  subject text;
+  day date;
+  start_time time;
 begin
   select id, user_id, title, detected_type, exams into doc
     from public.documents
@@ -159,37 +163,46 @@ begin
     due_on = excluded.due_on,
     amount = excluded.amount;
 
-  -- The papers, read the same way they were saved; anything malformed is
-  -- skipped rather than failing the person's answer.
+  -- The papers, one at a time: anything malformed is skipped rather than
+  -- failing the person's answer.
   create temporary table if not exists pg_temp.papers (
     exam_key text, title text, due_on date
   ) on commit drop;
   truncate pg_temp.papers;
 
   if doc.detected_type = 'date_sheet' then
-    insert into pg_temp.papers
-    select distinct on (key)
-      key,
-      left(
-        'Exam: ' || subject
-          || case when start_time is not null
-            then ' at ' || ltrim(to_char(start_time, 'HH12:MI AM'), '0')
-            else '' end,
-        200
-      ),
-      day
-    from (
-      select
-        exam ->> 'date' || ' ' || lower(exam ->> 'subject') as key,
-        exam ->> 'subject' as subject,
-        case when exam ->> 'startTime' ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-          then (exam ->> 'startTime')::time end as start_time,
-        (exam ->> 'date')::date as day
-      from jsonb_array_elements(doc.exams) as exam
-      where exam ->> 'date' ~ '^(20[0-9]{2}|2100)-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
-        and char_length(btrim(exam ->> 'subject')) between 1 and 120
-    ) found
-    where day between date '2000-01-01' and date '2100-12-31';
+    for paper in select value from jsonb_array_elements(doc.exams) loop
+      begin
+        subject := btrim(paper ->> 'subject');
+        day := (paper ->> 'date')::date;
+        start_time := case
+          when paper ->> 'startTime' ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          then (paper ->> 'startTime')::time end;
+        if paper ->> 'date' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+          or day not between date '2000-01-01' and date '2100-12-31'
+          or char_length(coalesce(subject, '')) not between 1 and 120 then
+          continue;
+        end if;
+        insert into pg_temp.papers
+        select
+          paper ->> 'date' || ' ' || lower(subject),
+          left(
+            'Exam: ' || subject
+              || case when start_time is not null
+                then ' at ' || ltrim(to_char(start_time, 'HH12:MI AM'), '0')
+                else '' end,
+            200
+          ),
+          day
+        where not exists (
+          select 1 from pg_temp.papers p
+          where p.exam_key = paper ->> 'date' || ' ' || lower(subject)
+        );
+      exception when others then
+        -- A date that does not exist, such as 30 February: skip that paper.
+        continue;
+      end;
+    end loop;
   end if;
 
   delete from public.tasks t
