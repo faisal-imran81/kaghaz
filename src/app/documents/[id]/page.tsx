@@ -34,11 +34,13 @@ import {
 } from "@/lib/documents/labels";
 import { parseLines } from "@/lib/documents/lines";
 import { checkBill } from "@/lib/documents/bill-checks";
+import { ExamList } from "@/components/documents/exam-list";
 import { compareBill, monthOfPeriod } from "@/lib/documents/compare";
 import { complaintText } from "@/lib/documents/complaint";
 import { findEarlierBill } from "@/lib/documents/earlier-bill";
 import {
   parseCharges,
+  parseExams,
   parseHistory,
   parseMeter,
   parseUnits,
@@ -95,7 +97,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter",
+      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter, exams",
     )
     .eq("id", id)
     .maybeSingle();
@@ -230,6 +232,12 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             charges={document.charges}
             meter={document.meter}
           />
+          {document.detected_type === "date_sheet" ? (
+            <ExamList
+              exams={parseExams(document.exams)}
+              confirmed={document.status === "confirmed"}
+            />
+          ) : null}
           <DocumentNotes notes={parseNotes(document.notes)} />
         </>
       ) : null}
