@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMeter } from "./extras";
+import { parseExams, parseMeter } from "./extras";
 
 describe("parseMeter", () => {
   it("reads a saved meter back", () => {
@@ -32,5 +32,44 @@ describe("parseMeter", () => {
     ).toBeNull();
     expect(parseMeter(null)).toBeNull();
     expect(parseMeter([])).toBeNull();
+  });
+});
+
+describe("parseExams", () => {
+  it("reads saved papers and skips broken ones", () => {
+    expect(
+      parseExams([
+        {
+          subject: "CS-201",
+          date: "2027-01-12",
+          startTime: "09:00",
+          page: 1,
+          line: 2,
+          quote: "q",
+        },
+        { subject: "MATH", date: "2027-01-14", startTime: "9am", page: 1, line: 3 },
+        { subject: "", date: "2027-01-15", page: 1, line: 4 },
+        { subject: "PHY", date: "15 Jan", page: 1, line: 5 },
+        "junk",
+      ]),
+    ).toEqual([
+      {
+        subject: "CS-201",
+        date: "2027-01-12",
+        startTime: "09:00",
+        page: 1,
+        line: 2,
+        quote: "q",
+      },
+      {
+        subject: "MATH",
+        date: "2027-01-14",
+        startTime: null,
+        page: 1,
+        line: 3,
+        quote: "",
+      },
+    ]);
+    expect(parseExams(null)).toEqual([]);
   });
 });
