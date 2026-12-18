@@ -6,7 +6,8 @@ export type TaskRow = {
   due_on: string | null;
   amount: number | null;
   done_at: string | null;
-  source: "document" | "person";
+  /** "exam" is one paper on a checked date sheet. */
+  source: "document" | "person" | "exam";
   document_id: string | null;
   created_at: string;
 };
@@ -35,11 +36,13 @@ const ORDER: GroupKey[] = ["late", "today", "week", "later", "undated", "done"];
 /** Ticked off tasks shown at the bottom, most recent first. */
 export const DONE_SHOWN = 10;
 
-function groupOf(task: TaskRow, today: Date): GroupKey {
+function groupOf(task: TaskRow, today: Date): GroupKey | null {
   if (task.done_at) return "done";
   const due = task.due_on ? parseDate(task.due_on) : null;
   if (!due) return "undated";
   const days = daysUntil(due, today);
+  // A paper that has been sat is over, not late.
+  if (days < 0 && task.source === "exam") return null;
   if (days < 0) return "late";
   if (days === 0) return "today";
   if (days <= 7) return "week";
@@ -62,7 +65,10 @@ export function groupTasks<T extends TaskRow>(
   today: Date = new Date(),
 ): TimelineGroup<T>[] {
   const groups = new Map<GroupKey, T[]>(ORDER.map((key) => [key, []]));
-  for (const task of tasks) groups.get(groupOf(task, today))!.push(task);
+  for (const task of tasks) {
+    const key = groupOf(task, today);
+    if (key) groups.get(key)!.push(task);
+  }
 
   return ORDER.map((key) => {
     const list = groups.get(key)!;
