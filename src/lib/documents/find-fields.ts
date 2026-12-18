@@ -8,6 +8,7 @@ import {
   checkUnits,
   withoutFutureLateFee,
 } from "@/lib/fields/bill-extras";
+import { checkExams } from "@/lib/fields/exams";
 import { checkMeter } from "@/lib/fields/meter";
 import { wholeRupees } from "./payment";
 import { checkNotes } from "@/lib/fields/notes";
@@ -87,6 +88,7 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
           found("amount_after_due_date"),
         ) as unknown as Json,
         meter: checkMeter(extraction, pages) as unknown as Json,
+        exams: checkExams(extraction.exams, pages) as unknown as Json,
       });
       if (saveError) throw saveError;
     } catch (error) {
