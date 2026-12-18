@@ -4,7 +4,7 @@ import { safeNextPath } from "@/lib/auth/redirect";
 import { readSupabaseEnv } from "./env";
 
 /** Pages that need a signed-in user. */
-const PROTECTED = ["/documents", "/timeline"];
+const PROTECTED = ["/documents", "/timeline", "/tax"];
 /** Pages a signed-in user has no reason to see. */
 const AUTH_PAGES = ["/login", "/signup"];
 
