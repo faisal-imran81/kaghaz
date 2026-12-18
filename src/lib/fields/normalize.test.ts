@@ -39,6 +39,7 @@ const answer = (overrides: Partial<Extraction> = {}): Extraction => ({
   previous_reading_date: null,
   history: [],
   charges: [],
+  exams: [],
   ...overrides,
 });
 
@@ -254,7 +255,12 @@ describe("ExtractionSchema", () => {
       "previous_reading_date",
       "history",
       "charges",
+      "exams",
     ]);
+    expect(schema.properties.exams?.items).toMatchObject({
+      additionalProperties: false,
+      required: ["subject", "date", "start_time", "page", "line"],
+    });
     expect(schema.properties.history?.items).toMatchObject({
       additionalProperties: false,
       required: ["month", "units", "amount", "page", "line"],
