@@ -47,7 +47,9 @@ charges: the lines that make up this bill's total, such as the cost of units, fi
 - electricity_duty: electricity duty
 - tv_fee: TV fee or PTV fee
 - other: anything else
-Leave out totals and subtotals, any charge printed as zero, and the late payment surcharge that is only added if this bill is paid after its due date. Return an empty list for documents that are not bills.`;
+Leave out totals and subtotals, any charge printed as zero, and the late payment surcharge that is only added if this bill is paid after its due date. Return an empty list for documents that are not bills.
+
+Exams: for a date sheet, list every paper once, with the date it is on and its start time if printed. Point at the line that names the paper; it should be the row that also shows its date. Do not list holidays, breaks or result dates. Return an empty list for anything that is not a date sheet.`;
 
 /** The document's text, with a label on every line so values can point at their source. */
 export function documentMessage(pages: PageLines[]) {
