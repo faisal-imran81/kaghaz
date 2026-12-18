@@ -158,6 +158,12 @@ async function CalendarSection() {
 
 async function ShareSection() {
   const supabase = await createClient();
-  const { data } = await supabase.from("share_links").select("created_at").maybeSingle();
+  const { data, error } = await supabase
+    .from("share_links")
+    .select("created_at")
+    .maybeSingle();
+  // Not knowing must not look like having none: making one would replace the
+  // link the family already has.
+  if (error) return <LoadError title="Your share link could not be loaded" />;
   return <ShareLink since={data ? formatLongDate(new Date(data.created_at)) : null} />;
 }
