@@ -17,6 +17,26 @@ const task = (overrides: Partial<TaskRow> = {}): TaskRow => ({
 });
 
 describe("groupTasks", () => {
+  it("leaves out a paper once its day has passed, but not one today", () => {
+    const groups = groupTasks(
+      [
+        task({ title: "sat", source: "exam", due_on: "2026-12-12" }),
+        task({ title: "now", source: "exam", due_on: "2026-12-14" }),
+        task({
+          title: "ticked",
+          source: "exam",
+          due_on: "2026-12-10",
+          done_at: "2026-12-10T12:00:00Z",
+        }),
+      ],
+      today,
+    );
+    expect(groups.map((g) => [g.key, g.tasks.map((t) => t.title)])).toEqual([
+      ["today", ["now"]],
+      ["done", ["ticked"]],
+    ]);
+  });
+
   it("puts each task where it belongs, in order, leaving out empty groups", () => {
     const groups = groupTasks(
       [
