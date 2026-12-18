@@ -26,6 +26,19 @@ const MAX_QUOTE = 300;
 /** How many lines above a paper its date may be printed. */
 const DATE_REACH = 3;
 
+/** A YYYY-MM-DD that is a day on the calendar: not 30 February. */
+export function isRealDay(value: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return day.toISOString().slice(0, 10) === value;
+}
+
+/** HH:MM on a 24-hour clock. */
+export function isClockTime(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 /** Every time of day written on a line, as HH:MM: "9:00 AM", "2.30 pm", "14:30". */
 export function timesIn(line: string): string[] {
   const times: string[] = [];
@@ -60,7 +73,7 @@ export function checkExams(exams: Exam[], pages: SourcePage[]): ExamEntry[] {
     if (kept.length === MAX_EXAMS) break;
     const subject = exam.subject.replace(/\s+/g, " ").trim();
     if (!subject || subject.length > MAX_SUBJECT) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(exam.date)) continue;
+    if (!isRealDay(exam.date)) continue;
     if (exam.date < "2000-01-01" || exam.date > "2100-12-31") continue;
 
     const text = lineAt(pages, exam.page, exam.line);
@@ -72,8 +85,7 @@ export function checkExams(exams: Exam[], pages: SourcePage[]): ExamEntry[] {
       continue;
     }
 
-    const time =
-      exam.start_time && /^\d{2}:\d{2}$/.test(exam.start_time) ? exam.start_time : null;
+    const time = exam.start_time && isClockTime(exam.start_time) ? exam.start_time : null;
     kept.push({
       subject,
       date: exam.date,
