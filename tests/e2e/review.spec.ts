@@ -135,4 +135,29 @@ test.describe("checking the values against the page", () => {
     ).toBeVisible();
     await other.close();
   });
+  test("an unnamed bill takes the month the person adds as its name", async ({
+    page,
+  }) => {
+    const documentUrl = await uploadAndOpenReview(page);
+
+    const period = value(page, "Period");
+    await period.getByRole("button", { name: "Add it from my copy" }).click();
+    await period.getByLabel("What your copy says").fill("NOV 2026");
+    await period.getByRole("button", { name: "Save" }).click();
+    await expect(period).toContainText("NOV 2026");
+
+    const progress = page.getByRole("status").filter({ hasText: "checked" });
+    for (let checked = 2; checked <= 6; checked++) {
+      await page
+        .getByRole("button", { name: /^(Yes, it is right|It is not there)$/ })
+        .first()
+        .click();
+      await expect(progress).toHaveText(`${checked} of 6 checked`);
+    }
+
+    await page.goto(documentUrl);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Electricity bill, November 2026",
+    );
+  });
 });
