@@ -13,6 +13,7 @@ import { checkMeter } from "@/lib/fields/meter";
 import { wholeRupees } from "./payment";
 import { checkNotes } from "@/lib/fields/notes";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { titleFromValues } from "./auto-title";
 import { STALE_READ_MS } from "./labels";
 import { parseLines } from "./lines";
 
@@ -74,6 +75,19 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
       const found = (key: string) =>
         wholeRupees(fieldRows.find((row) => row.key === key)?.value ?? null);
 
+      // Named before the values are saved: the page stops refreshing once
+      // they are, and should already show the new name by then. Only values
+      // seen on their line are used; one to check could be wrong.
+      const seen = (key: string) => {
+        const row = fieldRows.find((candidate) => candidate.key === key);
+        return row?.status === "verified" ? row.value : null;
+      };
+      await nameFromValues(supabase, documentId, {
+        type: extraction.document_type,
+        period: seen("billing_period"),
+        issuer: seen("issuer"),
+      });
+
       const { error: saveError } = await supabase.rpc("save_document_fields", {
         target_document: documentId,
         ticket,
@@ -115,4 +129,22 @@ export async function markFindFailed(
     .eq("status", "text_ready")
     .eq("fields_started_at", ticket);
   if (error) throw error;
+}
+
+/**
+ * Names a document the person left unnamed, from its values. A failure only
+ * keeps the old name, so it is logged and not passed on.
+ */
+export async function nameFromValues(
+  supabase: Client,
+  documentId: string,
+  values: Parameters<typeof titleFromValues>[0],
+) {
+  const title = titleFromValues(values);
+  if (!title) return;
+  const { error } = await supabase.rpc("name_document_from_values", {
+    target_document: documentId,
+    new_title: title,
+  });
+  if (error) console.error(`Could not name document ${documentId}`, error);
 }
