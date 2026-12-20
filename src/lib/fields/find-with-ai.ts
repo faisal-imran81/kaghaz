@@ -2,6 +2,7 @@ import "server-only";
 import Groq from "groq-sdk";
 import { documentMessage, SYSTEM_PROMPT, type PageLines } from "./prompt";
 import { ExtractionSchema, extractionJsonSchema, type Extraction } from "./schema";
+import { answerBudget, estimateTokens, tokensPerMinute } from "./token-budget";
 
 /**
  * Two tries of a minute each, so OCR plus the search stays well inside the
@@ -12,7 +13,8 @@ const AI_TIMEOUT_MS = 60_000;
 /** One of the models Groq runs with strict structured outputs. */
 export const MODEL = "openai/gpt-oss-120b";
 
-export type FindErrorReason = "ai_unavailable" | "invalid_output";
+export type FindErrorReason =
+  "ai_unavailable" | "ai_busy" | "too_long" | "invalid_output";
 
 export class FindError extends Error {
   constructor(
@@ -37,13 +39,22 @@ export async function findWithAi(pages: PageLines[]): Promise<Extraction> {
     throw new FindError("ai_unavailable", `No Groq key: ${String(error)}`);
   }
 
+  const message = documentMessage(pages);
+  const promptTokens = estimateTokens(
+    SYSTEM_PROMPT + message + JSON.stringify(extractionJsonSchema),
+  );
+  const maxAnswer = answerBudget(promptTokens, tokensPerMinute());
+  if (maxAnswer === null) {
+    throw new FindError("too_long", `About ${promptTokens} tokens to send`);
+  }
+
   let completion;
   try {
     completion = await client.chat.completions.create({
       model: MODEL,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: documentMessage(pages) },
+        { role: "user", content: message },
       ],
       response_format: {
         type: "json_schema",
@@ -57,15 +68,19 @@ export async function findWithAi(pages: PageLines[]): Promise<Extraction> {
       // itself is not needed back.
       reasoning_effort: "medium",
       include_reasoning: false,
-      max_completion_tokens: 8_000,
+      max_completion_tokens: maxAnswer,
       temperature: 0,
     });
   } catch (error) {
     if (error instanceof Groq.APIError) {
-      throw new FindError(
-        "ai_unavailable",
-        `Groq API error ${error.status}: ${error.message}`,
-      );
+      // 429: this minute's allowance is used up. 413: one request is over it.
+      const reason =
+        error.status === 429
+          ? "ai_busy"
+          : error.status === 413
+            ? "too_long"
+            : "ai_unavailable";
+      throw new FindError(reason, `Groq API error ${error.status}: ${error.message}`);
     }
     throw new FindError("ai_unavailable", String(error));
   }
