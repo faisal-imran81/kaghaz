@@ -11,7 +11,7 @@ const NAV = [
   { key: "tax", href: "/tax", label: "Tax" },
 ] as const;
 
-type Section = (typeof NAV)[number]["key"];
+type Section = (typeof NAV)[number]["key"] | "account";
 
 /** Top bar for signed-in pages: the name, where to go, who is signed in, and a way out. */
 export async function AppHeader({ current }: { current?: Section } = {}) {
@@ -48,11 +48,14 @@ export async function AppHeader({ current }: { current?: Section } = {}) {
           </ul>
         </nav>
         <div className="flex min-w-0 items-center gap-3">
-          {email ? (
-            <span className="hidden truncate text-small text-ink-soft sm:inline">
-              {email}
-            </span>
-          ) : null}
+          <Link
+            href="/account"
+            aria-current={current === "account" ? "page" : undefined}
+            className="min-w-0 truncate rounded-sm px-2 py-1.5 text-small text-ink-soft transition-colors hover:bg-sunk hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+          >
+            <span className="sm:hidden">Account</span>
+            <span className="hidden sm:inline">{email ?? "Account"}</span>
+          </Link>
           <form action={signOut}>
             <Button type="submit" variant="quiet" size="sm">
               Sign out
