@@ -377,6 +377,7 @@ export type Database = {
         Args: { choice: string; new_value?: string; target_field: string };
         Returns: Database["public"]["Enums"]["document_status"];
       };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       final_value: {
         Args: { field_key: string; target_document: string };
         Returns: string;
