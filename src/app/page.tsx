@@ -64,8 +64,12 @@ export default function Home() {
       </main>
       <footer className="border-t border-rule py-8">
         <Container className="flex flex-wrap items-baseline justify-between gap-4 text-small text-ink-soft">
-          <p>Being built in the open over 15 days.</p>
-          <TextLink href={siteConfig.repo}>Follow the code on GitHub</TextLink>
+          <p>For Pakistani utility bills and university notices.</p>
+          <nav aria-label="About Kaghaz" className="flex flex-wrap gap-x-6 gap-y-2">
+            <TextLink href="/privacy">Privacy</TextLink>
+            <TextLink href="/terms">Terms</TextLink>
+            <TextLink href={siteConfig.repo}>Code on GitHub</TextLink>
+          </nav>
         </Container>
       </footer>
     </div>
