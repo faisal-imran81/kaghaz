@@ -64,10 +64,20 @@ test.describe("home page", () => {
     }
   });
 
-  test("links to the code on GitHub", async ({ page }) => {
-    await expect(
-      page.getByRole("link", { name: "Follow the code on GitHub" }),
-    ).toHaveAttribute("href", "https://github.com/faisal-imran81/kaghaz");
+  test("links to privacy, terms and the code on GitHub", async ({ page }) => {
+    const footer = page.getByRole("navigation", { name: "About Kaghaz" });
+    await expect(footer.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute(
+      "href",
+      "/terms",
+    );
+    await expect(footer.getByRole("link", { name: "Code on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/faisal-imran81/kaghaz",
+    );
   });
 
   test("never scrolls sideways", async ({ page }) => {
