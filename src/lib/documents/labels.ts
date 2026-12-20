@@ -63,13 +63,24 @@ export const documentTypeLabels: Record<string, string> = {
   other: "Other document",
 };
 
-type FieldsError = "ai_unavailable" | "invalid_output" | "not_saved";
+type FieldsError =
+  "ai_unavailable" | "ai_busy" | "too_long" | "invalid_output" | "not_saved";
 
 /** Why the search for values stopped, and what the person can do. */
 const fieldsErrorAdvice: Record<FieldsError, { title: string; advice: string }> = {
   ai_unavailable: {
     title: "Could not look for the amount and dates",
     advice: "The service that reads values did not answer. Try again in a minute.",
+  },
+  ai_busy: {
+    title: "Too many papers at once",
+    advice:
+      "Kaghaz can look through only a few documents a minute. Wait a minute, then try again.",
+  },
+  too_long: {
+    title: "This document is too long to look through at once",
+    advice:
+      "Upload only the pages with the amount and dates, or a clearer photo with less around the paper.",
   },
   invalid_output: {
     title: "The answer came back incomplete",
