@@ -15,7 +15,11 @@ export default function SignupPage() {
       <div className="mt-8">
         <AuthForm mode="sign-up" action={signUp} />
       </div>
-      <p className="mt-8 text-small text-ink-soft">
+      <p className="mt-5 text-caption text-ink-soft">
+        By creating an account you agree to the <TextLink href="/terms">Terms</TextLink>{" "}
+        and <TextLink href="/privacy">Privacy</TextLink> notice.
+      </p>
+      <p className="mt-6 text-small text-ink-soft">
         Already have an account? <TextLink href="/login">Sign in</TextLink>
       </p>
     </>
