@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support/auth";
 import {
+  BILL_LINES,
   oversizedPdf,
   pdf,
   photo,
@@ -18,17 +19,23 @@ test.describe("uploading through the app", () => {
     await expect(page.getByRole("heading", { name: "Upload a document" })).toBeVisible();
   });
 
-  test("a PDF bill is stored privately and listed", async ({ page }) => {
+  test("a PDF bill is stored privately and named from what was found", async ({
+    page,
+  }) => {
     await page.getByLabel("Choose a bill or notice").setInputFiles({
-      name: "LESCO_bill-Nov.pdf",
+      name: "IMG_2041.pdf",
       mimeType: "application/pdf",
-      buffer: pdf(),
+      buffer: pdf(["ISSUED BY LESCO", "BILL MONTH NOV 2026", ...BILL_LINES]),
     });
-    await expect(page.getByLabel("Name")).toHaveValue("LESCO bill Nov");
+    // The file's name is not a name for the bill, so nothing is filled in.
+    await expect(page.getByLabel("Name")).toHaveValue("");
     await page.getByRole("button", { name: "Upload document" }).click();
 
     await expect(page).toHaveURL(DOCUMENT_URL);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("LESCO bill Nov");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Electricity bill, November 2026",
+      { timeout: 20_000 },
+    );
     const link = page.getByRole("main").getByRole("link", { name: /^Open file \(PDF/ });
     await expect(link).toBeVisible();
 
@@ -38,6 +45,23 @@ test.describe("uploading through the app", () => {
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toBe("application/pdf");
     expect(response.url()).toContain("/storage/v1/object/sign/documents/");
+  });
+
+  test("a name the person typed is kept once the values are found", async ({ page }) => {
+    await page.getByLabel("Choose a bill or notice").setInputFiles({
+      name: "scan.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf(["ISSUED BY LESCO", "BILL MONTH NOV 2026", ...BILL_LINES]),
+    });
+    await page.getByLabel("Name").fill("Ammi's house, November");
+    await page.getByRole("button", { name: "Upload document" }).click();
+
+    await expect(page.getByRole("heading", { name: "What Kaghaz found" })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Ammi's house, November",
+    );
   });
 
   test("a photo of a fee challan can be filed as a university notice", async ({
