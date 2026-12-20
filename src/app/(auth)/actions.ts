@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { RESET_LANDING } from "@/lib/auth/reset";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
 
@@ -82,4 +83,33 @@ export async function signOut() {
   // Only this browser. Signing out on a laptop should not sign out the phone.
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
+}
+
+/**
+ * Sends a link to choose a new password. The answer is the same whether or
+ * not the email has an account, so the form cannot be used to find out who
+ * uses Kaghaz.
+ */
+export async function requestPasswordReset(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const { email } = readCredentials(formData);
+  if (!EMAIL.test(email)) return { error: "Enter the email you signed up with.", email };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteConfig.url}/auth/confirm?next=${RESET_LANDING}`,
+  });
+  if (
+    error?.code === "over_email_send_rate_limit" ||
+    error?.code === "over_request_rate_limit"
+  ) {
+    return { error: authErrorMessage(error.code, ""), email };
+  }
+
+  return {
+    notice: `If ${email} has a Kaghaz account, a link to choose a new password is on its way. It works once, for an hour.`,
+    email,
+  };
 }
