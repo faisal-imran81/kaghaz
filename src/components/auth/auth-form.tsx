@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 
 type AuthFormProps = {
-  mode: "sign-in" | "sign-up";
+  mode: "sign-in" | "sign-up" | "reset";
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
 };
 
@@ -20,6 +20,7 @@ const copy = {
     pending: "Creating account",
     password: "new-password",
   },
+  reset: { submit: "Send the link", pending: "Sending", password: null },
 } as const;
 
 export function AuthForm({ mode, action }: AuthFormProps) {
@@ -30,6 +31,9 @@ export function AuthForm({ mode, action }: AuthFormProps) {
     return (
       <Notice tone="success" title="Check your email" live>
         {state.notice}
+        {mode === "reset" ? (
+          <> Nothing after a few minutes? Look in spam, or try again.</>
+        ) : null}
       </Notice>
     );
   }
@@ -40,7 +44,7 @@ export function AuthForm({ mode, action }: AuthFormProps) {
         <Notice tone="error" title={state.error} live />
       ) : (
         <Suspense fallback={null}>
-          <LinkError />
+          <LinkError mode={mode} />
         </Suspense>
       )}
 
@@ -55,17 +59,19 @@ export function AuthForm({ mode, action }: AuthFormProps) {
         />
       </Field>
 
-      <Field
-        label="Password"
-        required
-        hint={
-          mode === "sign-up"
-            ? "At least 8 characters, with letters and numbers."
-            : undefined
-        }
-      >
-        <Input name="password" type="password" autoComplete={text.password} />
-      </Field>
+      {text.password ? (
+        <Field
+          label="Password"
+          required
+          hint={
+            mode === "sign-up"
+              ? "At least 8 characters, with letters and numbers."
+              : undefined
+          }
+        >
+          <Input name="password" type="password" autoComplete={text.password} />
+        </Field>
+      ) : null}
 
       {/* The page to return to after signing in, read from the address. */}
       <Suspense fallback={null}>
@@ -85,8 +91,16 @@ function NextPathField() {
 }
 
 /** Shown when an email link was expired or already used. */
-function LinkError() {
+function LinkError({ mode }: { mode: AuthFormProps["mode"] }) {
   if (useSearchParams().get("error") !== "link") return null;
+  if (mode === "reset") {
+    return (
+      <Notice tone="warning" title="That reset link has run out">
+        A link works once, for an hour. Ask for a new one below and open it on this phone
+        or computer.
+      </Notice>
+    );
+  }
   return (
     <Notice tone="warning" title="That link could not sign you in here">
       If you opened it on another phone or browser, your email is most likely confirmed
