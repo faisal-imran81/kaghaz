@@ -115,6 +115,7 @@ export type Database = {
           status: Database["public"]["Enums"]["document_status"];
           storage_path: string | null;
           title: string;
+          title_from_values: boolean;
           units: Json | null;
           updated_at: string;
           user_id: string;
@@ -141,6 +142,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title: string;
+          title_from_values?: boolean;
           units?: Json | null;
           updated_at?: string;
           user_id?: string;
@@ -166,6 +168,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["document_status"];
           storage_path?: string | null;
           title?: string;
+          title_from_values?: boolean;
           units?: Json | null;
           updated_at?: string;
           user_id?: string;
@@ -387,6 +390,10 @@ export type Database = {
       mark_document_read_failed: {
         Args: { reason: string; target_document: string; ticket?: string };
         Returns: undefined;
+      };
+      name_document_from_values: {
+        Args: { new_title: string; target_document: string };
+        Returns: boolean;
       };
       record_meter_check: {
         Args: { reading: number; target_document: string };
