@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/(auth)/actions";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -61,9 +62,16 @@ async function AccountDetails({ searchParams }: Props) {
           <dt className="text-small text-ink-soft">Email</dt>
           <dd className="mt-0.5 break-all">{email}</dd>
         </dl>
-        <ButtonLink href="/account/password" variant="secondary" className="mt-5">
-          Change your password
-        </ButtonLink>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink href="/account/password" variant="secondary">
+            Change your password
+          </ButtonLink>
+          <form action={signOut}>
+            <Button type="submit" variant="quiet">
+              Sign out
+            </Button>
+          </form>
+        </div>
       </Sheet>
 
       <Sheet>
