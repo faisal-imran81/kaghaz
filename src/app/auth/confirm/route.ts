@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { RESET_LANDING } from "@/lib/auth/reset";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,6 +27,9 @@ export async function GET(request: NextRequest) {
     failed = Boolean(error);
   }
 
-  const target = new URL(failed ? "/login?error=link" : next, request.url);
+  // A reset link that has run out goes back to asking for a new one.
+  const onFailure =
+    next === RESET_LANDING ? "/forgot-password?error=link" : "/login?error=link";
+  const target = new URL(failed ? onFailure : next, request.url);
   return NextResponse.redirect(target);
 }
