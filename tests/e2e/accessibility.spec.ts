@@ -32,6 +32,10 @@ const publicPages = [
   { name: "sign in", path: "/login" },
   { name: "sign in after an expired link", path: "/login?error=link" },
   { name: "create an account", path: "/signup" },
+  { name: "forgot password", path: "/forgot-password" },
+  { name: "privacy", path: "/privacy" },
+  { name: "terms", path: "/terms" },
+  { name: "account deleted", path: "/deleted" },
 ];
 
 for (const { name, path } of publicPages) {
@@ -160,6 +164,23 @@ test("a document that is not there has no WCAG A or AA violations", async ({ pag
   await page.goto("/documents/00000000-0000-4000-8000-000000000000");
   await expect(
     page.getByRole("heading", { name: "This document is not in your account" }),
+  ).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
+
+test("the account pages have no WCAG A or AA violations", async ({ page }) => {
+  await signIn(page, await createUser("a11y-account"));
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "Delete your account" })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page.getByText(/exactly to confirm/)).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await page.goto("/account/password");
+  await expect(
+    page.getByRole("heading", { name: "Choose a new password" }),
   ).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
