@@ -51,12 +51,13 @@ export async function AppHeader({ current }: { current?: Section } = {}) {
           <Link
             href="/account"
             aria-current={current === "account" ? "page" : undefined}
-            className="min-w-0 truncate rounded-sm px-2 py-1.5 text-small text-ink-soft transition-colors hover:bg-sunk hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+            className="shrink-0 rounded-sm px-2 py-1.5 text-small text-ink-soft transition-colors hover:bg-sunk hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8 sm:min-w-0 sm:shrink sm:truncate"
           >
             <span className="sm:hidden">Account</span>
             <span className="hidden sm:inline">{email ?? "Account"}</span>
           </Link>
-          <form action={signOut}>
+          {/* On a phone there is no room; signing out is on the account page. */}
+          <form action={signOut} className="hidden sm:block">
             <Button type="submit" variant="quiet" size="sm">
               Sign out
             </Button>
