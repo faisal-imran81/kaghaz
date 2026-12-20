@@ -3,10 +3,20 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { claimForFinding, findFields, markFindFailed } from "@/lib/documents/find-fields";
+import {
+  claimForFinding,
+  findFields,
+  markFindFailed,
+  nameFromValues,
+} from "@/lib/documents/find-fields";
+import { confirmedValue } from "@/lib/documents/payment";
 import { claimForReading, markFailed, readDocument } from "@/lib/documents/read-document";
 import { DOCUMENTS_BUCKET, isUuid, storagePath } from "@/lib/documents/storage-path";
-import { ACCEPTED_TYPES, type AcceptedType } from "@/lib/documents/files";
+import {
+  ACCEPTED_TYPES,
+  titleFromFilename,
+  type AcceptedType,
+} from "@/lib/documents/files";
 import { checkStoredFile } from "@/lib/documents/stored-file";
 import { cleanPersonValue } from "@/lib/fields/normalize";
 import { FIELD_KEYS, type FieldKey } from "@/lib/fields/schema";
@@ -20,6 +30,7 @@ const KINDS: DocumentKind[] = ["utility_bill", "university_notice", "other"];
 export type SaveDocumentInput = {
   documentId: string;
   type: AcceptedType;
+  /** Empty to let Kaghaz name it from what it finds. */
   title: string;
   kind: DocumentKind;
   originalFilename: string;
@@ -60,10 +71,13 @@ export async function saveDocument(
   ) {
     return { error: TRY_AGAIN };
   }
-  const title = input.title.trim();
-  if (title.length < 1 || title.length > 200) {
+  const typed = input.title.trim();
+  if (typed.length > 200) {
     return { error: "Give the document a name of up to 200 characters." };
   }
+  // Without a name, the file's stands in until Kaghaz finds a better one.
+  const titleFromValues = typed.length === 0;
+  const title = titleFromValues ? titleFromFilename(input.originalFilename) : typed;
   if (!KINDS.includes(input.kind))
     return { error: "Choose what kind of document this is." };
 
@@ -97,6 +111,7 @@ export async function saveDocument(
   const { error } = await supabase.from("documents").insert({
     id: input.documentId,
     title,
+    title_from_values: titleFromValues,
     kind: input.kind,
     storage_path: path,
     original_filename: input.originalFilename.slice(0, 255) || null,
@@ -176,7 +191,7 @@ export async function decideField(
   const supabase = await createClient();
   const { data: field } = await supabase
     .from("extracted_fields")
-    .select("key")
+    .select("key, document_id")
     .eq("id", fieldId)
     .maybeSingle();
   if (!field || !FIELD_KEYS.includes(field.key as FieldKey)) {
@@ -198,8 +213,36 @@ export async function decideField(
   if (error || !status) {
     return { error: "Your answer could not be saved. Try again in a minute." };
   }
+  if (status === "confirmed") await nameFromAnswers(supabase, field.document_id);
   refresh();
   return { done: status === "confirmed" };
+}
+
+/**
+ * Once every value is answered, names an unnamed document again from the
+ * values as the person confirmed them, in case they corrected the month or
+ * who sent it.
+ */
+async function nameFromAnswers(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  documentId: string,
+) {
+  const [{ data: document }, { data: fields }] = await Promise.all([
+    supabase.from("documents").select("detected_type").eq("id", documentId).maybeSingle(),
+    supabase
+      .from("extracted_fields")
+      .select("key, value, person_choice, person_value")
+      .eq("document_id", documentId)
+      .in("key", ["billing_period", "issuer"]),
+  ]);
+  if (!document || !fields) return;
+  const answer = (key: string) =>
+    confirmedValue(fields.find((field) => field.key === key));
+  await nameFromValues(supabase, documentId, {
+    type: document.detected_type,
+    period: answer("billing_period"),
+    issuer: answer("issuer"),
+  });
 }
 
 /** Long enough for five scanned pages of OCR and the AI's answer, with room to spare. */
