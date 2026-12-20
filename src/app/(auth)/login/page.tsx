@@ -15,6 +15,9 @@ export default function LoginPage() {
       <div className="mt-8">
         <AuthForm mode="sign-in" action={signIn} />
       </div>
+      <p className="mt-4 text-small">
+        <TextLink href="/forgot-password">Forgot your password?</TextLink>
+      </p>
       <p className="mt-8 text-small text-ink-soft">
         New to Kaghaz? <TextLink href="/signup">Create an account</TextLink>
       </p>
