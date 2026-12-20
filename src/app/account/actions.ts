@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { removeOwnFiles } from "@/lib/account/files";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,4 +38,46 @@ export async function changePassword(
     };
   }
   redirect("/account?changed=password");
+}
+
+export type DeleteState = { error?: string };
+
+/**
+ * Deletes the account for good: the files first, through storage, then the
+ * account and everything in the database with it. The person types their
+ * email to confirm, so a stray tap cannot do it.
+ */
+export async function deleteAccount(
+  _prev: DeleteState,
+  formData: FormData,
+): Promise<DeleteState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  const email = typeof auth?.claims?.email === "string" ? auth.claims.email : null;
+  if (!userId || !email) return { error: "Sign in again, then try once more." };
+
+  const typed = String(formData.get("confirm") ?? "")
+    .trim()
+    .toLowerCase();
+  if (typed !== email.toLowerCase()) {
+    return { error: `Type ${email} exactly to confirm.` };
+  }
+
+  const TRY_AGAIN = "Your account could not be deleted. Try again in a minute.";
+  if (!(await removeOwnFiles(supabase, userId))) return { error: TRY_AGAIN };
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    return {
+      error:
+        error.hint === "files_left"
+          ? TRY_AGAIN
+          : "Your files were removed, but the account could not be deleted. Try again in a minute.",
+    };
+  }
+
+  // The session belongs to an account that no longer exists.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/deleted");
 }
