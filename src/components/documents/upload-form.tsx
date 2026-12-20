@@ -14,7 +14,6 @@ import {
   SNIFF_BYTES,
   checkFile,
   formatBytes,
-  titleFromFilename,
   type AcceptedType,
 } from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/client";
@@ -52,7 +51,6 @@ export function UploadForm() {
   const [isPending, startTransition] = useTransition();
   // Reading a file is async; only the most recent choice may win.
   const latestFile = useRef<File | null>(null);
-  const autoTitle = useRef("");
 
   function clearFile() {
     latestFile.current = null;
@@ -73,12 +71,6 @@ export function UploadForm() {
       return;
     }
     setChosen({ file, type: result.type });
-    // Keep a name the person typed; only replace one we filled in ourselves.
-    const suggested = titleFromFilename(file.name);
-    setTitle((current) =>
-      current.trim() === "" || current === autoTitle.current ? suggested : current,
-    );
-    autoTitle.current = suggested;
   }
 
   function onDrop(event: DragEvent<HTMLLabelElement>) {
@@ -196,13 +188,15 @@ export function UploadForm() {
         ) : null}
       </div>
 
-      <Field label="Name" required hint="How it appears in your list.">
+      <Field
+        label="Name"
+        hint="Leave it empty and Kaghaz names it from what it finds, like “Electricity bill, December 2026”."
+      >
         <Input
           name="title"
           value={title}
           maxLength={200}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Electricity bill, November"
         />
       </Field>
 
