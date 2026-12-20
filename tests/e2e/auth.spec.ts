@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addDocument, createUser, uniqueEmail } from "./support/supabase";
+import { signOut } from "./support/auth";
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto("/login");
@@ -30,8 +31,7 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL("/documents");
     await expect(page.getByRole("heading", { name: "No documents yet" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page).toHaveURL("/login");
+    await signOut(page);
   });
 
   test("a weak password is refused with a reason", async ({ page }) => {
@@ -72,8 +72,7 @@ test("user B never sees user A's documents", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No documents yet" })).toBeVisible();
   await expect(page.getByText("Ayesha's gas bill, November")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/login");
+  await signOut(page);
   await signIn(page, ayesha.email, ayesha.password);
   await expect(page.getByText("Ayesha's gas bill, November")).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./support/auth";
+import { signIn, signOut } from "./support/auth";
 import { createUser } from "./support/supabase";
 import { pdf } from "../fixtures/files";
 
@@ -28,11 +28,6 @@ async function linkInEmail(page: Page, email: string) {
   const link = String(message.Text).match(/https?:\/\/\S+/)?.[0];
   if (!link) throw new Error("The email has no link");
   return link.replaceAll("&amp;", "&");
-}
-
-async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/login");
 }
 
 test("a forgotten password is reset from the emailed link", async ({ page }) => {
