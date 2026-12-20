@@ -4,10 +4,15 @@ import type { Database } from "@/lib/supabase/database.types";
 
 const BUCKET = "documents";
 
+/** Deeper than any path the app writes, so a mistake cannot loop for ever. */
+const MAX_DEPTH = 8;
+const PAGE = 1000;
+
 /**
  * Every file in a person's storage folder: their documents under
- * <user>/<document>/ and their receipts under <user>/receipts/<task>/.
- * Storage lists one folder at a time, so this walks down three levels.
+ * <user>/<document>/, the page pictures under <user>/<document>/pages/<read>/
+ * and their receipts under <user>/receipts/<task>/. Storage lists one folder
+ * at a time, so this walks down into each one.
  */
 export async function listOwnFiles(
   supabase: SupabaseClient<Database>,
@@ -15,17 +20,19 @@ export async function listOwnFiles(
 ): Promise<string[] | null> {
   const files: string[] = [];
   const walk = async (folder: string, depth: number): Promise<boolean> => {
-    const { data, error } = await supabase.storage
-      .from(BUCKET)
-      .list(folder, { limit: 1000 });
-    if (error) return false;
-    for (const item of data) {
-      const path = `${folder}/${item.name}`;
-      // Folders come back without an id.
-      if (item.id) files.push(path);
-      else if (depth < 3 && !(await walk(path, depth + 1))) return false;
+    for (let offset = 0; ; offset += PAGE) {
+      const { data, error } = await supabase.storage
+        .from(BUCKET)
+        .list(folder, { limit: PAGE, offset });
+      if (error) return false;
+      for (const item of data) {
+        const path = `${folder}/${item.name}`;
+        // Folders come back without an id.
+        if (item.id) files.push(path);
+        else if (depth >= MAX_DEPTH || !(await walk(path, depth + 1))) return false;
+      }
+      if (data.length < PAGE) return true;
     }
-    return true;
   };
   return (await walk(userId, 1)) ? files : null;
 }
