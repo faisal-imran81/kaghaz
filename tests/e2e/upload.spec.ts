@@ -64,25 +64,28 @@ test.describe("uploading through the app", () => {
     );
   });
 
-  test("a photo of a fee challan can be filed as a university notice", async ({
+  test("a photo of a fee challan is recognised as one, without being asked", async ({
     page,
   }) => {
+    await expect(page.getByText("What is it?")).toHaveCount(0);
     await page.getByLabel("Choose a bill or notice").setInputFiles({
       name: "challan.png",
       mimeType: "image/png",
       buffer: photo(["FEE CHALLAN SPRING 2027", "LAST DATE 15 JAN 2027"]),
     });
     await page.getByLabel("Name").fill("Fee challan, spring");
-    await page.getByLabel(/University notice/).check();
     await page.getByRole("button", { name: "Upload document" }).click();
 
     await expect(page).toHaveURL(DOCUMENT_URL);
+    await expect(page.getByRole("heading", { name: "What Kaghaz found" })).toBeVisible({
+      timeout: 30_000,
+    });
     await page.getByRole("link", { name: "Your documents" }).click();
     await expect(
       page.getByRole("link", { name: "Fee challan, spring", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("list", { name: "Documents" }).getByText("University notice"),
+      page.getByRole("list", { name: "Documents" }).getByText(/^Fee challan(?!, spring)/),
     ).toBeVisible();
   });
 
