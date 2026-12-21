@@ -59,7 +59,20 @@ import { ACCEPTED_TYPES, formatBytes, type AcceptedType } from "@/lib/documents/
 import { createClient } from "@/lib/supabase/server";
 import { findFieldsAgain, readAgain } from "../actions";
 
-export const metadata: Metadata = { title: "Document" };
+/** The tab says which document it is, so several open tabs can be told apart. */
+export async function generateMetadata({
+  params,
+}: PageProps<"/documents/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  if (!isUuid(id)) return { title: "Document" };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("documents")
+    .select("title")
+    .eq("id", id)
+    .maybeSingle();
+  return { title: data?.title ?? "Document" };
+}
 
 // Server actions on this page read the upload and ask the AI after the response
 // (with after()), which runs inside this limit.
