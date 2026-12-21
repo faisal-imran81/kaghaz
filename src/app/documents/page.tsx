@@ -18,6 +18,7 @@ import { documentTypeLabels, statusLabels, typeLabelFor } from "@/lib/documents/
 import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
 import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/documents/search";
 import { formatMonth, formatRupees, toIsoDate } from "@/lib/format";
+import { tidyName } from "@/lib/documents/tidy";
 
 export const metadata: Metadata = { title: "Your documents" };
 
@@ -195,7 +196,7 @@ async function DocumentList({ searchParams }: Props) {
                   <p className="text-small text-ink-soft">
                     {[
                       typeLabelFor(doc.detected_type, doc.kind),
-                      doc.issuer,
+                      doc.issuer ? tidyName(doc.issuer) : null,
                       doc.month ? formatMonth(doc.month) : null,
                     ]
                       .filter(Boolean)

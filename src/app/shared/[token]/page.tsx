@@ -12,6 +12,7 @@ import { daysUntil, formatLongDate, formatRupees, parseDate } from "@/lib/format
 import { shareToken } from "@/lib/share/link";
 import { createClient } from "@/lib/supabase/server";
 import { whenText } from "@/lib/tasks/timeline";
+import { tidyName } from "@/lib/documents/tidy";
 
 export const metadata: Metadata = {
   title: "What is due at home",
@@ -160,7 +161,10 @@ async function Shared({ params }: { params: PageProps<"/shared/[token]">["params
                     <span>
                       <span className="font-semibold">{row.title}</span>
                       <span className="block text-small text-ink-soft">
-                        {[row.issuer?.trim(), row.document_title]
+                        {[
+                          row.issuer?.trim() ? tidyName(row.issuer) : null,
+                          row.document_title,
+                        ]
                           .filter(Boolean)
                           .join(", ")}
                       </span>
@@ -243,7 +247,9 @@ function Bill({ row, today }: { row: Row; today: Date }) {
           ) : null}
         </div>
         <p className="text-small text-ink-soft">
-          {[row.issuer?.trim(), row.document_title].filter(Boolean).join(", ")}
+          {[row.issuer?.trim() ? tidyName(row.issuer) : null, row.document_title]
+            .filter(Boolean)
+            .join(", ")}
         </p>
         {due && row.due_on ? (
           <p className="text-small">

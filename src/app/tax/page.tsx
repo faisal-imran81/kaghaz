@@ -21,6 +21,7 @@ import {
   type Connection,
 } from "@/lib/tax/statement";
 import { parseTaxYear, taxYearOn, taxYearSpan } from "@/lib/tax/tax-year";
+import { tidyName } from "@/lib/documents/tidy";
 
 export const metadata: Metadata = { title: "Tax on your bills" };
 
@@ -225,7 +226,8 @@ function ConnectionTable({
   headingId: string;
 }) {
   const kind = documentTypeLabels[connection.documentType ?? "other"] ?? "Bill";
-  const name = [connection.issuer, kind.toLowerCase()].filter(Boolean).join(" ");
+  const issuer = connection.issuer ? tidyName(connection.issuer) : null;
+  const name = [issuer, kind.toLowerCase()].filter(Boolean).join(" ");
 
   return (
     <section aria-labelledby={headingId} className="mt-10 break-inside-avoid">
