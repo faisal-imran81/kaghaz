@@ -9,6 +9,7 @@ import {
   markFindFailed,
   nameFromValues,
 } from "@/lib/documents/find-fields";
+import { listFiles, removeFiles } from "@/lib/account/files";
 import { confirmedValue } from "@/lib/documents/payment";
 import { claimForReading, markFailed, readDocument } from "@/lib/documents/read-document";
 import { DOCUMENTS_BUCKET, isUuid, storagePath } from "@/lib/documents/storage-path";
@@ -308,4 +309,41 @@ async function inBackground(
   if (!accessToken) return false;
   after(() => work(createTokenClient(accessToken)));
   return true;
+}
+
+export type DeleteDocumentResult = { error?: string };
+
+/**
+ * Deletes a document for good: its file, page pictures and receipts first,
+ * then the record, which takes its values and tasks with it. If a copy of the
+ * same bill is left, the database hands it the timeline task.
+ */
+export async function deleteDocument(documentId: string): Promise<DeleteDocumentResult> {
+  const failed = { error: "The document could not be deleted. Try again in a minute." };
+  if (!isUuid(documentId)) {
+    return { error: "That did not work. Reload the page and try again." };
+  }
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) return { error: "Sign in again to delete this document." };
+
+  // Row level security: only the person's own document is found.
+  const { data: document } = await supabase
+    .from("documents")
+    .select("id, tasks(receipt_path)")
+    .eq("id", documentId)
+    .maybeSingle();
+  if (!document) return failed;
+
+  const files = await listFiles(supabase, `${userId}/${document.id}`);
+  if (!files) return failed;
+  const receipts = document.tasks.flatMap((task) =>
+    task.receipt_path ? [task.receipt_path] : [],
+  );
+  if (!(await removeFiles(supabase, [...files, ...receipts]))) return failed;
+
+  const { error } = await supabase.from("documents").delete().eq("id", document.id);
+  if (error) return failed;
+  redirect("/documents");
 }
