@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
 import { FieldReview } from "./field-review";
+import { KeepFoundButton } from "./keep-found-button";
 import { PageView } from "./page-view";
 import type { ReviewField, ReviewPage } from "./types";
 
@@ -30,6 +31,9 @@ export function ReviewScreen({
   );
 
   const checked = fields.filter((field) => field.person_choice !== null).length;
+  const foundOpen = fields.filter(
+    (field) => field.status === "verified" && field.person_choice === null,
+  ).length;
   const allChecked = fields.length > 0 && checked === fields.length;
   const page = pages.find((p) => p.pageNumber === pageNumber) ?? pages[0];
 
@@ -82,6 +86,11 @@ export function ReviewScreen({
         ) : (
           <p className="text-ink-soft">The pages of this document could not be loaded.</p>
         )}
+        {page?.imageUrl ? (
+          <p className="mt-2 text-caption text-ink-soft lg:hidden">
+            The page is shown large so small print is readable. Swipe it to see the rest.
+          </p>
+        ) : null}
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -119,6 +128,10 @@ export function ReviewScreen({
               </ButtonLink>
             </div>
           </Notice>
+        ) : null}
+
+        {foundOpen >= 2 ? (
+          <KeepFoundButton documentId={documentId} count={foundOpen} />
         ) : null}
 
         <ul className="mt-2 divide-y divide-dashed divide-rule">
