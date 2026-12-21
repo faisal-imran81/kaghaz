@@ -30,6 +30,8 @@ test.describe("signing in", () => {
 
     await expect(page).toHaveURL("/documents");
     await expect(page.getByRole("heading", { name: "No documents yet" })).toBeVisible();
+    // One way to upload, not two side by side.
+    await expect(page.getByRole("link", { name: /^Upload/ })).toHaveCount(1);
 
     await signOut(page);
   });
