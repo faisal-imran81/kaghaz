@@ -116,3 +116,14 @@ const checkReasons: Record<string, string> = {
 export function checkReasonText(reason: string | null) {
   return reason && Object.hasOwn(checkReasons, reason) ? checkReasons[reason]! : null;
 }
+
+/**
+ * What a document is, as Kaghaz found it. Before that, the kind chosen on
+ * upload by documents from before the question was dropped; otherwise nothing.
+ */
+export function typeLabelFor(detectedType: string | null, kind: DocumentKind) {
+  if (detectedType && detectedType !== "other") {
+    return documentTypeLabels[detectedType] ?? null;
+  }
+  return kind === "other" ? null : kindLabels[kind];
+}
