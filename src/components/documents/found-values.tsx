@@ -7,6 +7,7 @@ import { StatusStamp } from "@/components/ui/status-stamp";
 import { TextLink } from "@/components/ui/text-link";
 import { checkReasonText } from "@/lib/documents/labels";
 import { confirmedValue } from "@/lib/documents/payment";
+import { tidyName, tidyPeriod } from "@/lib/documents/tidy";
 
 export type FoundField = {
   key: string;
@@ -40,7 +41,14 @@ const answers = {
 
 const AMOUNT_KEYS = new Set(["amount_due", "amount_after_due_date"]);
 
-export function FieldValue({ field }: { field: Pick<FoundField, "key" | "value"> }) {
+export function FieldValue({
+  field,
+  asPrinted = false,
+}: {
+  field: Pick<FoundField, "key" | "value">;
+  /** Shows names and periods as printed, to compare against the page. */
+  asPrinted?: boolean;
+}) {
   if (field.value === null) {
     // "Don't know", said plainly: the one thing Kaghaz never does is guess.
     return <span className="text-small text-ink-faint">Unknown</span>;
@@ -49,7 +57,15 @@ export function FieldValue({ field }: { field: Pick<FoundField, "key" | "value">
     return <Amount value={Number(field.value)} due={field.key === "amount_due"} />;
   }
   if (field.key === "due_date") return <DueDate date={field.value} due />;
-  return <span className="break-words figures">{field.value}</span>;
+  // Printed in capitals on most bills; shown as people write them.
+  const shown = asPrinted
+    ? field.value
+    : field.key === "issuer"
+      ? tidyName(field.value)
+      : field.key === "billing_period"
+        ? tidyPeriod(field.value)
+        : field.value;
+  return <span className="break-words figures">{shown}</span>;
 }
 
 /** "4 found on the page, 1 to check, 1 not found", leaving out the zeros. */
@@ -72,16 +88,27 @@ export function finalValue(field: FoundField) {
 }
 
 /**
- * The two values a bill or notice is for. Missing either one deserves a
- * warning, until the person has given their own answer for it.
+ * The two values a bill is for, or the last date of a notice. Missing one
+ * deserves a warning, until the person has given their own answer for it.
  */
-function missingEssentials(fields: FoundField[]) {
+function missingEssentials(
+  fields: FoundField[],
+  detectedType: string | null,
+  paperCount: number,
+) {
+  // A date sheet's dates are its papers, and a notice asks for no payment.
+  if (detectedType === "date_sheet") {
+    return paperCount > 0 ? null : { title: "No exam dates found", them: "them" };
+  }
+  const noPayment =
+    detectedType === "admission_notice" || detectedType === "scholarship_notice";
   const missing = (key: string) => {
     const field = fields.find((f) => f.key === key);
     return field !== undefined && !field.person_choice && finalValue(field) === null;
   };
-  const amount = missing("amount_due");
+  const amount = !noPayment && missing("amount_due");
   const date = missing("due_date");
+  if (noPayment && date) return { title: "No last date found", them: "it" };
   if (amount && date) return { title: "No amount or due date found", them: "them" };
   if (amount) return { title: "No amount to pay found", them: "it" };
   if (date) return { title: "No due date found", them: "it" };
@@ -94,16 +121,21 @@ function missingEssentials(fields: FoundField[]) {
  */
 export function FoundValues({
   fields,
+  detectedType,
+  paperCount = 0,
   typeLabel,
   reviewHref,
   confirmed,
 }: {
   fields: FoundField[];
+  detectedType: string | null;
+  /** How many papers a date sheet lists, which are its dates. */
+  paperCount?: number;
   typeLabel: string | null;
   reviewHref: string;
   confirmed: boolean;
 }) {
-  const missing = missingEssentials(fields);
+  const missing = missingEssentials(fields, detectedType, paperCount);
 
   return (
     <section aria-labelledby="found-values" className="mt-8 max-w-reading">
