@@ -18,6 +18,7 @@ import { documentTypeLabels, statusLabels, typeLabelFor } from "@/lib/documents/
 import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
 import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/documents/search";
 import { formatMonth, formatRupees, toIsoDate } from "@/lib/format";
+import { isStaleRead } from "@/lib/documents/read-document";
 import { tidyName } from "@/lib/documents/tidy";
 
 export const metadata: Metadata = { title: "Your documents" };
@@ -70,7 +71,7 @@ async function DocumentList({ searchParams }: Props) {
     supabase
       .from("documents")
       .select(
-        "id, title, kind, status, created_at, mime_type, size_bytes, detected_type, units, bill_history, extracted_fields(key, value, person_choice, person_value)",
+        "id, title, kind, status, created_at, mime_type, size_bytes, detected_type, units, bill_history, fields_error, fields_started_at, extracted_fields(key, value, status, person_choice, person_value)",
       )
       .order("created_at", { ascending: false }),
     term
@@ -132,6 +133,7 @@ async function DocumentList({ searchParams }: Props) {
         // added, in Pakistan.
         year: month ? month.slice(0, 4) : added ? toIsoDate(added).slice(0, 4) : "",
         match: matches.get(doc.id) ?? null,
+        problem: valuesProblem(doc),
       };
     });
 
@@ -205,7 +207,11 @@ async function DocumentList({ searchParams }: Props) {
                   {doc.match && term ? <MatchLine match={doc.match} term={term} /> : null}
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
                     <p>
-                      {statusLabels[doc.status]}
+                      {doc.problem ? (
+                        <span className="font-semibold text-ink">{doc.problem}</span>
+                      ) : (
+                        statusLabels[doc.status]
+                      )}
                       {doc.added ? `, added ${formatShortDate(doc.added)}` : null}
                     </p>
                     {doc.mime_type && doc.size_bytes ? (
@@ -230,6 +236,31 @@ async function DocumentList({ searchParams }: Props) {
       ))}
     </>
   );
+}
+
+/**
+ * Says so in the list when Kaghaz could not find the values, so a document
+ * that needs another try is not mistaken for one that is done.
+ */
+function valuesProblem(doc: {
+  status: string;
+  fields_error: string | null;
+  fields_started_at: string | null;
+  extracted_fields: { status: string }[];
+}) {
+  if (
+    doc.status === "text_ready" &&
+    (doc.fields_error || isStaleRead(doc.fields_started_at))
+  ) {
+    return "Values not found, open it to look again";
+  }
+  if (
+    (doc.status === "needs_review" || doc.status === "confirmed") &&
+    doc.extracted_fields.every((field) => field.status === "unknown")
+  ) {
+    return "No values found on it";
+  }
+  return null;
 }
 
 const SHOWN = ["issuer", "billing_period", "amount_due"];
