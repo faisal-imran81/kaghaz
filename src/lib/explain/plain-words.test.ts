@@ -22,6 +22,37 @@ describe("explainDocument", () => {
     ]);
   });
 
+  it("writes who sent it and the month as people say them", () => {
+    const printed = {
+      ...bill,
+      issuer: "LAHORE ELECTRIC SUPPLY COMPANY",
+      period: "DEC 26",
+    };
+    expect(explainDocument(printed, today)[0]).toBe(
+      "This is an electricity bill from Lahore Electric Supply Company for December 2026.",
+    );
+  });
+
+  it("tells a date sheet by its papers, not by a missing due date", () => {
+    const sheet: ExplainInput = {
+      documentType: "date_sheet",
+      amountDue: null,
+      dueDate: null,
+      amountAfterDueDate: null,
+      issuer: "UNIVERSITY OF THE PUNJAB",
+      period: "DATE SHEET FINAL EXAMINATION FALL 2026",
+      paperDates: ["2027-01-14", "2027-01-12", "2027-01-17"],
+    };
+    expect(explainDocument(sheet, today)).toEqual([
+      "This is an exam date sheet from University of the Punjab for Fall 2026.",
+      "It lists 3 papers, the first on 12 January 2027.",
+      "That is in 29 days.",
+    ]);
+    expect(explainDocument({ ...sheet, paperDates: ["2027-01-12"] }, today)[1]).toBe(
+      "It lists one paper, on 12 January 2027.",
+    );
+  });
+
   it("counts days in Pakistan time, whatever the hour", () => {
     const lateNight = new Date("2026-12-23T23:30:00+05:00");
     const earlyMorning = new Date("2026-12-24T00:10:00+05:00");
