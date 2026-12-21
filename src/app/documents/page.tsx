@@ -34,10 +34,13 @@ export default function DocumentsPage({ searchParams }: Props) {
         <AppHeader current="documents" />
       </Suspense>
       <main id="main" tabIndex={-1} className="outline-none">
-        <Container className="py-10 sm:py-14">
+        <Container className="group py-10 sm:py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="text-h1">Your documents</h1>
-            <ButtonLink href="/documents/new">Upload a document</ButtonLink>
+            {/* An empty list has its own upload button; one is enough. */}
+            <ButtonLink href="/documents/new" className="group-has-[[data-empty]]:hidden">
+              Upload a document
+            </ButtonLink>
           </div>
           <Suspense fallback={<DocumentListLoading />}>
             <DocumentList searchParams={searchParams} />
@@ -85,13 +88,13 @@ async function DocumentList({ searchParams }: Props) {
 
   if (documents.length === 0) {
     return (
-      <Sheet className="mt-8 max-w-reading">
+      <Sheet className="mt-8 max-w-reading" data-empty>
         <h2 className="text-h4">No documents yet</h2>
         <p className="mt-2 text-ink-soft">
           When you upload a bill or a notice, it shows up here with its due date and
           amount.
         </p>
-        <ButtonLink href="/documents/new" variant="secondary" className="mt-5">
+        <ButtonLink href="/documents/new" className="mt-5">
           Upload your first document
         </ButtonLink>
       </Sheet>
