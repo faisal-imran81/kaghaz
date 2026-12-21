@@ -200,6 +200,44 @@ test.describe("tasks and the timeline", () => {
     await expect(pay.getByRole("button", { name: /^Mark as paid/ })).toBeVisible();
   });
 
+  test("the same bill uploaded twice goes on the timeline once, and a copy can be deleted", async ({
+    page,
+  }) => {
+    await uploadBill(page);
+    const first = page.url();
+    await checkEveryValue(page);
+
+    await uploadBill(page);
+    await expect(
+      page.getByText(
+        "It is already on your timeline, so this copy does not add it again.",
+      ),
+    ).toBeVisible();
+    await checkEveryValue(page);
+
+    const bills = page
+      .getByRole("listitem")
+      .filter({ hasText: "Pay the electricity bill" });
+    await page.goto("/timeline");
+    await expect(bills).toHaveCount(1);
+
+    // Deleting the one that carried the task hands it to the copy left.
+    await page.goto(first);
+    await expect(
+      page.getByText(
+        "This one is on your timeline. The later copy is not, so the bill is there once.",
+      ),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Delete this copy" }).click();
+    await page.getByRole("button", { name: "Delete for good" }).click();
+    await expect(page).toHaveURL("/documents");
+    await expect(
+      page.getByRole("list", { name: /^Documents from/ }).getByRole("listitem"),
+    ).toHaveCount(1);
+    await page.goto("/timeline");
+    await expect(bills).toHaveCount(1);
+  });
+
   test("a task can be added by hand and removed", async ({ page }) => {
     await page.goto("/timeline");
     const form = page.getByRole("form", { name: "Add a task" });
