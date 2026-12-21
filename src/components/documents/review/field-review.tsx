@@ -26,7 +26,7 @@ function Decision({ field }: { field: ReviewField }) {
         <>
           You changed it to{" "}
           <span className="text-ink">
-            <FieldValue field={{ key: field.key, value: field.person_value }} />
+            <FieldValue field={{ key: field.key, value: field.person_value }} asPrinted />
           </span>
           .
         </>
@@ -98,6 +98,7 @@ export function FieldReview({
               key: field.key,
               value: field.person_choice === "changed" ? field.person_value : field.value,
             }}
+            asPrinted
           />
         </span>
       </div>
