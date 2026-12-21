@@ -11,19 +11,24 @@ import { Notice } from "@/components/ui/notice";
  */
 export function KeepFoundButton({
   documentId,
-  count,
+  fieldIds,
+  onDone,
 }: {
   documentId: string;
-  count: number;
+  /** The found values on screen, so only what the person saw is kept. */
+  fieldIds: string[];
+  onDone: () => void;
 }) {
+  const count = fieldIds.length;
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function keepAll() {
     setError(null);
     startTransition(async () => {
-      const result = await keepFoundValues(documentId);
+      const result = await keepFoundValues(documentId, fieldIds);
       if (result.error) setError(result.error);
+      else onDone();
     });
   }
 
