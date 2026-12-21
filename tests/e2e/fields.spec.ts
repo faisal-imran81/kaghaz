@@ -110,5 +110,11 @@ test.describe("finding the values on a document", () => {
     await expect(page.getByText("Finding the amount and dates")).toBeVisible();
     await expect(problem).toBeVisible({ timeout: 20_000 });
     await expect(found(page)).toHaveCount(0);
+
+    // The list says so too, instead of calling it read.
+    await page.goto("/documents");
+    await expect(
+      page.getByText("Values not found, open it to look again", { exact: false }),
+    ).toBeVisible();
   });
 });
