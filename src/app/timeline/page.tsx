@@ -15,6 +15,7 @@ import { Loading, Skeleton } from "@/components/ui/skeleton";
 import { formatLongDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { groupTasks } from "@/lib/tasks/timeline";
+import { confirmedValue } from "@/lib/documents/payment";
 
 export const metadata: Metadata = { title: "Timeline" };
 
@@ -108,8 +109,10 @@ async function Timeline() {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, title, due_on, amount, done_at, source, document_id, created_at, documents(title, status)",
-    );
+      "id, title, due_on, amount, done_at, source, document_id, created_at, documents(title, status, extracted_fields(key, value, person_choice, person_value))",
+    )
+    // Only the reference is shown, so leave the other values in the database.
+    .eq("documents.extracted_fields.key", "reference_number");
 
   if (error) {
     return <LoadError title="Your tasks could not be loaded" className="mt-8" />;
@@ -123,6 +126,11 @@ async function Timeline() {
       ...task,
       source: task.source as TimelineTask["source"],
       documentTitle: documents?.title ?? null,
+      // What the bank or wallet app asks for, as the person confirmed it.
+      reference:
+        confirmedValue(
+          documents?.extracted_fields.find((field) => field.key === "reference_number"),
+        )?.trim() || null,
     }));
 
   if (tasks.length === 0) {
