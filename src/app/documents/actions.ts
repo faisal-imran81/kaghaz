@@ -22,17 +22,12 @@ import { cleanPersonValue } from "@/lib/fields/normalize";
 import { FIELD_KEYS, type FieldKey } from "@/lib/fields/schema";
 import { createClient } from "@/lib/supabase/server";
 import { createTokenClient } from "@/lib/supabase/token-client";
-import type { Database } from "@/lib/supabase/database.types";
-
-type DocumentKind = Database["public"]["Enums"]["document_kind"];
-const KINDS: DocumentKind[] = ["utility_bill", "university_notice", "other"];
 
 export type SaveDocumentInput = {
   documentId: string;
   type: AcceptedType;
   /** Empty to let Kaghaz name it from what it finds. */
   title: string;
-  kind: DocumentKind;
   originalFilename: string;
 };
 
@@ -78,8 +73,6 @@ export async function saveDocument(
   // Without a name, the file's stands in until Kaghaz finds a better one.
   const titleFromValues = typed.length === 0;
   const title = titleFromValues ? titleFromFilename(input.originalFilename) : typed;
-  if (!KINDS.includes(input.kind))
-    return { error: "Choose what kind of document this is." };
 
   const path = storagePath(userId, input.documentId, input.type);
   const files = supabase.storage.from(DOCUMENTS_BUCKET);
@@ -112,7 +105,6 @@ export async function saveDocument(
     id: input.documentId,
     title,
     title_from_values: titleFromValues,
-    kind: input.kind,
     storage_path: path,
     original_filename: input.originalFilename.slice(0, 255) || null,
     mime_type: input.type,

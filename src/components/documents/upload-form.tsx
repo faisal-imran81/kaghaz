@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useTransition, type DragEvent } from "react";
-import { saveDocument, type SaveDocumentInput } from "@/app/documents/actions";
+import { saveDocument } from "@/app/documents/actions";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,26 +18,6 @@ import {
 } from "@/lib/documents/files";
 import { createClient } from "@/lib/supabase/client";
 
-type Kind = SaveDocumentInput["kind"];
-
-const kinds: { value: Kind; label: string; hint: string }[] = [
-  {
-    value: "utility_bill",
-    label: "Utility bill",
-    hint: "Electricity, gas, water, phone or internet",
-  },
-  {
-    value: "university_notice",
-    label: "University notice",
-    hint: "Fee challan, date sheet, admission or scholarship",
-  },
-  {
-    value: "other",
-    label: "Something else",
-    hint: "Any other notice with a date or amount",
-  },
-];
-
 type Chosen = { file: File; type: AcceptedType };
 
 export function UploadForm() {
@@ -45,7 +25,6 @@ export function UploadForm() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [title, setTitle] = useState("");
-  const [kind, setKind] = useState<Kind>("utility_bill");
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -111,7 +90,6 @@ export function UploadForm() {
         documentId,
         type: chosen.type,
         title,
-        kind,
         originalFilename: chosen.file.name,
       });
       if (result?.error) {
@@ -199,34 +177,6 @@ export function UploadForm() {
           onChange={(event) => setTitle(event.target.value)}
         />
       </Field>
-
-      <fieldset className="grid gap-2">
-        <legend className="mb-1.5 text-small font-medium">What is it?</legend>
-        {kinds.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "duration-quick flex cursor-pointer items-start gap-3 rounded-sm border bg-sheet px-4 py-3 transition-colors ease-paper",
-              kind === option.value
-                ? "border-ink"
-                : "border-rule hover:border-rule-strong",
-            )}
-          >
-            <input
-              type="radio"
-              name="kind"
-              value={option.value}
-              checked={kind === option.value}
-              onChange={() => setKind(option.value)}
-              className="mt-1 accent-ink"
-            />
-            <span>
-              <span className="block font-medium">{option.label}</span>
-              <span className="block text-small text-ink-soft">{option.hint}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
 
       <Button type="submit" size="lg" isLoading={isPending}>
         {isPending ? "Uploading" : "Upload document"}
