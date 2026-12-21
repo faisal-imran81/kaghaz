@@ -1,3 +1,4 @@
+import { SkipLink } from "@/components/app/skip-link";
 import type { Metadata, Viewport } from "next";
 import { Literata, Noto_Nastaliq_Urdu, Public_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
@@ -49,13 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${literata.variable} ${publicSans.variable} ${nastaliq.variable}`}
     >
       <body className="min-h-dvh">
-        {/* The first stop for keyboard users: past the header, straight to the page. */}
-        <a
-          href="#main"
-          className="sr-only rounded-md bg-ink font-medium text-sheet focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2"
-        >
-          Skip to main content
-        </a>
+        <SkipLink />
         {children}
       </body>
     </html>
