@@ -5,6 +5,7 @@ import { tokenFromFile } from "@/lib/calendar/feed";
 import { buildCalendar } from "@/lib/calendar/ics";
 import { lateAmount } from "@/lib/documents/payment";
 import { createClient } from "@/lib/supabase/server";
+import { tidyName } from "@/lib/documents/tidy";
 
 /**
  * A person's private calendar link, fetched by Google Calendar, Apple Calendar
@@ -40,7 +41,7 @@ export async function GET(
         amount: row.amount,
         amountAfter: lateAmount(row.amount, row.amount_after),
         reference: row.reference?.trim() || null,
-        issuer: row.issuer?.trim() || null,
+        issuer: row.issuer?.trim() ? tidyName(row.issuer) : null,
         url: row.document_id
           ? `${siteConfig.url}/documents/${row.document_id}`
           : `${siteConfig.url}/timeline`,

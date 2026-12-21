@@ -4,6 +4,8 @@
  * it only arranges what the person already confirmed.
  */
 
+import { tidyName } from "./tidy";
+
 export type PaymentTask = {
   id: string;
   title: string;
@@ -64,7 +66,7 @@ export function paymentFrom(task: PaymentTask, fields: PaymentField[]): Payment 
     amount: task.amount,
     amountAfter: lateAmount(task.amount, value("amount_after_due_date")),
     reference: value("reference_number")?.trim() || null,
-    issuer: value("issuer")?.trim() || null,
+    issuer: value("issuer")?.trim() ? tidyName(value("issuer")!) : null,
     paidAt: task.done_at,
     hasReceipt: Boolean(task.receipt_path),
   };
