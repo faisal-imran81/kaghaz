@@ -122,8 +122,9 @@ export function checkReasonText(reason: string | null) {
  * upload by documents from before the question was dropped; otherwise nothing.
  */
 export function typeLabelFor(detectedType: string | null, kind: DocumentKind) {
-  if (detectedType && detectedType !== "other") {
-    return documentTypeLabels[detectedType] ?? null;
-  }
-  return kind === "other" ? null : kindLabels[kind];
+  const found =
+    detectedType && detectedType !== "other"
+      ? documentTypeLabels[detectedType]
+      : undefined;
+  return found ?? (kind === "other" ? null : kindLabels[kind]);
 }

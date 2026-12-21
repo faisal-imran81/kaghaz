@@ -10,6 +10,7 @@ describe("typeLabelFor", () => {
   it("falls back to the kind chosen on upload by older documents", () => {
     expect(typeLabelFor(null, "university_notice")).toBe("University notice");
     expect(typeLabelFor("other", "utility_bill")).toBe("Utility bill");
+    expect(typeLabelFor("pension_slip", "utility_bill")).toBe("Utility bill");
   });
 
   it("says nothing before Kaghaz knows what a new document is", () => {
