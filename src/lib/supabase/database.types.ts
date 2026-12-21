@@ -385,6 +385,10 @@ export type Database = {
         Args: { field_key: string; target_document: string };
         Returns: string;
       };
+      keep_found_fields: {
+        Args: { shown_fields: string[]; target_document: string };
+        Returns: Database["public"]["Enums"]["document_status"];
+      };
       make_calendar_feed: { Args: Record<PropertyKey, never>; Returns: string };
       make_share_link: { Args: Record<PropertyKey, never>; Returns: string };
       mark_document_read_failed: {
