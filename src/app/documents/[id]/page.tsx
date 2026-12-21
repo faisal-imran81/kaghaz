@@ -213,6 +213,8 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             fields={orderFields(fields as FoundField[])}
             reviewHref={`/documents/${document.id}/review`}
             confirmed={document.status === "confirmed"}
+            detectedType={document.detected_type}
+            paperCount={parseExams(document.exams).length}
             typeLabel={
               document.detected_type
                 ? (documentTypeLabels[document.detected_type] ?? null)
@@ -223,6 +225,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             fields={fields as FoundField[]}
             documentType={document.detected_type}
             confirmed={document.status === "confirmed"}
+            paperDates={parseExams(document.exams).map((exam) => exam.date)}
           />
           <BillExtras
             documentId={document.id}
