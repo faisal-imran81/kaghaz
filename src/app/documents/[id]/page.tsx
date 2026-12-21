@@ -17,6 +17,7 @@ import {
 } from "@/components/documents/found-values";
 import { InSimpleWords } from "@/components/documents/in-simple-words";
 import { PayPanel } from "@/components/documents/pay-panel";
+import { DeleteDocument } from "@/components/documents/delete-document";
 import { RefreshWhileWorking } from "@/components/documents/refresh-while-working";
 import { Container } from "@/components/ui/container";
 import { Notice } from "@/components/ui/notice";
@@ -49,7 +50,7 @@ import { checkedLines } from "@/lib/documents/finding-text";
 import { METER_CHECK_DAYS } from "@/lib/documents/meter-pace";
 import { protectedStatus } from "@/lib/documents/slab";
 import { daysBetween } from "@/lib/fields/meter";
-import { toIsoDate } from "@/lib/format";
+import { formatShortDate, parseDate, toIsoDate } from "@/lib/format";
 import { paymentFrom, wholeRupees } from "@/lib/documents/payment";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { isUuid } from "@/lib/documents/storage-path";
@@ -110,7 +111,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter, exams",
+      "id, title, kind, status, created_at, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter, exams",
     )
     .eq("id", id)
     .maybeSingle();
@@ -144,6 +145,12 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
           .eq("source", "document")
           .maybeSingle()
       : { data: null };
+
+  // The same bill uploaded before, so it is not checked and paid twice.
+  const { data: twins } = hasFields
+    ? await supabase.rpc("same_bill_documents", { target_document: id })
+    : { data: [] };
+  const twin = twins?.[0] ?? null;
 
   const isReading =
     document.status === "reading" && !isStaleRead(document.read_started_at);
@@ -210,6 +217,15 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             <ReadAgainButton>Look for the values again</ReadAgainButton>
           </form>
         </Notice>
+      ) : null}
+
+      {twin ? (
+        <SameBillNotice
+          documentId={document.id}
+          addedAt={document.created_at}
+          twin={twin}
+          hasTask={task !== null}
+        />
       ) : null}
 
       {task ? (
@@ -299,7 +315,62 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
           }
         />
       ) : null}
+
+      <section aria-labelledby="delete-document" className="mt-14 max-w-reading">
+        <h2 id="delete-document" className="text-h4">
+          Delete this document
+        </h2>
+        <p className="mt-2 text-small text-ink-soft">
+          For a copy you uploaded twice, or a document you no longer want Kaghaz to keep.
+        </p>
+        <div className="mt-3">
+          <DeleteDocument documentId={document.id} label="Delete" />
+        </div>
+      </section>
     </>
+  );
+}
+
+/** Points to the other upload of the same bill, and offers to delete this copy. */
+function SameBillNotice({
+  documentId,
+  addedAt,
+  twin,
+  hasTask,
+}: {
+  documentId: string;
+  addedAt: string;
+  twin: { id: string; title: string; created_at: string; has_task: boolean };
+  /** Whether this upload carries the task on the timeline. */
+  hasTask: boolean;
+}) {
+  const added = parseDate(twin.created_at);
+  const twinIsOlder = twin.created_at < addedAt;
+  const advice =
+    twin.has_task && hasTask
+      ? "Both are on your timeline. Delete this copy so the bill is not paid twice."
+      : twin.has_task
+        ? "It is already on your timeline, so this copy does not add it again."
+        : hasTask
+          ? `This one is on your timeline. The ${twinIsOlder ? "earlier" : "later"} copy is not, so the bill is there once.`
+          : "Check one of them only, so the bill goes on your timeline once.";
+  return (
+    <Notice
+      tone="warning"
+      title={
+        twinIsOlder ? "You uploaded this bill before" : "You uploaded this bill again"
+      }
+      className="mt-8 max-w-reading"
+    >
+      <p>
+        <TextLink href={`/documents/${twin.id}`}>{twin.title}</TextLink>
+        {added ? `, added ${formatShortDate(added)},` : null} has the same reference
+        number and due date. {advice}
+      </p>
+      <div className="mt-3">
+        <DeleteDocument documentId={documentId} label="Delete this copy" />
+      </div>
+    </Notice>
   );
 }
 
