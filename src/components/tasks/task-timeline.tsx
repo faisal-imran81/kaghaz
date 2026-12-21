@@ -1,4 +1,5 @@
 import { Amount } from "@/components/ui/amount";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Sheet } from "@/components/ui/sheet";
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
@@ -10,8 +11,13 @@ import {
   type TimelineGroup,
 } from "@/lib/tasks/timeline";
 import { TaskButtons } from "./task-buttons";
+import { referenceForPaying } from "@/lib/documents/payment";
 
-export type TimelineTask = TaskRow & { documentTitle: string | null };
+export type TimelineTask = TaskRow & {
+  documentTitle: string | null;
+  /** The bill's reference number, to pay with, when it has one. */
+  reference: string | null;
+};
 
 /** Late and today are deadlines to act on now, so they print in stamp red. */
 const URGENT: GroupKey[] = ["late", "today"];
@@ -74,6 +80,16 @@ function TaskItem({ task, group }: { task: TimelineTask; group: GroupKey }) {
             <span>Added by you</span>
           )}
         </p>
+        {task.reference && task.amount !== null && !done ? (
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-small">
+            <span className="text-ink-soft">Reference no.</span>
+            <span className="break-all figures">{task.reference}</span>
+            <CopyButton
+              text={referenceForPaying(task.reference)}
+              what="reference number"
+            />
+          </p>
+        ) : null}
       </div>
       <div className="col-start-2 mt-3 sm:col-start-3 sm:mt-0">
         <TaskButtons
