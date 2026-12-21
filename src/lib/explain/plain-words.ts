@@ -1,4 +1,5 @@
 import { daysUntil, formatLongDate, formatRupees, parseDate } from "@/lib/format";
+import { tidyName, tidyPeriod } from "@/lib/documents/tidy";
 
 /**
  * A plain explanation of a document, built only from the values shown above
@@ -13,6 +14,8 @@ export type ExplainInput = {
   amountAfterDueDate: string | null;
   issuer: string | null;
   period: string | null;
+  /** The dates of a date sheet's papers, as YYYY-MM-DD, when it has any. */
+  paperDates?: string[];
 };
 
 type Kind = "bill" | "challan" | "apply" | "exams" | "other";
@@ -57,10 +60,12 @@ export function explainDocument(input: ExplainInput, today: Date = new Date()): 
   const date = input.dueDate ? parseDate(input.dueDate) : null;
   const when = date ? formatLongDate(date) : null;
   const sentences: string[] = [];
+  const first = input.paperDates?.toSorted()[0];
+  const firstDay = kind === "exams" && first ? parseDate(first) : null;
 
   // What it is, who sent it, and what it covers.
-  const from = input.issuer ? ` from ${input.issuer}` : "";
-  const period = input.period ? ` for ${input.period}` : "";
+  const from = input.issuer?.trim() ? ` from ${tidyName(input.issuer)}` : "";
+  const period = input.period?.trim() ? ` for ${tidyPeriod(input.period)}` : "";
   sentences.push(`This is ${type ? type.name : "a document"}${from}${period}.`);
 
   // What to do, by when.
@@ -77,14 +82,25 @@ export function explainDocument(input: ExplainInput, today: Date = new Date()): 
     if (when) sentences.push(`The last date to apply is ${when}.`);
     if (amount !== null) sentences.push(`The fee is ${formatRupees(amount)}.`);
   } else if (kind === "exams") {
-    if (when) sentences.push(`The date given is ${when}.`);
+    if (firstDay) {
+      const count = input.paperDates!.length;
+      sentences.push(
+        count === 1
+          ? `It lists one paper, on ${formatLongDate(firstDay)}.`
+          : `It lists ${count} papers, the first on ${formatLongDate(firstDay)}.`,
+      );
+    } else if (when) {
+      sentences.push(`The date given is ${when}.`);
+    }
   } else {
     if (when) sentences.push(`The last date on it is ${when}.`);
     if (amount !== null) sentences.push(`The amount is ${formatRupees(amount)}.`);
   }
 
-  if (date) {
-    const left = timeLeft(daysUntil(date, today), kind);
+  // For a date sheet, how long until the first paper, the date just given.
+  const countdownTo = firstDay ?? date;
+  if (countdownTo) {
+    const left = timeLeft(daysUntil(countdownTo, today), kind);
     if (left) sentences.push(left);
   }
 
@@ -97,7 +113,9 @@ export function explainDocument(input: ExplainInput, today: Date = new Date()): 
 
   // Say plainly what is missing, instead of guessing.
   const needsAmount = kind === "bill" || kind === "challan";
-  const needsDate = kind !== "other" || amount !== null;
+  // A date sheet with its papers found has its dates.
+  const hasPapers = firstDay !== null;
+  const needsDate = !hasPapers && (kind !== "other" || amount !== null);
   const lastDate = kind === "exams" ? "date" : "last date";
   if (needsAmount && amount === null && needsDate && !date) {
     sentences.push(

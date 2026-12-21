@@ -9,10 +9,13 @@ export function InSimpleWords({
   fields,
   documentType,
   confirmed,
+  paperDates,
 }: {
   fields: FoundField[];
   documentType: string | null;
   confirmed: boolean;
+  /** A date sheet's paper dates, so it is not told off for having no due date. */
+  paperDates?: string[];
 }) {
   const value = (key: string) => {
     const field = fields.find((f) => f.key === key);
@@ -25,6 +28,7 @@ export function InSimpleWords({
     amountAfterDueDate: value("amount_after_due_date"),
     issuer: value("issuer"),
     period: value("billing_period"),
+    paperDates,
   });
 
   return (
