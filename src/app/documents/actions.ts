@@ -211,6 +211,43 @@ export async function decideField(
 }
 
 /**
+ * Says yes to every value Kaghaz found written on its line that the person
+ * has not answered yet, in one go. Values to check, and values not found,
+ * still need an answer each.
+ */
+export async function keepFoundValues(documentId: string): Promise<DecideFieldResult> {
+  if (!isUuid(documentId)) {
+    return { error: "That did not work. Reload the page and try again." };
+  }
+  const supabase = await createClient();
+  const { data: fields, error: loadError } = await supabase
+    .from("extracted_fields")
+    .select("id")
+    .eq("document_id", documentId)
+    .eq("status", "verified")
+    .is("person_choice", null);
+  if (loadError || !fields) {
+    return { error: "Your answers could not be saved. Try again in a minute." };
+  }
+
+  let status: string | null = null;
+  for (const field of fields) {
+    const { data, error } = await supabase.rpc("decide_field", {
+      target_field: field.id,
+      choice: "kept",
+    });
+    if (error || !data) {
+      refresh();
+      return { error: "Some answers could not be saved. Try again in a minute." };
+    }
+    status = data;
+  }
+  if (status === "confirmed") await nameFromAnswers(supabase, documentId);
+  refresh();
+  return { done: status === "confirmed" };
+}
+
+/**
  * Once every value is answered, names an unnamed document again from the
  * values as the person confirmed them, in case they corrected the month or
  * who sent it.
