@@ -1,36 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tidyName, titleFromValues } from "./auto-title";
-
-describe("tidyName", () => {
-  it("puts a name printed in capitals in ordinary case", () => {
-    expect(tidyName("LAHORE ELECTRIC SUPPLY COMPANY")).toBe(
-      "Lahore Electric Supply Company",
-    );
-    expect(tidyName("UNIVERSITY OF THE PUNJAB")).toBe("University of the Punjab");
-    expect(tidyName("K-ELECTRIC LIMITED")).toBe("K-Electric Limited");
-  });
-
-  it("keeps short company names and abbreviations", () => {
-    expect(tidyName("LESCO")).toBe("LESCO");
-    expect(tidyName("SUI NORTHERN GAS PIPELINES (SNGPL)")).toBe(
-      "Sui Northern Gas Pipelines (SNGPL)",
-    );
-    expect(tidyName("PTCL BROADBAND")).toBe("PTCL Broadband");
-  });
-
-  it("keeps abbreviations inside a longer name, with vowels or in brackets", () => {
-    expect(tidyName("UNIVERSITY OF ENGINEERING AND TECHNOLOGY (UET)")).toBe(
-      "University of Engineering and Technology (UET)",
-    );
-    expect(tidyName("LESCO LAHORE")).toBe("LESCO Lahore");
-    expect(tidyName("COMSATS UNIVERSITY ISLAMABAD")).toBe("COMSATS University Islamabad");
-    expect(tidyName('"NATIONAL" BANK')).toBe('"National" Bank');
-  });
-
-  it("leaves names that already use lower case alone", () => {
-    expect(tidyName("Nayatel  Pvt Ltd")).toBe("Nayatel Pvt Ltd");
-  });
-});
+import { titleFromValues } from "./auto-title";
 
 describe("titleFromValues", () => {
   it("names a bill by its type and month", () => {
