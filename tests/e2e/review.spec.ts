@@ -160,4 +160,20 @@ test.describe("checking the values against the page", () => {
       "Electricity bill, November 2026",
     );
   });
+  test("every value found on the page can be kept in one go", async ({ page }) => {
+    await uploadAndOpenReview(page);
+    const progress = page.getByRole("status").filter({ hasText: "checked" });
+    await expect(progress).toHaveText("0 of 6 checked");
+
+    // The late amount is marked to check, so it is left for its own answer.
+    await page
+      .getByRole("button", { name: "Yes, both found on the page are right" })
+      .click();
+    await expect(progress).toHaveText("2 of 6 checked");
+    await expect(value(page, "Amount")).toContainText("You said this is right.");
+    await expect(value(page, "Amount after due date")).toContainText("Check this");
+    await expect(
+      page.getByRole("button", { name: /found on the page are right/ }),
+    ).toHaveCount(0);
+  });
 });
