@@ -211,36 +211,32 @@ export async function decideField(
 }
 
 /**
- * Says yes to every value Kaghaz found written on its line that the person
- * has not answered yet, in one go. Values to check, and values not found,
- * still need an answer each.
+ * Says yes, in one go, to the values the person was shown as found written
+ * on their line and has not answered yet. Values to check, and values not
+ * found, still need an answer each.
  */
-export async function keepFoundValues(documentId: string): Promise<DecideFieldResult> {
-  if (!isUuid(documentId)) {
+export async function keepFoundValues(
+  documentId: string,
+  fieldIds: string[],
+): Promise<DecideFieldResult> {
+  if (
+    !isUuid(documentId) ||
+    !Array.isArray(fieldIds) ||
+    fieldIds.length === 0 ||
+    fieldIds.length > 100 ||
+    !fieldIds.every(isUuid)
+  ) {
     return { error: "That did not work. Reload the page and try again." };
   }
   const supabase = await createClient();
-  const { data: fields, error: loadError } = await supabase
-    .from("extracted_fields")
-    .select("id")
-    .eq("document_id", documentId)
-    .eq("status", "verified")
-    .is("person_choice", null);
-  if (loadError || !fields) {
+  // One call, so either every shown value is kept or none is.
+  const { data: status, error } = await supabase.rpc("keep_found_fields", {
+    target_document: documentId,
+    shown_fields: fieldIds,
+  });
+  if (error || !status) {
+    refresh();
     return { error: "Your answers could not be saved. Try again in a minute." };
-  }
-
-  let status: string | null = null;
-  for (const field of fields) {
-    const { data, error } = await supabase.rpc("decide_field", {
-      target_field: field.id,
-      choice: "kept",
-    });
-    if (error || !data) {
-      refresh();
-      return { error: "Some answers could not be saved. Try again in a minute." };
-    }
-    status = data;
   }
   if (status === "confirmed") await nameFromAnswers(supabase, documentId);
   refresh();
