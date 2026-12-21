@@ -28,7 +28,7 @@ import {
   adviceFor,
   documentTypeLabels,
   fieldsAdviceFor,
-  kindLabels,
+  typeLabelFor,
   statusLabels,
   UNSURE_BELOW,
 } from "@/lib/documents/labels";
@@ -142,6 +142,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const fileLabel = document.mime_type
     ? (ACCEPTED_TYPES[document.mime_type as AcceptedType]?.label ?? "File")
     : null;
+  const typeLabel = typeLabelFor(document.detected_type, document.kind);
   const readAgainForId = readAgain.bind(null, document.id);
   const findAgainForId = findFieldsAgain.bind(null, document.id);
 
@@ -149,7 +150,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
     <>
       <h1 className="mt-3 text-h1">{document.title}</h1>
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-soft">
-        <span>{kindLabels[document.kind]}</span>
+        {typeLabel ? <span>{typeLabel}</span> : null}
         <span>{statusLabels[document.status]}</span>
         {fileLabel && document.size_bytes ? (
           <TextLink

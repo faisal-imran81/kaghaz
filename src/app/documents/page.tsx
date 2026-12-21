@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SearchForm } from "@/components/documents/search-form";
 import { billMonth } from "@/lib/documents/compare";
 import { parseHistory, parseUnits } from "@/lib/documents/extras";
-import { documentTypeLabels, kindLabels, statusLabels } from "@/lib/documents/labels";
+import { documentTypeLabels, statusLabels, typeLabelFor } from "@/lib/documents/labels";
 import { confirmedValue, wholeRupees } from "@/lib/documents/payment";
 import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/documents/search";
 import { formatMonth, formatRupees, toIsoDate } from "@/lib/format";
@@ -194,9 +194,7 @@ async function DocumentList({ searchParams }: Props) {
                   </div>
                   <p className="text-small text-ink-soft">
                     {[
-                      doc.detected_type
-                        ? documentTypeLabels[doc.detected_type]
-                        : kindLabels[doc.kind],
+                      typeLabelFor(doc.detected_type, doc.kind),
                       doc.issuer,
                       doc.month ? formatMonth(doc.month) : null,
                     ]
