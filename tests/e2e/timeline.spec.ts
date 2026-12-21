@@ -130,10 +130,21 @@ test.describe("tasks and the timeline", () => {
   }) => {
     await uploadBill(page);
     await checkEveryValue(page);
-    await page
-      .getByRole("link", { name: /^Back to/ })
-      .first()
-      .click();
+
+    // The timeline carries the reference too, so paying needs no other page.
+    await page.goto("/timeline");
+    const task = page
+      .getByRole("listitem")
+      .filter({ hasText: "Pay the electricity bill" });
+    await expect(task).toContainText("04 11234 5678901");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const copy = task.getByRole("button", { name: "Copy reference number" });
+    await copy.click();
+    await expect(copy).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "04112345678901",
+    );
+    await task.getByRole("link").first().click();
 
     const pay = page.getByRole("region", { name: "Pay the electricity bill" });
     await expect(pay).toContainText("5 days left");
