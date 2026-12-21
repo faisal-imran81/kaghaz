@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
@@ -31,9 +31,10 @@ export function ReviewScreen({
   );
 
   const checked = fields.filter((field) => field.person_choice !== null).length;
-  const foundOpen = fields.filter(
-    (field) => field.status === "verified" && field.person_choice === null,
-  ).length;
+  const foundOpen = fields
+    .filter((field) => field.status === "verified" && field.person_choice === null)
+    .map((field) => field.id);
+  const progressRef = useRef<HTMLParagraphElement>(null);
   const allChecked = fields.length > 0 && checked === fields.length;
   const page = pages.find((p) => p.pageNumber === pageNumber) ?? pages[0];
 
@@ -50,6 +51,19 @@ export function ReviewScreen({
       (field) => field.person_choice === null && field.id !== afterId,
     );
     if (waiting) pick(waiting.id);
+  }
+
+  /**
+   * After keeping every found value, move to the first value still waiting
+   * and take focus to the count, so a keyboard or screen reader user hears
+   * what is left instead of losing their place.
+   */
+  function afterKeepingFound() {
+    const waiting = fields.find(
+      (field) => field.person_choice === null && !foundOpen.includes(field.id),
+    );
+    if (waiting) pick(waiting.id);
+    progressRef.current?.focus();
   }
 
   return (
@@ -111,7 +125,12 @@ export function ReviewScreen({
           <h2 id="values-to-check" className="text-h4">
             Values
           </h2>
-          <p role="status" className="text-small text-ink-soft">
+          <p
+            ref={progressRef}
+            role="status"
+            tabIndex={-1}
+            className="text-small text-ink-soft focus:outline-none"
+          >
             {checked} of {fields.length} checked
           </p>
         </div>
@@ -130,8 +149,12 @@ export function ReviewScreen({
           </Notice>
         ) : null}
 
-        {foundOpen >= 2 ? (
-          <KeepFoundButton documentId={documentId} count={foundOpen} />
+        {foundOpen.length >= 2 ? (
+          <KeepFoundButton
+            documentId={documentId}
+            fieldIds={foundOpen}
+            onDone={afterKeepingFound}
+          />
         ) : null}
 
         <ul className="mt-2 divide-y divide-dashed divide-rule">
