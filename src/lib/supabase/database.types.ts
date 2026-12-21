@@ -416,7 +416,17 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      reference_key: { Args: { reference: string }; Returns: string };
       remove_receipt: { Args: { target_task: string }; Returns: string };
+      same_bill_documents: {
+        Args: { target_document: string };
+        Returns: {
+          created_at: string;
+          has_task: boolean;
+          id: string;
+          title: string;
+        }[];
+      };
       save_document_fields: {
         Args: {
           bill_history?: Json;
