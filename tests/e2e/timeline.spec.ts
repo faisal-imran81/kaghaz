@@ -214,6 +214,11 @@ test.describe("tasks and the timeline", () => {
       ),
     ).toBeVisible();
     await checkEveryValue(page);
+    await expect(page.getByText("This is the same bill as another upload")).toBeVisible();
+
+    // The list marks the later upload as a copy.
+    await page.goto("/documents");
+    await expect(page.getByText("A copy of a bill you uploaded before")).toHaveCount(1);
 
     const bills = page
       .getByRole("listitem")
