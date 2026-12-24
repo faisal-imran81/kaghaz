@@ -117,9 +117,7 @@ async function DocumentList({ searchParams }: Props) {
   const billKey = (doc: (typeof documents)[number]) => {
     const value = (key: string) =>
       confirmedValue(doc.extracted_fields.find((field) => field.key === key))?.trim();
-    const reference = value("reference_number")
-      ?.toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
+    const reference = referenceKey(value("reference_number"));
     const due = value("due_date") || value("billing_period")?.toLowerCase();
     return doc.status !== "failed" && reference && due ? `${reference} ${due}` : null;
   };
@@ -268,6 +266,18 @@ async function DocumentList({ searchParams }: Props) {
       ))}
     </>
   );
+}
+
+/**
+ * A reference as the database compares it: by its digits when it has six or
+ * more, since OCR can miss a letter printed beside them, else letters and
+ * digits in any case.
+ */
+function referenceKey(reference: string | null | undefined) {
+  if (!reference) return null;
+  const digits = reference.replace(/[^0-9]/g, "");
+  if (digits.length >= 6) return digits;
+  return reference.toLowerCase().replace(/[^a-z0-9]/g, "") || null;
 }
 
 /**
