@@ -33,8 +33,9 @@ function FinalValue({ field }: { field: FoundField }) {
   return <FieldValue field={field} />;
 }
 
+// "Kept" needs no words: the stamp already says it was checked.
 const answers = {
-  kept: "You checked this.",
+  kept: null,
   changed: "You corrected this.",
   removed: "You said this is not on your copy.",
 } as const;
@@ -174,9 +175,11 @@ export function FoundValues({
                     <StatusStamp status={field.status} />
                   )}
                   {field.person_choice ? (
-                    <span className="text-caption text-ink">
-                      {answers[field.person_choice]}
-                    </span>
+                    answers[field.person_choice] ? (
+                      <span className="text-caption text-ink">
+                        {answers[field.person_choice]}
+                      </span>
+                    ) : null
                   ) : reason ? (
                     <span className="text-caption text-ink-soft">{reason}</span>
                   ) : null}
