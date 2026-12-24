@@ -5,6 +5,7 @@ import {
   checkUnits,
   lineHasMonth,
   withoutFutureLateFee,
+  withoutTheTotal,
 } from "./bill-extras";
 import type { SourcePage } from "./normalize";
 
@@ -157,5 +158,30 @@ describe("withoutFutureLateFee", () => {
     expect(withoutFutureLateFee([entry("late_surcharge", 845)], 8455, null)).toHaveLength(
       1,
     );
+  });
+});
+
+describe("withoutTheTotal", () => {
+  const charge = (label: string, amount: number) => ({
+    kind: "energy" as const,
+    label,
+    amount,
+    page: 1,
+    line: 9,
+    quote: label,
+  });
+
+  it("drops the payable line listed as a charge", () => {
+    expect(withoutTheTotal([charge("PAYABLE WITHIN DUE DATE", 7980)], 7980)).toEqual([]);
+  });
+
+  it("keeps a real charge that happens to equal the total", () => {
+    const energy = charge("ENERGY CHARGES", 7980);
+    expect(withoutTheTotal([energy], 7980)).toEqual([energy]);
+  });
+
+  it("keeps everything when the amount due is not known", () => {
+    const total = charge("TOTAL", 7980);
+    expect(withoutTheTotal([total], null)).toEqual([total]);
   });
 });
