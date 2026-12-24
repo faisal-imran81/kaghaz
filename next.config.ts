@@ -1,7 +1,40 @@
 import type { NextConfig } from "next";
 
+/**
+ * Sent with every page. No other site may show Kaghaz in a frame, so nobody
+ * can trick a click on "Delete for good" or "Mark as paid" through an overlay.
+ */
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Share and calendar links carry their secret in the path: never pass
+      // them on to another site, not even the origin.
+      {
+        source: "/shared/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/calendar/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+    ];
+  },
   partialPrefetching: true,
   // Reading text needs Node's own module loading: OCR starts a worker thread
   // from its package folder, and the canvas library is a native binary.
