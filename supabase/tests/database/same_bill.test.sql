@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaae', 'ayesha-twin@test.pk'),
@@ -78,7 +78,8 @@ select throws_ok(
 );
 
 reset role;
-select is(public.reference_key(' 07-11234 5678901 u '), '07112345678901u', 'A reference is compared without spaces, dashes or case');
+select is(public.reference_key(' 07-11234 5678901 u '), '07112345678901', 'A long reference is compared by its digits, so a missed letter does not matter');
+select is(public.reference_key('AB-12c'), 'ab12c', 'A short reference keeps its letters, without dashes or case');
 
 -- Removing the whole account still works with the hand-over in place.
 delete from auth.users where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaae';
