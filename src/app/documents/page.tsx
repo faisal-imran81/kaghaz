@@ -112,6 +112,29 @@ async function DocumentList({ searchParams }: Props) {
     (documentTypeLabels[a] ?? a).localeCompare(documentTypeLabels[b] ?? b),
   );
 
+  // Copies of the same bill, as the database spots them: the same reference
+  // and due date (or month). The oldest upload is the bill, later ones copies.
+  const billKey = (doc: (typeof documents)[number]) => {
+    const value = (key: string) =>
+      confirmedValue(doc.extracted_fields.find((field) => field.key === key))?.trim();
+    const reference = value("reference_number")
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    const due = value("due_date") || value("billing_period")?.toLowerCase();
+    return doc.status !== "failed" && reference && due ? `${reference} ${due}` : null;
+  };
+  const firstOfBill = new Map<string, string>();
+  for (const doc of documents.toSorted((a, b) =>
+    a.created_at.localeCompare(b.created_at),
+  )) {
+    const key = billKey(doc);
+    if (key && !firstOfBill.has(key)) firstOfBill.set(key, doc.id);
+  }
+  const isCopy = (doc: (typeof documents)[number]) => {
+    const key = billKey(doc);
+    return key !== null && firstOfBill.get(key) !== doc.id;
+  };
+
   const shown = documents
     .filter((doc) => !term || matches.has(doc.id))
     .filter((doc) => !type || doc.detected_type === type)
@@ -137,6 +160,7 @@ async function DocumentList({ searchParams }: Props) {
         year: month ? month.slice(0, 4) : added ? toIsoDate(added).slice(0, 4) : "",
         match: matches.get(doc.id) ?? null,
         problem: valuesProblem(doc),
+        copy: isCopy(doc),
       };
     });
 
@@ -208,6 +232,11 @@ async function DocumentList({ searchParams }: Props) {
                       .join(", ")}
                   </p>
                   {doc.match && term ? <MatchLine match={doc.match} term={term} /> : null}
+                  {doc.copy ? (
+                    <p className="text-small font-semibold text-ink">
+                      A copy of a bill you uploaded before
+                    </p>
+                  ) : null}
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
                     <p>
                       {doc.problem ? (
