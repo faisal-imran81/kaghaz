@@ -37,12 +37,14 @@ async function upload(page: Page, name: string, lines: string[]) {
 async function checkEveryValue(page: Page) {
   await page.getByRole("link", { name: "Check the values" }).click();
   const progress = page.getByRole("status").filter({ hasText: "checked" });
-  for (let checked = 1; checked <= 6; checked++) {
+  // A date sheet has no amount or reference to check, so fewer than a bill.
+  const total = Number((await progress.textContent())?.match(/of (\d+)/)?.[1]);
+  for (let checked = 1; checked <= total; checked++) {
     await page
       .getByRole("button", { name: /^(Yes, it is right|It is not there)$/ })
       .first()
       .click();
-    await expect(progress).toHaveText(`${checked} of 6 checked`);
+    await expect(progress).toHaveText(`${checked} of ${total} checked`);
   }
   await expect(page.getByText("All values checked")).toBeVisible();
 }
@@ -67,6 +69,8 @@ test("each paper on a checked date sheet goes on the timeline", async ({ page })
   await expect(papers.getByRole("listitem").first()).toContainText("In 10 days");
   await expect(papers).toContainText("Check this date sheet and each paper goes on");
 
+  // Nothing to pay on a date sheet, so no amount or reference to answer.
+  await expect(page.getByText("Amount", { exact: true })).toHaveCount(0);
   await checkEveryValue(page);
   await page.goto("/timeline");
   await expect(page.getByText("Exam: CS-201 DATA STRUCTURES at 9:00 AM")).toBeVisible();
