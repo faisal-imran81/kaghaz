@@ -124,3 +124,16 @@ test.describe("home page motion", () => {
     }
   });
 });
+
+test("pages cannot be framed by another site, and share links stay private", async ({
+  request,
+}) => {
+  const home = await request.get("/");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(home.headers()["x-powered-by"]).toBeUndefined();
+
+  const shared = await request.get("/shared/not-a-real-link");
+  expect(shared.headers()["referrer-policy"]).toBe("no-referrer");
+});
