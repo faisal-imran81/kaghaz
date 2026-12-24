@@ -184,3 +184,36 @@ test("the account pages have no WCAG A or AA violations", async ({ page }) => {
   ).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
+
+test("a bill uploaded twice, with deleting asked, has no WCAG A or AA violations", async ({
+  page,
+}) => {
+  await signIn(page, await createUser("axe-twice"));
+  const bill = [
+    "LAHORE ELECTRIC SUPPLY COMPANY",
+    "AMOUNT PAYABLE Rs 8,450",
+    "DUE DATE 24 JAN 2027",
+    "CONSUMER NO 04 11234 5678901",
+  ];
+  for (let upload = 0; upload < 2; upload++) {
+    await page.goto("/documents/new");
+    await page.getByLabel("Choose a bill or notice").setInputFiles({
+      name: "bill.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf(bill),
+    });
+    await page.getByRole("button", { name: "Upload document" }).click();
+    await expect(page.getByRole("heading", { name: "What Kaghaz found" })).toBeVisible({
+      timeout: 30_000,
+    });
+  }
+
+  await expect(page.getByText("You uploaded this bill before")).toBeVisible();
+  await page.getByRole("button", { name: "Delete this copy" }).click();
+  await expect(page.getByRole("button", { name: "Delete for good" })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await page.goto("/documents");
+  await expect(page.getByText("A copy of a bill you uploaded before")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+});
