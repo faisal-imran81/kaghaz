@@ -187,3 +187,19 @@ export function withoutFutureLateFee(
     /surcharge|late|\bL\.?\s?P\.?(\s?S\.?)?\b/i.test(charge.label);
   return charges.filter((charge) => !(charge.amount === lateFee && looksLate(charge)));
 }
+
+/**
+ * The total itself is not one of the charges that make it up. A model can
+ * list the "payable within due date" line as a charge; with nothing else
+ * beside it, the bill would seem to be all cost of units.
+ */
+export function withoutTheTotal(charges: ChargeEntry[], amountDue: number | null) {
+  if (amountDue === null) return charges;
+  return charges.filter(
+    (charge) =>
+      !(
+        charge.amount === amountDue &&
+        /payable|total|amount due|net amount|bill amount/i.test(charge.label)
+      ),
+  );
+}
