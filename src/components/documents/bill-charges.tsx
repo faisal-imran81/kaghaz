@@ -21,7 +21,8 @@ export function BillCharges({
   charges: ChargeEntry[];
   amountDue: number | null;
 }) {
-  if (charges.length === 0) return null;
+  // One line is not a breakdown: it would only repeat the total.
+  if (charges.length < 2) return null;
   const addsUp = chargesAddUp(charges, amountDue);
 
   return (
