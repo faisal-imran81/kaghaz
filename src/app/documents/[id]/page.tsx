@@ -111,7 +111,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: document } = await supabase
     .from("documents")
     .select(
-      "id, title, kind, status, created_at, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter, exams",
+      "id, title, title_from_values, kind, status, created_at, read_error, page_count, mime_type, size_bytes, read_started_at, detected_type, fields_started_at, fields_error, notes, units, bill_history, charges, meter, exams",
     )
     .eq("id", id)
     .maybeSingle();
@@ -131,7 +131,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
     ? await supabase
         .from("extracted_fields")
         .select(
-          "key, label, value, status, check_reason, source_page, source_text, person_choice, person_value",
+          "key, label, value, status, check_reason, source_page, source_line, source_text, person_choice, person_value",
         )
         .eq("document_id", id)
     : { data: [] };
@@ -168,7 +168,13 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <h1 className="mt-3 text-h1">{document.title}</h1>
+      <h1 className="mt-3 text-h1">
+        {/* Until the values are found, an unnamed upload only has its file's name. */}
+        {document.title_from_values &&
+        (isReading || isFinding || document.status === "uploaded")
+          ? "Reading your document"
+          : document.title}
+      </h1>
       <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-soft">
         {typeLabel ? <span>{typeLabel}</span> : null}
         <span>{statusLabels[document.status]}</span>
@@ -271,7 +277,7 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
               confirmed={document.status === "confirmed"}
             />
           ) : null}
-          <DocumentNotes notes={parseNotes(document.notes)} />
+          <DocumentNotes notes={notesBeyondValues(parseNotes(document.notes), fields)} />
         </>
       ) : null}
 
@@ -316,19 +322,30 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
         />
       ) : null}
 
-      <section aria-labelledby="delete-document" className="mt-14 max-w-reading">
-        <h2 id="delete-document" className="text-h4">
-          Delete this document
-        </h2>
-        <p className="mt-2 text-small text-ink-soft">
-          For a copy you uploaded twice, or a document you no longer want Kaghaz to keep.
-        </p>
-        <div className="mt-3">
-          <DeleteDocument documentId={document.id} label="Delete" />
-        </div>
-      </section>
+      {/* Kept quiet at the end: needed now and then, never the point of the page. */}
+      <div className="mt-14 max-w-reading border-t border-rule pt-6">
+        <DeleteDocument documentId={document.id} />
+      </div>
     </>
   );
+}
+
+/**
+ * Notes that only repeat a value already shown, such as "Pay 7,980 rupees by
+ * the due date" from the very line the amount came from, are left out.
+ */
+function notesBeyondValues(
+  notes: ReturnType<typeof parseNotes>,
+  fields: { source_page: number | null; source_line: number | null }[],
+) {
+  const valueLines = new Set(
+    fields.flatMap((field) =>
+      field.source_page !== null && field.source_line !== null
+        ? [`${field.source_page}:${field.source_line}`]
+        : [],
+    ),
+  );
+  return notes.filter((note) => !valueLines.has(`${note.page}:${note.line}`));
 }
 
 /** Points to the other upload of the same bill, and offers to delete this copy. */
