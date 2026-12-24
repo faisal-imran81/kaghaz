@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FindError, findWithAi, type FindErrorReason } from "@/lib/fields/find-with-ai";
+import { withoutValuesItLacks } from "@/lib/fields/applies";
 import { toFieldRows, type SourcePage } from "@/lib/fields/normalize";
 import {
   checkCharges,
@@ -70,7 +71,10 @@ export async function findFields(supabase: Client, documentId: string, ticket: s
         })),
       );
 
-      const fieldRows = toFieldRows(extraction, pages);
+      const fieldRows = withoutValuesItLacks(
+        toFieldRows(extraction, pages),
+        extraction.document_type,
+      );
       // The checked, cleaned amounts: the model may write "8,450" or "8450.00".
       const found = (key: string) =>
         wholeRupees(fieldRows.find((row) => row.key === key)?.value ?? null);
