@@ -6,6 +6,7 @@ import { ReviewLoading } from "@/components/app/page-loading";
 import { ReviewScreen } from "@/components/documents/review/review-screen";
 import type { ReviewField, ReviewPage } from "@/components/documents/review/types";
 import { Container } from "@/components/ui/container";
+import { Notice } from "@/components/ui/notice";
 import { TextLink } from "@/components/ui/text-link";
 import { parseLines } from "@/lib/documents/lines";
 import { DOCUMENTS_BUCKET, isUuid } from "@/lib/documents/storage-path";
@@ -54,7 +55,7 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
     redirect(`/documents/${id}`);
   }
 
-  const [{ data: fieldRows }, { data: pageRows }] = await Promise.all([
+  const [{ data: fieldRows }, { data: pageRows }, { data: twins }] = await Promise.all([
     supabase
       .from("extracted_fields")
       .select(
@@ -66,7 +67,10 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       .select("page_number, lines, image_path")
       .eq("document_id", id)
       .order("page_number"),
+    // The same bill uploaded before or after, so it is not checked twice.
+    supabase.rpc("same_bill_documents", { target_document: id }),
   ]);
+  const twin = twins?.[0] ?? null;
 
   const paths = (pageRows ?? [])
     .map((page) => page.image_path)
@@ -106,6 +110,21 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
         Compare each value with the marked line on your page, or with your paper copy.
         Your answers are saved as you go.
       </p>
+      {twin ? (
+        <Notice
+          tone="warning"
+          title="This is the same bill as another upload"
+          className="mt-6 max-w-reading"
+        >
+          <p>
+            <TextLink href={`/documents/${twin.id}`}>{twin.title}</TextLink> has the same
+            reference number and due date.{" "}
+            {twin.has_task
+              ? "It is already on your timeline, so checking this copy does not add it again."
+              : "Only one of them goes on your timeline, so the bill is paid once."}
+          </p>
+        </Notice>
+      ) : null}
       {fields.length ? (
         <ReviewScreen documentId={id} fields={fields} pages={pages} />
       ) : (
