@@ -90,9 +90,18 @@ function NextPathField() {
   return next ? <input type="hidden" name="next" value={next} /> : null;
 }
 
-/** Shown when an email link was expired or already used. */
+/** Shown when an email link was expired or already used, or Google sign-in stopped. */
 function LinkError({ mode }: { mode: AuthFormProps["mode"] }) {
-  if (useSearchParams().get("error") !== "link") return null;
+  const error = useSearchParams().get("error");
+  if (error === "google" && mode !== "reset") {
+    return (
+      <Notice tone="warning" title="Google sign-in did not finish">
+        Nothing was changed. Try Continue with Google again, or use your email and
+        password below.
+      </Notice>
+    );
+  }
+  if (error !== "link") return null;
   if (mode === "reset") {
     return (
       <Notice tone="warning" title="That reset link has run out">
