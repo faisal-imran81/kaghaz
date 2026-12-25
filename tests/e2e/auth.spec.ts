@@ -36,6 +36,24 @@ test.describe("signing in", () => {
     await signOut(page);
   });
 
+  test("a slow sign-up says the email is on its way", async ({ page }) => {
+    await page.goto("/signup");
+    // Sending the confirmation email on the live site can take seconds.
+    await page.route("**/signup", async (route) => {
+      if (route.request().method() === "POST") {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+      }
+      await route.continue();
+    });
+    await page.getByLabel("Email").fill(uniqueEmail("patient"));
+    await page.getByLabel("Password").fill("chai-and-bills-42");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Sending the email" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL("/documents", { timeout: 15_000 });
+  });
+
   test("a weak password is refused with a reason", async ({ page }) => {
     await page.goto("/signup");
     await page.getByLabel("Email").fill(uniqueEmail("weak"));
