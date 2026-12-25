@@ -43,6 +43,7 @@ export default defineConfig({
       env: {
         GROQ_BASE_URL: `http://127.0.0.1:${FAKE_GROQ_PORT}`,
         GROQ_API_KEY: "test-key-for-the-fake-api",
+        NEXT_PUBLIC_GOOGLE_SIGN_IN: "on",
       },
     },
   ],
