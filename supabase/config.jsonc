@@ -196,6 +196,9 @@
       "http://127.0.0.1:3000/auth/confirm",
       "http://localhost:3000/auth/confirm?next=/account/password",
       "http://127.0.0.1:3000/auth/confirm?next=/account/password",
+      // Google sign-in comes back here with the page that was asked for.
+      "http://localhost:3000/auth/confirm?next=**",
+      "http://127.0.0.1:3000/auth/confirm?next=**",
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -401,6 +404,15 @@
         "skip_nonce_check": false,
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false,
+      },
+      // "Continue with Google". Off locally: it needs a real Google OAuth client. To try it,
+      // set both env values and add http://127.0.0.1:54321/auth/v1/callback to the client's
+      // redirect URIs in Google Cloud.
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "skip_nonce_check": true,
       },
     },
 
