@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { googleSignInIsOn } from "@/lib/auth/google";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/config/site";
@@ -11,6 +12,8 @@ import { siteConfig } from "@/config/site";
  * swap for a session: the code verifier is kept in its cookie.
  */
 export async function GET(request: NextRequest) {
+  if (!googleSignInIsOn()) return NextResponse.redirect(new URL("/login", request.url));
+
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   const back = new URL("/auth/confirm", siteConfig.url);
   if (next !== "/documents") back.searchParams.set("next", next);

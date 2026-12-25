@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { googleSignInIsOn } from "@/lib/auth/google";
 
 /**
  * Sign in or create an account with Google, then an "or" rule above the email
@@ -10,6 +11,7 @@ import { buttonStyles } from "@/components/ui/button";
  * prefetched, and it works before the page's script has loaded.
  */
 export function GoogleButton() {
+  if (!googleSignInIsOn()) return null;
   return (
     <div className="grid gap-6">
       <Suspense fallback={<GoogleLink href="/auth/google" />}>
