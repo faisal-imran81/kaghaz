@@ -294,12 +294,23 @@
       // },
 
       // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The same emails as the hosted project. Their links open /verify, where the person
+      // presses a button: link scanners in mail apps only open links, so they cannot use
+      // up the one-time token before the person does.
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email for Kaghaz",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
+        "recovery": {
+          "subject": "Set a new password for Kaghaz",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+        "email_change": {
+          "subject": "Confirm your new email for Kaghaz",
+          "content_path": "./supabase/templates/email_change.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
