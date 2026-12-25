@@ -42,13 +42,18 @@ test("a forgotten password is reset from the emailed link", async ({ page }) => 
     page.getByText(/a link to choose a new password is on its way/),
   ).toBeVisible();
 
-  // The link goes through Supabase to the site address, which is port 3000;
-  // the code it carries is followed here on the test server instead.
-  const verify = await page.request.get(await linkInEmail(page, user.email), {
-    maxRedirects: 0,
-  });
-  const landing = new URL(verify.headers()["location"] ?? "");
-  await page.goto(`${landing.pathname}${landing.search}`);
+  // The link points at the site address, which is port 3000; it is opened
+  // here on the test server instead.
+  const link = new URL(await linkInEmail(page, user.email));
+  expect(link.pathname).toBe("/verify");
+  const path = `${link.pathname}${link.search}`;
+
+  // A mail app's scanner opens the link before the person does. That must
+  // not use it up: only pressing the button does.
+  expect((await page.request.get(path)).status()).toBe(200);
+  await page.goto(path);
+  await expect(page).toHaveTitle(/Choose a new password/);
+  await page.getByRole("button", { name: "Choose a new password" }).click();
   await expect(page).toHaveURL("/account/password");
   await page.getByLabel("New password", { exact: true }).fill("fresh-start-9");
   await page.getByLabel("The same password again").fill("fresh-start-9");
@@ -57,6 +62,26 @@ test("a forgotten password is reset from the emailed link", async ({ page }) => 
 
   await signOut(page);
   await signIn(page, { email: user.email, password: "fresh-start-9" });
+});
+
+test("a used or made-up email link says so", async ({ page }) => {
+  await page.goto("/verify?token_hash=pkce_not-a-real-token&type=email");
+  await page.getByRole("button", { name: "Confirm my email" }).click();
+  await expect(page).toHaveURL("/login?error=link");
+  await expect(page.getByText("That link has been used or has run out")).toBeVisible();
+
+  await page.goto("/verify?token_hash=pkce_not-a-real-token&type=recovery");
+  await page.getByRole("button", { name: "Choose a new password" }).click();
+  await expect(page).toHaveURL("/forgot-password?error=link");
+  await expect(page.getByText("That reset link has run out")).toBeVisible();
+});
+
+test("an email link with part of it missing says what to do", async ({ page }) => {
+  await page.goto("/verify?type=email");
+  await expect(
+    page.getByRole("heading", { name: "This link is not complete" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(0);
 });
 
 test("a used reset link sends the person to ask for a new one", async ({ page }) => {
