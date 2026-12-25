@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useActionState } from "react";
+import { Suspense, useActionState, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { AuthFormState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
@@ -81,7 +81,26 @@ export function AuthForm({ mode, action }: AuthFormProps) {
       <Button type="submit" size="lg" isLoading={isPending} className="mt-1 w-full">
         {isPending ? text.pending : text.submit}
       </Button>
+      {isPending && mode !== "sign-in" ? <SlowEmailHint /> : null}
     </form>
+  );
+}
+
+/**
+ * Signing up and asking for a reset link both send an email, which can take
+ * several seconds. Said only once the wait is noticeable, so a quick answer
+ * does not flash it.
+ */
+function SlowEmailHint() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p role="status" className="-mt-2 text-center text-small text-ink-soft">
+      {shown ? "Sending the email. This can take a few seconds." : null}
+    </p>
   );
 }
 
@@ -111,10 +130,9 @@ function LinkError({ mode }: { mode: AuthFormProps["mode"] }) {
     );
   }
   return (
-    <Notice tone="warning" title="That link could not sign you in here">
-      If you opened it on another phone or browser, your email is most likely confirmed
-      already: sign in below. If sign-in fails, the link has expired; create your account
-      again.
+    <Notice tone="warning" title="That link has been used or has run out">
+      Each link works once. If you already confirmed your email, sign in below. If not,
+      create your account again to get a new link.
     </Notice>
   );
 }
