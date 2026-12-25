@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
         source: "/calendar/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // Email links carry a one-time token in the address.
+      {
+        source: "/verify",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
     ];
   },
   partialPrefetching: true,
