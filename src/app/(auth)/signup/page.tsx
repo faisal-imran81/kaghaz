@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
+import { GoogleButton } from "@/components/auth/google-button";
 import { TextLink } from "@/components/ui/text-link";
 import { signUp } from "../actions";
 
@@ -12,7 +13,8 @@ export default function SignupPage() {
       <p className="mt-2 text-ink-soft">
         Your documents stay private to your account. Other users cannot see them.
       </p>
-      <div className="mt-8">
+      <div className="mt-8 grid gap-6">
+        <GoogleButton />
         <AuthForm mode="sign-up" action={signUp} />
       </div>
       <p className="mt-5 text-caption text-ink-soft">
