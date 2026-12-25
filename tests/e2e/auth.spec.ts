@@ -98,3 +98,50 @@ test("a link to another website after sign-in is ignored", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/documents");
 });
+
+test.describe("continue with Google", () => {
+  test("both pages offer Google, and it goes to Google through Supabase", async ({
+    page,
+    request,
+  }) => {
+    for (const path of ["/signup", "/login"]) {
+      await page.goto(path);
+      await expect(
+        page.getByRole("link", { name: "Continue with Google" }),
+      ).toBeVisible();
+    }
+
+    // The link keeps the page that was asked for, as email sign-in does.
+    await page.goto("/login?next=%2Ftimeline");
+    await expect(
+      page.getByRole("link", { name: "Continue with Google" }),
+    ).toHaveAttribute("href", "/auth/google?next=%2Ftimeline");
+
+    const response = await request.get("/auth/google?next=%2Ftimeline", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(307);
+    const target = new URL(response.headers().location ?? "");
+    expect(target.pathname).toBe("/auth/v1/authorize");
+    expect(target.searchParams.get("provider")).toBe("google");
+    expect(target.searchParams.get("code_challenge_method")).toBe("s256");
+    const back = new URL(target.searchParams.get("redirect_to")!);
+    expect(back.pathname).toBe("/auth/confirm");
+    expect(back.searchParams.get("next")).toBe("/timeline");
+  });
+
+  test("a link to another website is not carried through Google", async ({ request }) => {
+    const response = await request.get("/auth/google?next=%2F%2Fevil.example", {
+      maxRedirects: 0,
+    });
+    const target = new URL(response.headers().location ?? "");
+    const back = new URL(target.searchParams.get("redirect_to")!);
+    expect(back.searchParams.get("next")).toBeNull();
+  });
+
+  test("saying no on Google's page explains what happened", async ({ page }) => {
+    await page.goto("/auth/confirm?error=access_denied&error_description=denied");
+    await expect(page).toHaveURL("/login?error=google");
+    await expect(page.getByText("Google sign-in did not finish")).toBeVisible();
+  });
+});
