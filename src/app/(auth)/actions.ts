@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { linkTypeOf } from "@/lib/auth/link-type";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { RESET_LANDING } from "@/lib/auth/reset";
@@ -76,6 +77,29 @@ export async function signUp(
   }
 
   redirect(safeNextPath(formData.get("next")));
+}
+
+/**
+ * Runs when the person presses the button on /verify. Opening the emailed link
+ * only shows that button, so a mail app's link scanner cannot spend the
+ * one-time token first. The token works in any browser: confirming on a phone
+ * an account made on a laptop is fine.
+ */
+export async function verifyEmailLink(formData: FormData) {
+  const type = linkTypeOf(formData.get("type"));
+  const tokenHash = String(formData.get("token_hash") ?? "");
+  const isReset = type === "recovery";
+  const next = safeNextPath(formData.get("next"), isReset ? RESET_LANDING : "/documents");
+
+  let failed = !type || !tokenHash;
+  if (!failed && type) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    failed = Boolean(error);
+  }
+
+  if (failed) redirect(isReset ? "/forgot-password?error=link" : "/login?error=link");
+  redirect(next);
 }
 
 export async function signOut() {
