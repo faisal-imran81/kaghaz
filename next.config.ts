@@ -44,13 +44,17 @@ const nextConfig: NextConfig = {
     "@napi-rs/canvas",
     "unpdf",
   ],
-  // The OCR language data and engine are loaded from disk at run time, so the
-  // file tracer cannot see them. Ship them with the routes that read documents.
+  // The OCR language data and engine are loaded from disk at run time, and the
+  // worker thread is started from a file path, so the file tracer sees none of
+  // what the worker requires. Ship it all with the routes that read documents.
   outputFileTracingIncludes: {
     "/documents/**": [
       "./node_modules/@tesseract.js-data/eng/4.0.0/**",
-      "./node_modules/tesseract.js/src/worker-script/**",
+      "./node_modules/tesseract.js/package.json",
+      "./node_modules/tesseract.js/src/**",
+      "./node_modules/tesseract.js-core/package.json",
       "./node_modules/tesseract.js-core/*.{js,wasm}",
+      "./node_modules/{bmp-js,idb-keyval,is-url,node-fetch,regenerator-runtime,wasm-feature-detect,zlibjs,whatwg-url,tr46,webidl-conversions}/**",
     ],
   },
   turbopack: {
