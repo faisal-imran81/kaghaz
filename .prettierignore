@@ -12,3 +12,6 @@ blob-report
 
 # Written by npm run eval
 eval/REPORT.md
+
+# Supabase CLI cache, local only
+supabase/.temp
