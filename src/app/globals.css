@@ -16,9 +16,9 @@
  */
 @theme {
   /* Surfaces */
-  --color-paper: #edf0e8;
-  --color-sheet: #fafbf7;
-  --color-sunk: #e3e7dd;
+  --color-paper: #eff1ec;
+  --color-sheet: #fcfcfa;
+  --color-sunk: #e6e9e2;
 
   /* Ink */
   --color-ink: #1e2a5a;
@@ -30,6 +30,8 @@
   --color-rule: #c9cec2;
   --color-rule-strong: #7c8378;
   --color-perforation: #9aa096;
+  /* A row divider inside a grouped list: ink at low strength, like a printed rule. */
+  --color-hairline: rgb(30 42 90 / 0.1);
 
   /* Meaning */
   --color-stamp: #a8322b;
@@ -82,21 +84,28 @@
   /* Nastaliq stacks letters diagonally and needs twice the usual line height. */
   --leading-nastaliq: 2;
 
-  /* Radii: small things are sharper, surfaces are softer. */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /*
+   * Radii: small things are sharper, surfaces are softer, and an inner corner
+   * is the outer one less the padding between them. Tags 4, controls 10,
+   * rows and cards 14, the sheets that hold them 18.
+   */
+  --radius-xs: 4px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
 
-  /* A sheet lifted a few millimetres off the desk. */
-  --shadow-sheet: 0 1px 0 var(--color-rule), 0 12px 24px -16px rgb(30 42 90 / 0.35);
+  /* A sheet lifted a few millimetres off the desk: a hairline edge and a soft, short shadow. */
+  --shadow-sheet:
+    0 0 0 1px rgb(30 42 90 / 0.06), 0 1px 2px rgb(30 42 90 / 0.06),
+    0 8px 24px -12px rgb(30 42 90 / 0.16);
   --shadow-sheet-raised:
-    0 1px 0 var(--color-rule), 0 18px 32px -18px rgb(30 42 90 / 0.45);
+    0 0 0 1px rgb(30 42 90 / 0.07), 0 2px 4px rgb(30 42 90 / 0.06),
+    0 16px 40px -16px rgb(30 42 90 / 0.24);
 
   /* Motion: short and plain. Only used in answer to something the user did. */
-  --ease-paper: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration-quick: 120ms;
-  --duration-base: 200ms;
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 150ms;
+  --duration-base: 220ms;
 
   /*
    * The landing page is the one place motion runs on its own: papers land on
@@ -180,17 +189,33 @@
     text-rendering: optimizeLegibility;
   }
 
+  /*
+   * Page titles are set in the serif, large, like the title of a printed
+   * notice. Headings inside a page are the interface's own sans, so sections
+   * read as parts of the app; the landing page and the notices that are read
+   * like paper ask for the serif themselves.
+   */
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-serif);
     font-weight: 600;
     text-wrap: balance;
   }
 
+  h1 {
+    font-family: var(--font-serif);
+  }
+
   p {
     text-wrap: pretty;
+  }
+
+  /* Room under the page for the phone's tab bar, so the last row is never hidden. */
+  @media (width < 40rem) {
+    body:has([data-tab-bar]) {
+      padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
   }
 
   :focus-visible {
@@ -213,6 +238,15 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* A select with its own arrow, in the faint ink of the other field icons. */
+@utility select-chevron {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2361677f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.875rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
 }
 
 /* Torn-off top edge of a bill stub: a row of punched holes. */
