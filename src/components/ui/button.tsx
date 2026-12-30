@@ -13,20 +13,22 @@ type StyleOptions = {
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap select-none " +
-  "transition-[background-color,border-color,color,box-shadow,transform] duration-quick ease-paper " +
-  "active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
+  "transition-[background-color,border-color,color,box-shadow,scale] duration-quick ease-paper " +
+  "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-sheet hover:bg-ink-hover",
-  secondary:
-    "border border-rule-strong bg-sheet text-ink hover:border-ink hover:bg-white",
-  quiet: "text-ink hover:bg-sunk",
+  primary:
+    "bg-ink text-sheet shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-ink-hover",
+  // Tinted, as on a phone: a wash of ink, no outline. Reads as a button on paper
+  // and on a sheet alike, without competing with the one primary action.
+  secondary: "bg-ink/[0.07] text-ink hover:bg-ink/[0.12]",
+  quiet: "text-ink hover:bg-ink/[0.07]",
   danger: "bg-stamp text-sheet hover:bg-stamp-hover",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-small",
-  md: "h-10 px-4 text-body",
+  sm: "h-9 px-3.5 text-small",
+  md: "h-11 px-4 text-body",
   lg: "h-12 px-6 text-lead",
 };
 
