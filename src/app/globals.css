@@ -174,6 +174,76 @@
   --container-page: 72rem;
 }
 
+/*
+ * Dark, when the phone or computer is set to dark: the same paper-and-ink
+ * system by night. Surfaces step up from near-black instead of casting
+ * shadows, the ink turns to a pale blue-white, and the stamp, verified and
+ * review colours lighten until they read on the dark sheet (AA, like the
+ * light ones). The picture of a document stays printed paper: see on-paper.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #101218;
+    --color-sheet: #191c24;
+    --color-sunk: #0b0d12;
+
+    --color-ink: #e6e9f2;
+    --color-ink-hover: #ffffff;
+    --color-ink-soft: #b0b6c9;
+    --color-ink-faint: #8f96ab;
+
+    --color-rule: #2e323d;
+    --color-rule-strong: #6b7385;
+    --color-perforation: #3b404c;
+    --color-hairline: rgb(230 233 242 / 0.1);
+
+    --color-stamp: #f2857c;
+    --color-stamp-hover: #f7a39c;
+    --color-stamp-wash: #3b1f1e;
+    --color-verified: #74cf9b;
+    --color-verified-wash: #183224;
+    --color-review: #e9b955;
+    --color-review-wash: #3a2d11;
+    --color-unknown: #a9afbd;
+    --color-unknown-wash: #252831;
+
+    --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-sheet-raised:
+      0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+}
+
+/*
+ * Printed paper in any light: the picture of a bill and the slips on the
+ * landing page keep the day colours, as a real sheet would under a lamp.
+ */
+@utility on-paper {
+  color-scheme: light;
+  --color-paper: #eff1ec;
+  --color-sheet: #fcfcfa;
+  --color-sunk: #e6e9e2;
+  --color-ink: #1e2a5a;
+  --color-ink-hover: #2c3a75;
+  --color-ink-soft: #4a5378;
+  --color-ink-faint: #61677f;
+  --color-rule: #c9cec2;
+  --color-rule-strong: #7c8378;
+  --color-perforation: #9aa096;
+  --color-hairline: rgb(30 42 90 / 0.1);
+  --color-stamp: #a8322b;
+  --color-stamp-wash: #f6e3df;
+  --color-verified: #2b6644;
+  --color-verified-wash: #deede2;
+  --color-review: #7a5300;
+  --color-review-wash: #f5ead0;
+  --color-unknown: #545a66;
+  --color-unknown-wash: #e6e8e3;
+}
+
 @layer base {
   html {
     background-color: var(--color-paper);
