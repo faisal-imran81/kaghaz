@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader, AppHeaderFallback } from "@/components/app/app-header";
@@ -20,6 +22,8 @@ import { highlight, matchedWhere, searchTerm, tidySnippet } from "@/lib/document
 import { formatMonth, formatRupees, toIsoDate } from "@/lib/format";
 import { isStaleRead } from "@/lib/documents/read-document";
 import { tidyName } from "@/lib/documents/tidy";
+import { KindIcon } from "@/components/documents/kind-icon";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Your documents" };
 
@@ -200,24 +204,36 @@ async function DocumentList({ searchParams }: Props) {
 
       {years.map(([year, docs]) => (
         <section key={year} aria-labelledby={`year-${year}`} className="mt-8">
-          <h2 id={`year-${year}`} className="text-h4 text-ink-soft">
+          <h2
+            id={`year-${year}`}
+            className="px-1 font-sans text-small font-medium text-ink-soft"
+          >
             {year}
           </h2>
-          <ul className="mt-3 grid gap-3" aria-label={`Documents from ${year}`}>
+          {/* One grouped list per year, rows divided by hairlines, as in a phone's settings. */}
+          <ul
+            className="mt-2 divide-y divide-hairline overflow-hidden rounded-lg bg-sheet shadow-sheet"
+            aria-label={`Documents from ${year}`}
+          >
             {docs.map((doc) => (
-              <li key={doc.id}>
-                <Sheet className="grid gap-y-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <p className="font-serif text-lead">
-                      <TextLink
+              <li
+                key={doc.id}
+                className="duration-quick relative flex gap-3.5 px-4 py-4 transition-colors ease-paper has-[a:hover]:bg-ink/[0.025] sm:gap-4 sm:px-5"
+              >
+                <KindIcon type={doc.detected_type ?? doc.kind} className="mt-0.5" />
+                <div className="grid min-w-0 flex-1 gap-0.5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <p className="min-w-0 font-medium">
+                      {/* The whole row opens the document; the file link sits above it. */}
+                      <Link
                         href={`/documents/${doc.id}`}
-                        className="no-underline hover:underline"
+                        className="rounded-xs after:absolute after:inset-0 after:content-['']"
                       >
                         {doc.title}
-                      </TextLink>
+                      </Link>
                     </p>
                     {doc.amount !== null ? (
-                      <p className="figures">{formatRupees(doc.amount)}</p>
+                      <p className="shrink-0 figures">{formatRupees(doc.amount)}</p>
                     ) : null}
                   </div>
                   <p className="text-small text-ink-soft">
@@ -235,14 +251,20 @@ async function DocumentList({ searchParams }: Props) {
                       A copy of a bill you uploaded before
                     </p>
                   ) : null}
-                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-small text-ink-soft">
-                    <p>
-                      {doc.problem ? (
-                        <span className="font-semibold text-ink">{doc.problem}</span>
-                      ) : (
-                        statusLabels[doc.status]
-                      )}
-                      {doc.added ? `, added ${formatShortDate(doc.added)}` : null}
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-soft">
+                    <p className="flex items-center gap-1.5">
+                      <span
+                        aria-hidden
+                        className={cn("size-2 shrink-0 rounded-full", statusDot(doc))}
+                      />
+                      <span>
+                        {doc.problem ? (
+                          <span className="font-semibold text-ink">{doc.problem}</span>
+                        ) : (
+                          statusLabels[doc.status]
+                        )}
+                        {doc.added ? `, added ${formatShortDate(doc.added)}` : null}
+                      </span>
                     </p>
                     {doc.mime_type && doc.size_bytes ? (
                       <TextLink
@@ -250,6 +272,7 @@ async function DocumentList({ searchParams }: Props) {
                         prefetch={false}
                         target="_blank"
                         rel="noopener"
+                        className="relative z-10"
                       >
                         Open file (
                         {ACCEPTED_TYPES[doc.mime_type as AcceptedType]?.label ?? "file"},{" "}
@@ -258,7 +281,12 @@ async function DocumentList({ searchParams }: Props) {
                       </TextLink>
                     ) : null}
                   </div>
-                </Sheet>
+                </div>
+                <ChevronRight
+                  aria-hidden
+                  className="mt-2.5 size-4.5 shrink-0 self-start text-ink-faint"
+                  strokeWidth={1.75}
+                />
               </li>
             ))}
           </ul>
@@ -266,6 +294,14 @@ async function DocumentList({ searchParams }: Props) {
       ))}
     </>
   );
+}
+
+/** A small dot beside the status: green once checked, amber while it needs a look, red when it failed. */
+function statusDot(doc: { status: string; problem: string | null }) {
+  if (doc.status === "failed" || doc.problem) return "bg-stamp";
+  if (doc.status === "confirmed") return "bg-verified";
+  if (doc.status === "needs_review") return "bg-review";
+  return "bg-ink-faint";
 }
 
 /**
