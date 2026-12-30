@@ -87,8 +87,8 @@ export function Field({
 
 /** Shared look for text-like controls so Input and Textarea always match. */
 export const controlStyles =
-  "w-full rounded-sm border border-rule-strong bg-sheet px-3 text-body text-ink " +
+  "w-full rounded-sm border border-rule-strong bg-sheet px-3.5 text-body text-ink " +
   "placeholder:text-ink-faint transition-[border-color,box-shadow] duration-quick ease-paper " +
-  "hover:border-ink-soft focus-visible:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/25 " +
+  "hover:border-ink-soft focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/15 " +
   "disabled:cursor-not-allowed disabled:bg-sunk disabled:text-ink-faint " +
   "aria-invalid:border-stamp aria-invalid:focus-visible:ring-stamp/25";

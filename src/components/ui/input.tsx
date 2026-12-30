@@ -21,7 +21,7 @@ export function Input({
       aria-describedby={describedBy}
       aria-invalid={field?.invalid || props["aria-invalid"]}
       required={field?.required || props.required}
-      className={cn(controlStyles, "h-10", className)}
+      className={cn(controlStyles, "h-11", className)}
     />
   );
 }
