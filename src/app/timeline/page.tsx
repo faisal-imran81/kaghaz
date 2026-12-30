@@ -37,14 +37,11 @@ export default function TimelinePage() {
               <Timeline />
             </Suspense>
 
-            <section
-              aria-labelledby="your-calendar"
-              className="mt-12 border-t border-rule pt-8"
-            >
-              <h2 id="your-calendar" className="text-h4">
+            <section aria-labelledby="your-calendar" className="mt-10">
+              <h2 id="your-calendar" className="px-1 font-sans text-lead font-semibold">
                 In your calendar
               </h2>
-              <div className="mt-3">
+              <Sheet className="mt-2">
                 <Suspense
                   fallback={
                     <Loading label="Loading your calendar link">
@@ -55,17 +52,14 @@ export default function TimelinePage() {
                 >
                   <CalendarSection />
                 </Suspense>
-              </div>
+              </Sheet>
             </section>
 
-            <section
-              aria-labelledby="share-family"
-              className="mt-12 border-t border-rule pt-8"
-            >
-              <h2 id="share-family" className="text-h4">
+            <section aria-labelledby="share-family" className="mt-10">
+              <h2 id="share-family" className="px-1 font-sans text-lead font-semibold">
                 Share with family
               </h2>
-              <div className="mt-3">
+              <Sheet className="mt-2">
                 <Suspense
                   fallback={
                     <Loading label="Loading your share link">
@@ -76,22 +70,21 @@ export default function TimelinePage() {
                 >
                   <ShareSection />
                 </Suspense>
-              </div>
+              </Sheet>
             </section>
 
-            <section
-              aria-labelledby="add-task"
-              className="mt-12 border-t border-rule pt-8"
-            >
-              <h2 id="add-task" className="text-h4">
+            <section aria-labelledby="add-task" className="mt-10">
+              <h2 id="add-task" className="px-1 font-sans text-lead font-semibold">
                 Add your own
               </h2>
-              <p className="mt-1 text-small text-ink-soft">
-                For anything that did not come on paper.
-              </p>
-              <div className="mt-4">
-                <AddTaskForm />
-              </div>
+              <Sheet className="mt-2">
+                <p className="text-small text-ink-soft">
+                  For anything that did not come on paper.
+                </p>
+                <div className="mt-4">
+                  <AddTaskForm />
+                </div>
+              </Sheet>
             </section>
           </div>
         </Container>
