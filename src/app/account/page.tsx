@@ -8,7 +8,19 @@ import { Sheet } from "@/components/ui/sheet";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
-import { Button, ButtonLink } from "@/components/ui/button";
+import Link from "next/link";
+import { ChevronRight, Download, KeyRound, LogOut } from "lucide-react";
+
+/* A settings list, as on a phone: a title above, rows in one card, a note below. */
+const sectionTitle = "px-1 font-sans text-small font-medium text-ink-soft";
+const group =
+  "mt-2 divide-y divide-hairline overflow-hidden rounded-lg bg-sheet shadow-sheet";
+const row = "flex min-h-13 items-center gap-3 px-4 py-3 sm:px-5";
+const rowLink =
+  "transition-colors duration-quick ease-paper hover:bg-ink/[0.03] active:bg-ink/[0.06] focus-visible:-outline-offset-2";
+const icon = "size-5 shrink-0 text-ink-soft";
+const chevron = "size-4.5 shrink-0 text-ink-faint";
+const footnote = "mt-2 px-1 text-small text-ink-soft";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -49,59 +61,75 @@ async function AccountDetails({ searchParams }: Props) {
   const changed = (await searchParams).changed === "password";
 
   return (
-    <div className="mt-8 grid gap-6">
+    // One column that may shrink, so a long email address truncates instead of widening the page.
+    <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8">
       {changed ? (
         <Notice tone="success" title="Your password is changed" live>
           Use the new one the next time you sign in.
         </Notice>
       ) : null}
 
-      <Sheet>
-        <h2 className="text-h4">Signing in</h2>
-        <dl className="mt-3 text-body">
-          <dt className="text-small text-ink-soft">Email</dt>
-          <dd className="mt-0.5 break-all">{email}</dd>
-        </dl>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <ButtonLink href="/account/password" variant="secondary">
-            Change your password
-          </ButtonLink>
-          <form action={signOut}>
-            <Button type="submit" variant="quiet">
-              Sign out
-            </Button>
-          </form>
-        </div>
-      </Sheet>
+      <section aria-labelledby="signing-in">
+        <h2 id="signing-in" className={sectionTitle}>
+          Signing in
+        </h2>
+        <ul className={group}>
+          <li className={`${row} justify-between`}>
+            <span className="text-ink-soft">Email</span>
+            <span className="min-w-0 truncate text-right">{email}</span>
+          </li>
+          <li>
+            <Link href="/account/password" className={`${row} ${rowLink}`}>
+              <KeyRound aria-hidden className={icon} strokeWidth={1.75} />
+              <span className="flex-1">Change your password</span>
+              <ChevronRight aria-hidden className={chevron} strokeWidth={1.75} />
+            </Link>
+          </li>
+          <li>
+            <form action={signOut}>
+              <button type="submit" className={`${row} ${rowLink} w-full text-left`}>
+                <LogOut aria-hidden className={icon} strokeWidth={1.75} />
+                <span className="flex-1">Sign out</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+      </section>
 
-      <Sheet>
-        <h2 className="text-h4">Your data</h2>
-        <p className="mt-2 text-ink-soft">
+      <section aria-labelledby="your-data">
+        <h2 id="your-data" className={sectionTitle}>
+          Your data
+        </h2>
+        <ul className={group}>
+          <li>
+            <a href="/account/export" className={`${row} ${rowLink}`}>
+              <Download aria-hidden className={icon} strokeWidth={1.75} />
+              <span className="flex-1">Download your data</span>
+            </a>
+          </li>
+        </ul>
+        <p className={footnote}>
           One file with your documents, the text read from them, the values you checked,
           your tasks and meter readings. The original pictures and PDFs are not in it:
           open each one from Documents and save it.
         </p>
-        <ButtonLink
-          href="/account/export"
-          prefetch={false}
-          variant="secondary"
-          className="mt-5"
-        >
-          Download your data
-        </ButtonLink>
-      </Sheet>
+      </section>
 
-      <Sheet>
-        <h2 className="text-h4">Delete your account</h2>
-        <p className="mt-2 text-ink-soft">
-          This removes your documents and their files, your tasks and receipts, and your
-          calendar and family links, straight away and for good. It cannot be undone, so
-          download your data first if you want a copy.
-        </p>
-        <div className="mt-5">
-          <DeleteAccountForm email={email} />
-        </div>
-      </Sheet>
+      <section aria-labelledby="delete-account">
+        <h2 id="delete-account" className={sectionTitle}>
+          Delete your account
+        </h2>
+        <Sheet className="mt-2">
+          <p className="text-ink-soft">
+            This removes your documents and their files, your tasks and receipts, and your
+            calendar and family links, straight away and for good. It cannot be undone, so
+            download your data first if you want a copy.
+          </p>
+          <div className="mt-5">
+            <DeleteAccountForm email={email} />
+          </div>
+        </Sheet>
+      </section>
     </div>
   );
 }
