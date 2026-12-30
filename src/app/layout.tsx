@@ -40,7 +40,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eff1ec",
+  // The browser's own bar matches the paper, by day and by night.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eff1ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#101218" },
+  ],
   // Lets the tab bar reach under a phone's home indicator, padded by its safe area.
   viewportFit: "cover",
 };
