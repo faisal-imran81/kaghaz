@@ -34,7 +34,7 @@ export function Proof() {
       <Container>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-20">
           <div>
-            <h2 id="proof-title" className="max-w-[16ch] text-h2 sm:text-h1">
+            <h2 id="proof-title" className="max-w-[16ch] font-serif text-h2 sm:text-h1">
               Checked before it is trusted
             </h2>
             <p className="mt-5 max-w-[46ch] text-lead text-ink-soft">

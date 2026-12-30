@@ -224,7 +224,7 @@ export function ReadingStory() {
     <section ref={root} aria-labelledby="story-title" className="bg-sunk/60">
       <div data-pin className="flex min-h-svh items-center py-10 lg:py-16">
         <Container className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-16 lg:gap-y-6">
-          <h2 id="story-title" className="text-h3 sm:text-h2 lg:self-end">
+          <h2 id="story-title" className="font-serif text-h3 sm:text-h2 lg:self-end">
             How Kaghaz reads your papers
           </h2>
 
@@ -283,7 +283,7 @@ export function ReadingStory() {
                 >
                   <span className="font-serif text-h4 figures">{i + 1}</span>
                   <div>
-                    <h3 className="text-h4">{step.title}</h3>
+                    <h3 className="font-serif text-h4">{step.title}</h3>
                     <p className="mt-1 max-w-[34ch]">{step.body}</p>
                   </div>
                 </li>

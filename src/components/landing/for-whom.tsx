@@ -17,13 +17,13 @@ export function ForWhom() {
   return (
     <section aria-labelledby="whom-title" className="py-20 sm:py-28">
       <Container>
-        <h2 id="whom-title" className="max-w-[22ch] text-h2 sm:text-h1">
+        <h2 id="whom-title" className="max-w-[22ch] font-serif text-h2 sm:text-h1">
           For whoever keeps the papers in the house
         </h2>
         <div className="mt-12 grid gap-12 md:grid-cols-2 md:gap-16">
           {places.map((place) => (
             <div key={place.title} className="border-t border-ink pt-5">
-              <h3 className="text-h3">{place.title}</h3>
+              <h3 className="font-serif text-h3">{place.title}</h3>
               <p className="mt-2 text-lead font-medium">{place.papers}</p>
               <p className="mt-3 max-w-[52ch] text-ink-soft">{place.body}</p>
             </div>

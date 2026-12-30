@@ -44,7 +44,7 @@ export default function Home() {
 
         <section aria-labelledby="start-title" className="py-20 sm:py-28">
           <Container>
-            <h2 id="start-title" className="max-w-[18ch] text-h2 sm:text-h1">
+            <h2 id="start-title" className="max-w-[18ch] font-serif text-h2 sm:text-h1">
               Start with the paper on top of the pile
             </h2>
             <p className="mt-5 max-w-[46ch] text-lead text-ink-soft">

@@ -49,7 +49,7 @@ export function PayPanel({
       className="mt-8 max-w-reading"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <h2 id="pay-panel-title" className="text-h3">
+        <h2 id="pay-panel-title" className="font-serif text-h3">
           {payment.title}
         </h2>
         {paid ? (

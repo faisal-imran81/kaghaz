@@ -23,7 +23,9 @@ export default function LegalLayout({ children }: LayoutProps<"/">) {
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Container className="py-10 sm:py-14">
-          <article className="max-w-[68ch]">{children}</article>
+          <article className="max-w-[68ch] [&_h2]:font-serif [&_h3]:font-serif">
+            {children}
+          </article>
         </Container>
       </main>
       <footer className="border-t border-rule py-8">
