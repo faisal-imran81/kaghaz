@@ -46,14 +46,14 @@ export function ShareLink({ since }: { since: string | null }) {
               readOnly
               value={url}
               onFocus={(event) => event.currentTarget.select()}
-              className="h-10 min-w-0 flex-1 basis-64 rounded-sm border border-rule-strong bg-white px-3 text-small text-ink figures"
+              className="h-10 min-w-0 flex-1 basis-64 rounded-sm border border-rule-strong bg-sheet px-3 text-small text-ink figures"
             />
             <CopyButton text={url} what="share link" />
             <a
               href={whatsappUrl(url)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 items-center rounded-md border border-rule-strong bg-sheet px-3 text-small font-medium text-ink transition-colors hover:border-ink hover:bg-white"
+              className="inline-flex h-9 items-center rounded-sm bg-ink/[0.07] px-3.5 text-small font-medium text-ink transition-colors hover:bg-ink/[0.12]"
             >
               Send on WhatsApp
               <span className="sr-only">, opens in a new tab</span>

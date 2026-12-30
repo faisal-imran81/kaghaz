@@ -48,7 +48,7 @@ export function CalendarLink({ since }: { since: string | null }) {
               readOnly
               value={url}
               onFocus={(event) => event.currentTarget.select()}
-              className="h-10 min-w-0 flex-1 basis-64 rounded-sm border border-rule-strong bg-white px-3 text-small text-ink figures"
+              className="h-10 min-w-0 flex-1 basis-64 rounded-sm border border-rule-strong bg-sheet px-3 text-small text-ink figures"
             />
             <CopyButton text={url} what="calendar link" />
           </div>
