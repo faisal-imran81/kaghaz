@@ -271,7 +271,7 @@ function SampleBill({ bill }: { bill: StorySample["bill"] }) {
       ))}
       <div
         data-bill
-        className="relative overflow-hidden rounded-sm bg-sheet p-5 font-print text-[12px] leading-5 text-ink shadow-sheet-raised"
+        className="relative overflow-hidden rounded-sm bg-sheet p-5 font-print text-[12px] leading-5 text-ink on-paper shadow-sheet-raised"
       >
         <div className="flex items-start justify-between border-b border-ink/70 pb-2">
           <div>

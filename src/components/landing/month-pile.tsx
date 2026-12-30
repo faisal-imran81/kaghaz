@@ -18,7 +18,7 @@ function Paper({
   return (
     <div
       className={cn(
-        "absolute animate-paper-land rounded-sm bg-sheet px-4 pt-3 pb-16 font-print text-[11px] leading-[18px] text-ink shadow-sheet sm:text-[12px]",
+        "absolute animate-paper-land rounded-sm bg-sheet px-4 pt-3 pb-16 font-print text-[11px] leading-[18px] text-ink on-paper shadow-sheet sm:text-[12px]",
         className,
       )}
       style={

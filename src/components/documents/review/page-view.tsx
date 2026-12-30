@@ -113,7 +113,7 @@ export function PageView({
   return (
     <div
       ref={scroller}
-      className="max-h-[50vh] overflow-auto rounded-sm bg-white shadow-sheet lg:max-h-[calc(100vh-8rem)]"
+      className="max-h-[50vh] overflow-auto rounded-sm bg-white on-paper shadow-sheet lg:max-h-[calc(100vh-8rem)]"
     >
       {/* Twice the width on a phone, so a bill's small print is readable. */}
       <div className="relative w-[200%] sm:w-[150%] lg:w-full">
