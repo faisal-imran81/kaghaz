@@ -40,7 +40,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#edf0e8",
+  themeColor: "#eff1ec",
+  // Lets the tab bar reach under a phone's home indicator, padded by its safe area.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
