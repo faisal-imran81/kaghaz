@@ -24,6 +24,12 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // The same accessibility checks with the phone set to dark, for contrast at night.
+    {
+      name: "mobile-dark",
+      testMatch: /accessibility\.spec\.ts/,
+      use: { ...devices["Pixel 7"], colorScheme: "dark" },
+    },
   ],
   webServer: [
     {
