@@ -33,7 +33,7 @@ export function KeepFoundButton({
   }
 
   return (
-    <div className="mt-4 rounded-md border border-rule bg-sheet px-4 py-3">
+    <div className="mt-4 rounded-lg bg-sheet px-4 py-4 shadow-sheet sm:px-5">
       <p className="text-small text-ink-soft">
         {count} values were found written on the page. If their marked lines match your
         copy, say so for {count === 2 ? "both" : "all of them"} at once.

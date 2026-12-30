@@ -85,9 +85,9 @@ export function FieldReview({
       onFocusCapture={onActivate}
       onClick={onActivate}
       className={cn(
-        "duration-quick py-4 pr-1 pl-4 transition-shadow ease-paper",
-        // A solid ink rule in the margin marks the value being checked.
-        active && "shadow-[inset_2px_0_0_var(--color-ink)]",
+        "duration-quick px-4 py-4 transition-[background-color,box-shadow] ease-paper sm:px-5",
+        // A solid ink rule in the margin and a faint wash mark the value being checked.
+        active && "bg-ink/[0.025] shadow-[inset_3px_0_0_var(--color-ink)]",
       )}
     >
       <div className="flex items-baseline justify-between gap-4">

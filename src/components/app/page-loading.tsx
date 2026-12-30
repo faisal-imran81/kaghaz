@@ -26,7 +26,7 @@ export function TimelineLoading() {
     <Loading label="Loading your tasks" className="mt-8">
       <Skeleton className="h-6 w-40" />
       <Sheet className="mt-3">
-        <div className="divide-y divide-dashed divide-rule">
+        <div className="divide-y divide-hairline">
           {[0, 1, 2].map((row) => (
             <div
               key={row}

@@ -157,7 +157,7 @@ export function ReviewScreen({
           />
         ) : null}
 
-        <ul className="mt-2 divide-y divide-dashed divide-rule">
+        <ul className="mt-3 divide-y divide-hairline overflow-hidden rounded-lg bg-sheet shadow-sheet">
           {fields.map((field) => (
             <FieldReview
               key={field.id}

@@ -156,7 +156,7 @@ export function FoundValues({
       ) : null}
 
       <Sheet perforated className="mt-5">
-        <dl className="divide-y divide-dashed divide-rule">
+        <dl className="divide-y divide-hairline">
           {fields.map((field) => {
             const reason = checkReasonText(field.check_reason);
             return (
