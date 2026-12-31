@@ -33,6 +33,8 @@ const config: CapacitorConfig = {
     contentInset: "never",
     preferredContentMode: "mobile",
     allowsLinkPreview: false,
+    // Do not raise the keyboard on launch for a page that focuses a field.
+    initialFocus: false,
     loggingBehavior: local ? "debug" : "none",
     webContentsDebuggingEnabled: local,
   },
