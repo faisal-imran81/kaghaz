@@ -20,9 +20,19 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
+    "ios:sync": "node scripts/ios-sync.mjs",
+    "ios:dev": "KAGHAZ_APP_URL=http://localhost:3000 node scripts/ios-sync.mjs",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/keyboard": "9.0.0",
+    "@capacitor/splash-screen": "9.0.3",
+    "@capacitor/status-bar": "9.0.4",
     "@gsap/react": "2.1.2",
     "@napi-rs/canvas": "1.2.1",
     "@supabase/ssr": "0.12.7",
@@ -43,6 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@capacitor/cli": "9.2.1",
     "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "10.4.2",
