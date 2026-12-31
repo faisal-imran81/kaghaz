@@ -16,6 +16,9 @@ const config: CapacitorConfig = {
   // Only the page shown when the server cannot be reached lives in the app.
   webDir: "native/www",
   appendUserAgent: "KaghazApp/1",
+  // The fold polyfill writes CSS variables onto <html> before React hydrates,
+  // which React reports as a mismatch. Kaghaz lays out the same on a fold.
+  displayFeatures: { polyfill: false },
   server: {
     // The origin only: Capacitor keeps a link inside the app only when its
     // path starts with this URL's path, so a path here would send every other
