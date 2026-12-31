@@ -9,10 +9,6 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // server for testing in the Simulator (npm run ios:dev).
 const appUrl = process.env.KAGHAZ_APP_URL ?? "https://kaghaz-jet.vercel.app";
 const local = appUrl.startsWith("http://");
-// The app opens on the timeline, like any app opens on its main screen; signed
-// out, the server sends the reader to sign in first. (Capacitor's appStartPath
-// would need a matching file in the app, so the path goes on the address.)
-const appStartUrl = `${appUrl}/timeline`;
 
 const config: CapacitorConfig = {
   appId: "app.kaghaz",
@@ -21,7 +17,14 @@ const config: CapacitorConfig = {
   webDir: "native/www",
   appendUserAgent: "KaghazApp/1",
   server: {
-    url: appStartUrl,
+    // The origin only: Capacitor keeps a link inside the app only when its
+    // path starts with this URL's path, so a path here would send every other
+    // page out to Safari.
+    url: appUrl,
+    // The app opens on the timeline, like any app on its main screen; signed
+    // out, the server sends the reader to sign in. Capacitor needs a file at
+    // the same path in webDir, hence native/www/timeline/index.html.
+    appStartPath: "/timeline",
     errorPath: "offline.html",
     cleartext: local,
   },

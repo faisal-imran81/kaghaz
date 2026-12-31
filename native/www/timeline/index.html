@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kaghaz</title>
+  </head>
+  <body>
+    <!--
+      Capacitor checks that the start path exists in the app before it opens
+      the same path on the server. This file is never shown in practice.
+    -->
+    <script src="../app-url.js"></script>
+    <script>
+      window.location.replace(
+        window.__kaghazAppUrl || "https://kaghaz-jet.vercel.app/timeline",
+      );
+    </script>
+  </body>
+</html>
