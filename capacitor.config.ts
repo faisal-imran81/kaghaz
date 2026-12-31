@@ -9,16 +9,19 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // server for testing in the Simulator (npm run ios:dev).
 const appUrl = process.env.KAGHAZ_APP_URL ?? "https://kaghaz-jet.vercel.app";
 const local = appUrl.startsWith("http://");
+// The app opens on the timeline, like any app opens on its main screen; signed
+// out, the server sends the reader to sign in first. (Capacitor's appStartPath
+// would need a matching file in the app, so the path goes on the address.)
+const appStartUrl = `${appUrl}/timeline`;
 
 const config: CapacitorConfig = {
   appId: "app.kaghaz",
   appName: "Kaghaz",
   // Only the page shown when the server cannot be reached lives in the app.
   webDir: "native/www",
-  backgroundColor: "#eff1ec",
   appendUserAgent: "KaghazApp/1",
   server: {
-    url: appUrl,
+    url: appStartUrl,
     errorPath: "offline.html",
     cleartext: local,
   },
@@ -30,6 +33,8 @@ const config: CapacitorConfig = {
     loggingBehavior: local ? "debug" : "none",
     webContentsDebuggingEnabled: local,
   },
+  // Colours behind the page and the launch screen come from the "Paper"
+  // colour in the iOS asset catalog, which has a light and a dark version.
   plugins: {
     SplashScreen: {
       // The page hides the launch screen once it has drawn; this is only the
@@ -37,7 +42,6 @@ const config: CapacitorConfig = {
       launchAutoHide: true,
       launchShowDuration: 3000,
       launchFadeOutDuration: 200,
-      backgroundColor: "#eff1ec",
       showSpinner: false,
     },
     Keyboard: {

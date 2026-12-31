@@ -17,7 +17,7 @@ if (!/^https?:\/\/[^/\s]+$/.test(url)) {
 
 writeFileSync(
   new URL("../native/www/app-url.js", import.meta.url),
-  `window.__kaghazAppUrl = ${JSON.stringify(url)};\n`,
+  `window.__kaghazAppUrl = ${JSON.stringify(`${url}/timeline`)};\n`,
 );
 
 const run = spawnSync("npx", ["cap", "sync", "ios"], {

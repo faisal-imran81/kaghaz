@@ -91,7 +91,9 @@
       document.getElementById("retry").addEventListener("click", () => {
         // This page is inside the app, so going back means loading the
         // server's first page again. app-url.js is written by npm run ios:sync.
-        window.location.replace(window.__kaghazAppUrl || "https://kaghaz-jet.vercel.app");
+        window.location.replace(
+          window.__kaghazAppUrl || "https://kaghaz-jet.vercel.app/timeline",
+        );
       });
     </script>
   </body>
