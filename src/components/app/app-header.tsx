@@ -37,7 +37,7 @@ export async function AppHeader({ current }: { current?: Section } = {}) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-hairline bg-paper/80 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+      <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-hairline bg-paper/80 backdrop-blur-xl backdrop-saturate-150 print:hidden">
         <Container className="flex h-14 items-center gap-4 sm:h-16">
           <Link
             href="/timeline"
