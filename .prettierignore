@@ -15,3 +15,6 @@ eval/REPORT.md
 
 # Supabase CLI cache, local only
 supabase/.temp
+
+# The Xcode project: Capacitor and Xcode write these files
+ios

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "next-env.d.ts",
+    // The Xcode project, written by Capacitor
+    "ios/**",
   ]),
 ]);
 
