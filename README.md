@@ -47,6 +47,9 @@ Open http://localhost:3000.
 | `npm run test:e2e`     | Build, start on port 3100 and run the browser tests |
 | `npm run check`        | Lint, typecheck, format check and unit tests        |
 | `npm run eval`         | Measure accuracy on sample documents, with Groq     |
+| `npm run ios:sync`     | Point the iPhone app at the live site and sync it   |
+| `npm run ios:dev`      | Point the iPhone app at `localhost:3000` and sync   |
+| `npm run ios:open`     | Open the iPhone project in Xcode                    |
 
 ## Database and accounts
 
@@ -239,6 +242,37 @@ settings do not, so set these once in the dashboard:
 - **Authentication > URL Configuration:** site URL and the redirect URL
   `<site>/auth/confirm`
 - **Authentication > Providers > Email:** minimum password length 8, letters and digits
+
+## iPhone app
+
+`ios/` is an Xcode project made with [Capacitor](https://capacitorjs.com). It is a
+native shell around the web app: reading bills, signing in and saving all happen on
+the server, so the shell opens the server's pages (on the timeline) and adds what a
+phone app needs:
+
+- the launch screen and app icon, in light, dark and tinted versions, drawn by
+  `node scripts/ios-assets.mjs`
+- swipe from the left edge to go back, and paper-coloured edges behind the page
+  (`ios/App/App/CapacitorView.swift`)
+- pages kept clear of the notch and home indicator with `env(safe-area-inset-*)`, a
+  frosted strip under the status bar, and a refresh when the app comes back to the
+  front (`src/components/app/native-shell.tsx`, which loads no app code in a browser)
+- a calm page inside the app when the server cannot be reached (`native/www/offline.html`)
+- the camera and photo prompts in plain words, and a privacy manifest that declares
+  the email address, photos and documents it keeps, with no tracking
+
+The project is ready for the App Store (bundle id `app.kaghaz`, encryption answer,
+privacy manifest, opaque 1024 px icon), but it is not submitted.
+
+To run it in the Simulator, with Xcode installed and the dev server running:
+
+```bash
+npm run ios:dev     # point the app at http://localhost:3000
+npm run ios:open    # then press Run (the play button) in Xcode
+```
+
+Run `npm run ios:sync` before building for a real phone or for release, so the app
+opens the live site again.
 
 ## Testing
 
