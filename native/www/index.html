@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kaghaz</title>
+  </head>
+  <body>
+    <!--
+      The app opens the server's pages, not this file. Capacitor only needs a
+      start file to exist; if it is ever shown, it sends the reader on.
+    -->
+    <script src="app-url.js"></script>
+    <script>
+      window.location.replace(window.__kaghazAppUrl || "https://kaghaz-jet.vercel.app");
+    </script>
+  </body>
+</html>

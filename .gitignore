@@ -54,3 +54,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# iOS app: written by npm run ios:sync
+/native/www/app-url.js

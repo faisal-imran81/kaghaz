@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Kaghaz</title>
+    <style>
+      :root {
+        --paper: #eff1ec;
+        --sheet: #fcfcfa;
+        --ink: #1e2a5a;
+        --ink-soft: #4a5378;
+        --hairline: rgb(30 42 90 / 0.1);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #101218;
+          --sheet: #191c24;
+          --ink: #e6e9f2;
+          --ink-soft: #b0b6c9;
+          --hairline: rgb(230 233 242 / 0.1);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          17px/1.5 -apple-system,
+          system-ui,
+          sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: calc(env(safe-area-inset-top) + 24px) 28px
+          calc(env(safe-area-inset-bottom) + 24px);
+        max-width: 28rem;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+      button {
+        margin-top: 12px;
+        height: 48px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--paper);
+        font: inherit;
+        font-weight: 600;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Kaghaz needs the internet</h1>
+      <p>
+        Your bills and notices are kept safely online. Check that Wi-Fi or mobile data is
+        on, then try again.
+      </p>
+      <button type="button" id="retry">Try again</button>
+    </main>
+    <script src="app-url.js"></script>
+    <script>
+      const plugins = window.Capacitor && window.Capacitor.Plugins;
+      if (plugins && plugins.SplashScreen) plugins.SplashScreen.hide();
+      document.getElementById("retry").addEventListener("click", () => {
+        // This page is inside the app, so going back means loading the
+        // server's first page again. app-url.js is written by npm run ios:sync.
+        window.location.replace(window.__kaghazAppUrl || "https://kaghaz-jet.vercel.app");
+      });
+    </script>
+  </body>
+</html>
