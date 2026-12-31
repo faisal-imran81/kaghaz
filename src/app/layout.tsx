@@ -1,3 +1,4 @@
+import { NativeShell } from "@/components/app/native-shell";
 import { SkipLink } from "@/components/app/skip-link";
 import type { Metadata, Viewport } from "next";
 import { Literata, Noto_Nastaliq_Urdu, Public_Sans } from "next/font/google";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <SkipLink />
         {children}
+        <NativeShell />
       </body>
     </html>
   );
