@@ -82,7 +82,11 @@ function TaskItem({ task, group }: { task: TimelineTask; group: GroupKey }) {
           {when ? (
             <span className={cn(urgent && "font-medium text-stamp")}>{when}</span>
           ) : null}
-          {done && doneOn ? <span>Done on {formatShortDate(doneOn)}</span> : null}
+          {done && doneOn ? (
+            <span>
+              {task.amount !== null ? "Paid on" : "Done on"} {formatShortDate(doneOn)}
+            </span>
+          ) : null}
           {task.document_id ? (
             <TextLink href={`/documents/${task.document_id}`}>
               {task.documentTitle ?? "The document"}
