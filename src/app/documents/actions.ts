@@ -161,7 +161,7 @@ const CHOICES = ["kept", "changed", "removed", "undo"] as const;
 function valueHint(key: FieldKey) {
   if (key === "due_date") return "Choose the date as it is printed on your copy.";
   if (key === "amount_due" || key === "amount_after_due_date") {
-    return "Type the amount in whole rupees, digits only, such as 8450.";
+    return "Type the amount in whole rupees, such as 8,450.";
   }
   return "Type it as it is printed, up to 200 characters.";
 }

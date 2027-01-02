@@ -74,9 +74,9 @@ test.describe("checking the values against the page", () => {
     await late.getByLabel("What your copy says").fill("about nine thousand");
     await late.getByRole("button", { name: "Save" }).click();
     await expect(late.getByRole("alert")).toHaveText(
-      "Type the amount in whole rupees, digits only, such as 8450.",
+      "Type the amount in whole rupees, such as 8,450.",
     );
-    await late.getByLabel("What your copy says").fill("9,295");
+    await late.getByLabel("What your copy says").fill("Rs 9,295");
     await late.getByRole("button", { name: "Save" }).click();
     await expect(late).toContainText("You changed it to Rs 9,295.");
 
