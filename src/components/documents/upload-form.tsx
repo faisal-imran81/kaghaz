@@ -73,6 +73,13 @@ export function UploadForm() {
         return;
       }
 
+      // Storage enforces the limits itself; asking first lets us say which one.
+      const { data: refusal } = await supabase.rpc("upload_refusal");
+      if (refusal) {
+        setError(limitMessage(refusal));
+        return;
+      }
+
       const documentId = crypto.randomUUID();
       const { error: uploadError } = await supabase.storage
         .from(DOCUMENTS_BUCKET)
@@ -185,6 +192,14 @@ export function UploadForm() {
   );
 }
 
+/** Why the account cannot take another file right now, and what to do. */
+function limitMessage(refusal: string) {
+  if (refusal === "space") {
+    return "Your account is full: it holds 500 MB of files. Delete documents you no longer need, then upload this one.";
+  }
+  return "You have added a lot today. Kaghaz takes up to 30 documents a day, so upload this one tomorrow.";
+}
+
 /** Storage refuses big or odd files itself; say so in plain words. */
 function uploadErrorMessage(message: string) {
   const text = message.toLowerCase();
@@ -194,5 +209,7 @@ function uploadErrorMessage(message: string) {
   if (text.includes("mime") || text.includes("type")) {
     return "Kaghaz reads PDFs and photos (JPG, PNG or WebP). This file is something else.";
   }
+  // The limits, reached between the check above and the upload.
+  if (text.includes("row-level security")) return limitMessage("daily");
   return "The upload did not finish. Check your connection and try again.";
 }
