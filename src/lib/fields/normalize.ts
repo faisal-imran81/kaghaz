@@ -74,9 +74,14 @@ function isoDate(value: string) {
  * stores found values in, or null when it does not fit that field.
  */
 export function cleanPersonValue(key: FieldKey, raw: string) {
-  // Paisa typed by the person are not dropped silently: bills are whole rupees.
-  if ((key === "amount_due" || key === "amount_after_due_date") && /\.\d/.test(raw)) {
-    return null;
+  if (key === "amount_due" || key === "amount_after_due_date") {
+    // People type amounts as the bill prints them: "Rs. 8,450/-".
+    const bare = raw
+      .trim()
+      .replace(/^(rs\.?|pkr)\s*/i, "")
+      .replace(/\s*\/-$/, "");
+    // Paisa typed by the person are not dropped silently: bills are whole rupees.
+    return /\.\d/.test(bare) ? null : formats[key](bare);
   }
   return formats[key](raw);
 }

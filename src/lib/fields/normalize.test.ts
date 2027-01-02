@@ -208,7 +208,11 @@ describe("cleanPersonValue", () => {
   it.each([
     ["amount_due", "8,450", "8450"],
     ["amount_due", " 3796.50 ", null],
-    ["amount_due", "Rs 8450", null],
+    ["amount_due", "Rs 8450", "8450"],
+    ["amount_due", "Rs. 8,450/-", "8450"],
+    ["amount_after_due_date", "pkr 2,250", "2250"],
+    ["amount_due", "Rs.8450.50", null],
+    ["amount_due", "8450 rupees", null],
     ["amount_due", "0", null],
     ["due_date", "2026-12-18", "2026-12-18"],
     ["due_date", "2026-02-30", null],
