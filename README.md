@@ -243,6 +243,11 @@ settings do not, so set these once in the dashboard:
   `<site>/auth/confirm`
 - **Authentication > Providers > Email:** minimum password length 8, letters and digits
 
+A free Supabase project is paused after a week without use, which takes the app down.
+Vercel Cron calls `/api/keep-awake` once a day (`vercel.json`) to ask the database one
+cheap question. It answers only requests that carry `CRON_SECRET`, set in the Vercel
+project's production environment.
+
 ## iPhone app
 
 `ios/` is an Xcode project made with [Capacitor](https://capacitorjs.com). It is a
