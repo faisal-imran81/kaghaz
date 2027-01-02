@@ -115,6 +115,12 @@ export async function saveDocument(
     // 23505: this document is already saved (a repeated call). Its file is in
     // use, so keep it and go to it as the first call would have.
     if (error.code === "23505") redirect(`/documents/${input.documentId}`);
+    if (error.code === "KZ429") {
+      return discard(
+        "You have added a lot today. Kaghaz takes up to 30 documents a day, so upload this one tomorrow.",
+        true,
+      );
+    }
     return discard(TRY_AGAIN);
   }
 
