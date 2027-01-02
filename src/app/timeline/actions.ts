@@ -2,13 +2,14 @@
 
 import { refresh } from "next/cache";
 import { isUuid } from "@/lib/documents/storage-path";
+import { cleanPersonValue } from "@/lib/fields/normalize";
 import { parseDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export type AddTaskResult = {
-  errors?: { title?: string; dueOn?: string; form?: string };
+  errors?: { title?: string; dueOn?: string; amount?: string; form?: string };
   /** The typed values, so a failed attempt keeps them in the form. */
-  values?: { title: string; dueOn: string };
+  values?: { title: string; dueOn: string; amount: string };
   /** Changes on every success, so the form can clear itself. */
   added?: number;
 };
@@ -24,7 +25,8 @@ export async function addTask(
     .replace(/\s+/g, " ")
     .trim();
   const dueOn = String(form.get("dueOn") ?? "").trim();
-  const values = { title, dueOn };
+  const amountText = String(form.get("amount") ?? "").trim();
+  const values = { title, dueOn, amount: amountText };
 
   const errors: AddTaskResult["errors"] = {};
   if (!title) errors.title = "Write what you need to do.";
@@ -36,10 +38,19 @@ export async function addTask(
       errors.dueOn = "Choose a real date, or leave it empty.";
     }
   }
-  if (errors.title || errors.dueOn) return { errors, values };
+  // Typed the way bills print it ("Rs 3,500"), in whole rupees.
+  const amount = amountText ? cleanPersonValue("amount_due", amountText) : null;
+  if (amountText && amount === null) {
+    errors.amount = "Type the amount in whole rupees, such as 3,500, or leave it empty.";
+  }
+  if (errors.title || errors.dueOn || errors.amount) return { errors, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("tasks").insert({ title, due_on: dueOn || null });
+  const { error } = await supabase.from("tasks").insert({
+    title,
+    due_on: dueOn || null,
+    amount: amount === null ? null : Number(amount),
+  });
   if (error) {
     return {
       errors: { form: "The task could not be saved. Try again in a minute." },
