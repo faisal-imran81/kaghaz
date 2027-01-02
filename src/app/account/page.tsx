@@ -12,7 +12,7 @@ import Link from "next/link";
 import { ChevronRight, Download, KeyRound, LogOut } from "lucide-react";
 
 /* A settings list, as on a phone: a title above, rows in one card, a note below. */
-const sectionTitle = "px-1 font-sans text-small font-medium text-ink-soft";
+const sectionTitle = "font-sans text-small font-medium text-ink-soft";
 const group =
   "mt-2 divide-y divide-hairline overflow-hidden rounded-lg bg-sheet shadow-sheet";
 const row = "flex min-h-13 items-center gap-3 px-4 py-3 sm:px-5";
@@ -20,7 +20,7 @@ const rowLink =
   "transition-colors duration-quick ease-paper hover:bg-ink/[0.03] active:bg-ink/[0.06] focus-visible:-outline-offset-2";
 const icon = "size-5 shrink-0 text-ink-soft";
 const chevron = "size-4.5 shrink-0 text-ink-faint";
-const footnote = "mt-2 px-1 text-small text-ink-soft";
+const footnote = "mt-2 text-small text-ink-soft";
 
 export const metadata: Metadata = { title: "Account" };
 

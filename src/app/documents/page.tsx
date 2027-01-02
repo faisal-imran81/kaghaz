@@ -206,7 +206,7 @@ async function DocumentList({ searchParams }: Props) {
         <section key={year} aria-labelledby={`year-${year}`} className="mt-8">
           <h2
             id={`year-${year}`}
-            className="px-1 font-sans text-small font-medium text-ink-soft"
+            className="font-sans text-small font-medium text-ink-soft"
           >
             {year}
           </h2>

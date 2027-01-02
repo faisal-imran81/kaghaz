@@ -130,7 +130,7 @@ export function TaskTimeline({ groups }: { groups: TimelineGroup<TimelineTask>[]
           <h2
             id={`group-${group.key}`}
             className={cn(
-              "flex items-baseline gap-2 px-1 font-sans text-lead font-semibold",
+              "flex items-baseline gap-2 font-sans text-lead font-semibold",
               URGENT.includes(group.key) && "text-stamp",
             )}
           >
