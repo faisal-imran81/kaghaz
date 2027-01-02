@@ -10,14 +10,35 @@
 -- - 30 new documents in any 24 hours, held by the documents table itself.
 -- - 40 new files in any 24 hours, held by storage, so uploads that are never
 --   saved as documents are counted too.
--- - 500 MB of files in all, per account.
+-- - 500 MB of files in all, per account, page pictures included.
+--
+-- Page pictures that Kaghaz draws while reading do not count towards the day,
+-- so a long PDF does not use up the limit.
 
 -- ---------------------------------------------------------------------------
 -- What is left for the signed-in person, for the upload form to explain
 -- ---------------------------------------------------------------------------
 
+-- True when the signed-in person's files, page pictures included, fill their
+-- 500 MB.
+create function public.upload_space_full()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum((metadata ->> 'size')::bigint), 0) >= 524288000
+  from storage.objects
+  where bucket_id = 'documents'
+    and (storage.foldername(name))[1] = (select auth.uid())::text;
+$$;
+revoke execute on function public.upload_space_full from public, anon;
+grant execute on function public.upload_space_full to authenticated;
+
 -- 'daily' when today's limit is reached, 'space' when the account is full,
--- null when an upload may go ahead.
+-- null when an upload may go ahead. Page pictures, which Kaghaz draws itself
+-- while reading, do not count towards the day.
 create function public.upload_refusal()
 returns text
 language sql
@@ -36,13 +57,10 @@ as $$
       select count(*) from storage.objects
       where bucket_id = 'documents'
         and (storage.foldername(name))[1] = (select auth.uid())::text
+        and (storage.foldername(name))[3] is distinct from 'pages'
         and created_at > now() - interval '24 hours'
     ) >= 40 then 'daily'
-    when (
-      select coalesce(sum((metadata ->> 'size')::bigint), 0) from storage.objects
-      where bucket_id = 'documents'
-        and (storage.foldername(name))[1] = (select auth.uid())::text
-    ) >= 524288000 then 'space'
+    when public.upload_space_full() then 'space'
     else null
   end;
 $$;
@@ -98,6 +116,20 @@ create policy "Users upload into their own folder"
     and not exists (
       select 1 from public.tasks t where t.receipt_path = objects.name
     )
-    -- Within today's limit and the account's room.
-    and (select public.upload_refusal()) is null
+    and (
+      case
+        -- A page picture goes only beside the person's own document, while it
+        -- is being read, and only while there is room.
+        when (storage.foldername(name))[3] = 'pages' then
+          exists (
+            select 1 from public.documents d
+            where d.id::text = (storage.foldername(name))[2]
+              and d.user_id = (select auth.uid())
+              and d.status = 'reading'
+          )
+          and not (select public.upload_space_full())
+        -- Anything else counts towards the day's limit and the account's room.
+        else (select public.upload_refusal()) is null
+      end
+    )
   );
