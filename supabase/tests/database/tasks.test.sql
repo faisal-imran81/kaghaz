@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(23);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'ayesha@test.pk'),
@@ -111,10 +111,15 @@ select throws_ok(
   'A person cannot pass a task off as made from a document'
 );
 
+select lives_ok(
+  $$insert into public.tasks (title, amount) values ('Pay the rent', 45000)$$,
+  'A person can add a task with the amount to pay'
+);
+
 select throws_ok(
-  $$insert into public.tasks (title, amount) values ('Pay', 100)$$,
-  '42501', null,
-  'A person cannot set an amount directly'
+  $$insert into public.tasks (title, amount) values ('Pay nothing', 0)$$,
+  '23514', null,
+  'An amount of nothing is refused'
 );
 
 select throws_ok(
