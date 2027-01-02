@@ -268,6 +268,11 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Google does not allow sign-in from an app's web view, so the app offers email only. */
+  html[data-app="ios"] [data-google-sign-in] {
+    display: none;
+  }
+
   /* Frosted strip behind the status bar, so scrolled text never runs under the clock. */
   body::before {
     content: "";

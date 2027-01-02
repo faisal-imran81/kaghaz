@@ -13,7 +13,9 @@ import { googleSignInIsOn } from "@/lib/auth/google";
 export function GoogleButton() {
   if (!googleSignInIsOn()) return null;
   return (
-    <div className="grid gap-6">
+    // data-google-sign-in: hidden inside the iPhone app (globals.css), where
+    // Google refuses to sign anyone in from an embedded web view.
+    <div data-google-sign-in className="grid gap-6">
       <Suspense fallback={<GoogleLink href="/auth/google" />}>
         <GoogleLinkKeepingNext />
       </Suspense>
