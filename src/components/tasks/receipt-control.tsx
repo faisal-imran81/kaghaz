@@ -54,7 +54,11 @@ export function ReceiptControl({
           upsert: false,
         });
       if (uploadError) {
-        setError("The upload did not finish. Check your connection and try again.");
+        setError(
+          uploadError.message.toLowerCase().includes("row-level security")
+            ? "Your account cannot take more files today, or it is full. Try again tomorrow, or delete documents you no longer need."
+            : "The upload did not finish. Check your connection and try again.",
+        );
         return;
       }
       const result = await attachReceipt({ taskId, receiptId, type: check.type });
