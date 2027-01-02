@@ -258,6 +258,24 @@ test.describe("tasks and the timeline", () => {
     await undated.getByRole("button", { name: /Remove.*Renew the CNIC/ }).click();
     await expect(page.getByRole("heading", { name: "Nothing to do yet" })).toBeVisible();
   });
+
+  test("a task added by hand can carry the amount to pay", async ({ page }) => {
+    await page.goto("/timeline");
+    const form = page.getByRole("form", { name: "Add a task" });
+    await form.getByLabel("What to do").fill("Pay the house rent");
+    await form.getByLabel("Amount").fill("about 45k");
+    await form.getByRole("button", { name: "Add task" }).click();
+    await expect(form.getByText("Type the amount in whole rupees")).toBeVisible();
+    await expect(form.getByLabel("What to do")).toHaveValue("Pay the house rent");
+
+    await form.getByLabel("Amount").fill("Rs 45,000");
+    await form.getByRole("button", { name: "Add task" }).click();
+    const undated = page.getByRole("region", { name: /No date/ });
+    await expect(undated).toContainText("Rs 45,000");
+    await expect(
+      undated.getByRole("button", { name: /Mark as paid.*Pay the house rent/ }),
+    ).toBeVisible();
+  });
 });
 
 test("the timeline is only for signed-in people", async ({ page }) => {
