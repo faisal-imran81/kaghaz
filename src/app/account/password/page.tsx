@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Sheet } from "@/components/ui/sheet";
 import { Loading, Skeleton } from "@/components/ui/skeleton";
+import { openedEmailLinkRecently } from "@/lib/auth/recent-link";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Choose a new password" };
@@ -59,6 +60,7 @@ async function NewPassword() {
     <div className="mt-8">
       <PasswordForm
         email={typeof data.claims.email === "string" ? data.claims.email : undefined}
+        askCurrent={!openedEmailLinkRecently(data.claims.amr)}
       />
     </div>
   );

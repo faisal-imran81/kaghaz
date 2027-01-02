@@ -14,9 +14,12 @@ import { Notice } from "@/components/ui/notice";
  */
 export function PasswordForm({
   email,
+  askCurrent = false,
   submit = "Save the new password",
 }: {
   email?: string;
+  /** Signed in the usual way, not from a reset link: the old password is needed. */
+  askCurrent?: boolean;
   submit?: string;
 }) {
   const [state, action, pending] = useActionState(changePassword, {});
@@ -34,6 +37,11 @@ export function PasswordForm({
           aria-hidden
           className="sr-only"
         />
+      ) : null}
+      {askCurrent ? (
+        <Field label="Current password" required>
+          <Input name="current" type="password" autoComplete="current-password" />
+        </Field>
       ) : null}
       <Field
         label="New password"
