@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(14);
 
 -- ---------------------------------------------------------------------------
 -- Setup, as the database owner
@@ -28,7 +28,14 @@ select 'documents',
        'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 from generate_series(1, 40);
 
--- C has an old 500 MB of files.
+-- B has one document being read and one already read.
+insert into public.documents (id, user_id, title, status, created_at) values
+  ('b2000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Being read', 'reading', now() - interval '2 days'),
+  ('b2000000-0000-4000-8000-000000000002', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Already read', 'text_ready', now() - interval '2 days');
+
+-- C has an old 500 MB of files, and a document being read.
+insert into public.documents (id, user_id, title, status, created_at) values
+  ('c2000000-0000-4000-8000-000000000001', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'Being read', 'reading', now() - interval '2 days');
 insert into storage.objects (bucket_id, name, owner_id, created_at, metadata)
 select 'documents',
        'cccccccc-cccc-4ccc-8ccc-cccccccccccc/' || gen_random_uuid() || '/original.pdf',
@@ -78,6 +85,18 @@ select throws_ok(
   null,
   'The 41st file of the day is refused'
 );
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name)
+    values ('documents', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/b2000000-0000-4000-8000-000000000001/pages/1767225600000/1.jpg')$$,
+  'Page pictures of a document being read do not count towards the day'
+);
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name)
+    values ('documents', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/b2000000-0000-4000-8000-000000000002/pages/1767225600000/1.jpg')$$,
+  '42501',
+  null,
+  'A page picture cannot be added once reading is over'
+);
 
 -- ---------------------------------------------------------------------------
 -- C: an account with 500 MB of files is full
@@ -92,6 +111,13 @@ select throws_ok(
   '42501',
   null,
   'A full account cannot add a file'
+);
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name)
+    values ('documents', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/c2000000-0000-4000-8000-000000000001/pages/1767225600000/1.jpg')$$,
+  '42501',
+  null,
+  'A full account cannot add page pictures either'
 );
 
 -- ---------------------------------------------------------------------------
