@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { removeOwnFiles } from "@/lib/account/files";
 import { authErrorMessage } from "@/lib/auth/messages";
+import { openedEmailLinkRecently } from "@/lib/auth/recent-link";
+import { isCurrentPassword } from "@/lib/supabase/check-password";
 import { createClient } from "@/lib/supabase/server";
 
 export type PasswordState = { error?: string };
@@ -23,6 +25,19 @@ export async function changePassword(
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) {
     return { error: "Your link has run out. Ask for a new one, then try again." };
+  }
+
+  // Without a fresh reset link, the old password proves it is the owner.
+  if (!openedEmailLinkRecently(auth.claims.amr)) {
+    const current = String(formData.get("current") ?? "");
+    const email = typeof auth.claims.email === "string" ? auth.claims.email : "";
+    if (!current) return { error: "Type your current password first." };
+    if (!email || !(await isCurrentPassword(email, current))) {
+      return {
+        error:
+          "That is not your current password. If you have forgotten it, sign out and use Forgot your password.",
+      };
+    }
   }
 
   const { error } = await supabase.auth.updateUser({ password });
