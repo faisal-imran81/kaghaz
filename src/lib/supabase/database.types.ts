@@ -482,6 +482,7 @@ export type Database = {
         Args: { document_title: string; document_type: string };
         Returns: string;
       };
+      upload_refusal: { Args: Record<PropertyKey, never>; Returns: string };
     };
     Enums: {
       document_kind: "utility_bill" | "university_notice" | "other";
