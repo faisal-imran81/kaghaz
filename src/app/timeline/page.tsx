@@ -33,59 +33,65 @@ export default function TimelinePage() {
               What to pay and when, from the bills and notices you checked, with anything
               you add yourself.
             </p>
-            <Suspense fallback={<TimelineLoading />}>
-              <Timeline />
-            </Suspense>
+          </div>
+          {/* Tasks on the left; ways to use them beside, so the page fills a wide screen. */}
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+            <div className="min-w-0">
+              <Suspense fallback={<TimelineLoading />}>
+                <Timeline />
+              </Suspense>
+            </div>
+            <div className="grid gap-10 lg:mt-8">
+              <section aria-labelledby="your-calendar">
+                <h2 id="your-calendar" className="font-sans text-lead font-semibold">
+                  In your calendar
+                </h2>
+                <Sheet className="mt-2">
+                  <Suspense
+                    fallback={
+                      <Loading label="Loading your calendar link">
+                        <Skeleton className="h-4 w-full max-w-md" />
+                        <Skeleton className="mt-4 h-8 w-44" />
+                      </Loading>
+                    }
+                  >
+                    <CalendarSection />
+                  </Suspense>
+                </Sheet>
+              </section>
 
-            <section aria-labelledby="your-calendar" className="mt-10">
-              <h2 id="your-calendar" className="px-1 font-sans text-lead font-semibold">
-                In your calendar
-              </h2>
-              <Sheet className="mt-2">
-                <Suspense
-                  fallback={
-                    <Loading label="Loading your calendar link">
-                      <Skeleton className="h-4 w-full max-w-md" />
-                      <Skeleton className="mt-4 h-8 w-44" />
-                    </Loading>
-                  }
-                >
-                  <CalendarSection />
-                </Suspense>
-              </Sheet>
-            </section>
+              <section aria-labelledby="share-family">
+                <h2 id="share-family" className="font-sans text-lead font-semibold">
+                  Share with family
+                </h2>
+                <Sheet className="mt-2">
+                  <Suspense
+                    fallback={
+                      <Loading label="Loading your share link">
+                        <Skeleton className="h-4 w-full max-w-md" />
+                        <Skeleton className="mt-4 h-8 w-44" />
+                      </Loading>
+                    }
+                  >
+                    <ShareSection />
+                  </Suspense>
+                </Sheet>
+              </section>
 
-            <section aria-labelledby="share-family" className="mt-10">
-              <h2 id="share-family" className="px-1 font-sans text-lead font-semibold">
-                Share with family
-              </h2>
-              <Sheet className="mt-2">
-                <Suspense
-                  fallback={
-                    <Loading label="Loading your share link">
-                      <Skeleton className="h-4 w-full max-w-md" />
-                      <Skeleton className="mt-4 h-8 w-44" />
-                    </Loading>
-                  }
-                >
-                  <ShareSection />
-                </Suspense>
-              </Sheet>
-            </section>
-
-            <section aria-labelledby="add-task" className="mt-10">
-              <h2 id="add-task" className="px-1 font-sans text-lead font-semibold">
-                Add your own
-              </h2>
-              <Sheet className="mt-2">
-                <p className="text-small text-ink-soft">
-                  For anything that did not come on paper.
-                </p>
-                <div className="mt-4">
-                  <AddTaskForm />
-                </div>
-              </Sheet>
-            </section>
+              <section aria-labelledby="add-task">
+                <h2 id="add-task" className="font-sans text-lead font-semibold">
+                  Add your own
+                </h2>
+                <Sheet className="mt-2">
+                  <p className="text-small text-ink-soft">
+                    For anything that did not come on paper.
+                  </p>
+                  <div className="mt-4">
+                    <AddTaskForm />
+                  </div>
+                </Sheet>
+              </section>
+            </div>
           </div>
         </Container>
       </main>
