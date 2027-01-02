@@ -57,7 +57,9 @@ async function NewPassword() {
   }
   return (
     <div className="mt-8">
-      <PasswordForm />
+      <PasswordForm
+        email={typeof data.claims.email === "string" ? data.claims.email : undefined}
+      />
     </div>
   );
 }

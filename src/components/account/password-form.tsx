@@ -7,12 +7,34 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 
-/** Two fields for a new password, so a typing slip does not lock the person out. */
-export function PasswordForm({ submit = "Save the new password" }: { submit?: string }) {
+/**
+ * Two fields for a new password, so a typing slip does not lock the person out.
+ * The hidden email tells iCloud Keychain and other password managers which
+ * saved password to update.
+ */
+export function PasswordForm({
+  email,
+  submit = "Save the new password",
+}: {
+  email?: string;
+  submit?: string;
+}) {
   const [state, action, pending] = useActionState(changePassword, {});
   return (
     <form action={action} className="grid gap-5" noValidate>
       {state.error ? <Notice tone="error" title={state.error} live /> : null}
+      {email ? (
+        <input
+          type="email"
+          name="username"
+          autoComplete="username"
+          value={email}
+          readOnly
+          tabIndex={-1}
+          aria-hidden
+          className="sr-only"
+        />
+      ) : null}
       <Field
         label="New password"
         required
