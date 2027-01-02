@@ -55,6 +55,8 @@ test("a forgotten password is reset from the emailed link", async ({ page }) => 
   await expect(page).toHaveTitle(/Choose a new password/);
   await page.getByRole("button", { name: "Choose a new password" }).click();
   await expect(page).toHaveURL("/account/password");
+  // The reset link is the proof: the forgotten password is not asked for.
+  await expect(page.getByLabel("Current password")).toHaveCount(0);
   await page.getByLabel("New password", { exact: true }).fill("fresh-start-9");
   await page.getByLabel("The same password again").fill("fresh-start-9");
   await page.getByRole("button", { name: "Save the new password" }).click();
@@ -103,6 +105,14 @@ test("a password is changed from the account page", async ({ page }) => {
   await page.getByRole("button", { name: "Save the new password" }).click();
   await expect(page.getByText("The two passwords are not the same.")).toBeVisible();
 
+  // Someone at an unlocked phone cannot set a new password without the old one.
+  await page.getByLabel("Current password").fill("not-my-pass-1");
+  await page.getByLabel("New password", { exact: true }).fill("other-pass-2");
+  await page.getByLabel("The same password again").fill("other-pass-2");
+  await page.getByRole("button", { name: "Save the new password" }).click();
+  await expect(page.getByText("That is not your current password.")).toBeVisible();
+
+  await page.getByLabel("Current password").fill(user.password);
   await page.getByLabel("New password", { exact: true }).fill("other-pass-2");
   await page.getByLabel("The same password again").fill("other-pass-2");
   await page.getByRole("button", { name: "Save the new password" }).click();
