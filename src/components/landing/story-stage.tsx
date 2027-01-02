@@ -20,11 +20,12 @@ function Marked({
   children: ReactNode;
 }) {
   return (
-    <span className="relative inline-block px-1" data-mark={mark}>
+    <span className="relative inline-block" data-mark={mark}>
+      {/* The marker reaches past the value, so marked and plain values end on one line. */}
       <span
         data-marker
         className={cn(
-          "absolute inset-x-0 -inset-y-0.5 origin-left rounded-[3px] mix-blend-multiply",
+          "absolute -inset-x-1 -inset-y-0.5 origin-left rounded-[3px] mix-blend-multiply",
           status === "verified" ? "bg-marker-verified" : "bg-marker-review",
         )}
       />
