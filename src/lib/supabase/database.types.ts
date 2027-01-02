@@ -483,6 +483,7 @@ export type Database = {
         Returns: string;
       };
       upload_refusal: { Args: Record<PropertyKey, never>; Returns: string };
+      upload_space_full: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
       document_kind: "utility_bill" | "university_notice" | "other";
