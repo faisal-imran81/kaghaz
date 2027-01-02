@@ -9,9 +9,10 @@ export function LandingNav() {
   return (
     <header>
       <Container className="flex h-18 items-center justify-between gap-4">
+        {/* Nastaliq sits low on its tall line; lift the pair onto the nav's centre line. */}
         <Link
           href="/"
-          className="flex items-baseline gap-2.5 rounded-sm"
+          className="flex -translate-y-1 items-baseline gap-2.5 rounded-sm"
           aria-label={`${siteConfig.name} home`}
         >
           <span lang="ur" dir="rtl" className="font-urdu text-h4 leading-nastaliq">

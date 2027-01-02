@@ -39,10 +39,11 @@ export async function AppHeader({ current }: { current?: Section } = {}) {
     <>
       <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-hairline bg-paper/80 backdrop-blur-xl backdrop-saturate-150 select-none print:hidden">
         <Container className="flex h-14 items-center gap-4 sm:h-16">
+          {/* Nastaliq sits low on its tall line; lift the pair onto the nav's centre line. */}
           <Link
             href="/timeline"
             aria-label={siteConfig.name}
-            className="flex items-baseline gap-2 rounded-sm"
+            className="flex -translate-y-1 items-baseline gap-2 rounded-sm"
           >
             <span lang="ur" dir="rtl" className="font-urdu text-h4 leading-nastaliq">
               {siteConfig.nameUrdu}
