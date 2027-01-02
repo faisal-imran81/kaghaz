@@ -198,8 +198,9 @@ async function DocumentDetail({ params }: { params: Promise<{ id: string }> }) {
             A PDF takes a few seconds. A photo or a scan can take up to a minute.
           </Notice>
         ) : isFinding ? (
-          <Notice title="Finding the amount and dates">
-            The text is read. Picking out the values takes a few more seconds.
+          <Notice title="Finding the values">
+            The text is read. Picking out amounts, dates or exam papers can take up to a
+            minute.
           </Notice>
         ) : null}
       </div>

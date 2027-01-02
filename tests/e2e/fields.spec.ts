@@ -107,7 +107,7 @@ test.describe("finding the values on a document", () => {
     await expect(page.getByRole("heading", { name: "What Kaghaz read" })).toBeVisible();
 
     await page.getByRole("button", { name: "Look for the values again" }).click();
-    await expect(page.getByText("Finding the amount and dates")).toBeVisible();
+    await expect(page.getByText("Finding the values")).toBeVisible();
     await expect(problem).toBeVisible({ timeout: 20_000 });
     await expect(found(page)).toHaveCount(0);
 
