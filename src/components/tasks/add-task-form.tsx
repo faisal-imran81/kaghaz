@@ -18,7 +18,7 @@ export function AddTaskForm() {
       // A new key after each success empties the fields.
       key={result?.added ?? "new"}
       action={action}
-      className="grid items-start gap-4 sm:grid-cols-[1fr_11rem_auto] lg:grid-cols-1"
+      className="grid items-start gap-4 sm:grid-cols-[1fr_10rem_9rem_auto] lg:grid-cols-1"
       aria-label="Add a task"
     >
       <Field label="What to do" required error={result?.errors?.title}>
@@ -33,6 +33,15 @@ export function AddTaskForm() {
       <Field label="By" error={result?.errors?.dueOn}>
         <Input type="date" name="dueOn" defaultValue={result?.values?.dueOn} />
       </Field>
+      <Field label="Amount" error={result?.errors?.amount}>
+        <Input
+          name="amount"
+          inputMode="numeric"
+          autoComplete="off"
+          defaultValue={result?.values?.amount}
+          placeholder="Rs 3,500"
+        />
+      </Field>
       <Button
         type="submit"
         isLoading={pending}
@@ -42,7 +51,7 @@ export function AddTaskForm() {
       </Button>
       <p
         aria-live="polite"
-        className="text-small font-medium text-stamp empty:hidden sm:col-span-3 lg:col-span-1"
+        className="text-small font-medium text-stamp empty:hidden sm:col-span-4 lg:col-span-1"
       >
         {result?.errors?.form}
       </p>
