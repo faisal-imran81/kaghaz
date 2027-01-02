@@ -26,7 +26,7 @@ const questions = [
 export function Questions() {
   return (
     <section aria-labelledby="questions-title" className="py-20 sm:py-28">
-      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,40rem)] lg:gap-20">
+      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:gap-20">
         <h2 id="questions-title" className="max-w-[14ch] font-serif text-h2 sm:text-h1">
           Before you start
         </h2>
