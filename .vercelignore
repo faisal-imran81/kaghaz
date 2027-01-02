@@ -1,0 +1,4 @@
+# The iPhone project and its shell are not part of the website
+ios
+native
+scripts/ios-*.mjs
